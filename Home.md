@@ -1,4 +1,4 @@
 # Branches
 
-*  [Repair by Level](mv repair by level)
+*  [Repair by Level](wiki/mv-repair-by-level)
  
