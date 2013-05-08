@@ -45,4 +45,4 @@ The mv-repair-by-level branch creates an additional step to the existing repair 
 * compares .sst files in the level in an N * N-1 loop to see if any overlap
   * overlapping .sst files are submitted by key range to existing "manual compaction" routines
   * a global flag in the Options structure informs the NewIterator code to treat the normally non-overlapping level as overlapping
-* level 6 (the highest) is special case, overlapping files are moved to level 5 and the entire repair call repeated.
+* level 6 (the highest) is a special case, overlapping files are moved to level 5 and the entire repair call repeated.
