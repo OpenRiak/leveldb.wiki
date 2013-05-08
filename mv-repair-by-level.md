@@ -35,3 +35,14 @@ Riak 1.3 was able to migrate 1.2 files into the directory structure quickly.  Th
 Hack #1's edge cases go away.  Now there is new edge case that has two ways to achieve it.  The edge case is where the leveldb process crashes and two .sst files exist with overlapping key ranges within the same level directory.  Example 1:  a compaction is running that is combining newer values from level 1 with older values in level 2, creating replacement .sst files in level 2.  leveldb process crash can leave valid .sst files in level 2 that contain both the older .sst files and their intended replacements.  The simple repopulate manifest's level 2 inventory with all .sst files of directory 2 creates an invalid manifest.  Example 2 is basically the same but concerns a long iteration that prevents files from being deleted that have recently been inputs to a compaction and are to be deleted upon iteration completion.  But the process crash leaves them in place.
 
 Hack #2's edge case is again covered by Riak's redundancy and additionally by Riak 1.3's new Active Anti-Entropy feature.  The edge case was only realized theoretically after 1.3's release.  There are no known customer encounters of the edge case.  But it must be addressed and is the motivation for this branch, mv-repair-by-level.
+
+## Branch Description
+
+The mv-repair-by-level branch creates an additional step to the existing repair process.  This step follows all existing logic that inventories the .sst files and generates a new manifest.  This step then:
+
+* opens the database
+* scans each level, from lowest to highest, omitting levels that allow overlapping .sst files
+* compares .sst files in the level in an N * N-1 loop to see if any overlap
+  * overlapping .sst files are submitted by key range to existing "manual compaction" routines
+  * a global flag in the Options structure informs the NewIterator code to treat the normally non-overlapping level as overlapping
+* level 6 (the highest) is special case, overlapping files are moved to level 5 and the entire repair call repeated.
