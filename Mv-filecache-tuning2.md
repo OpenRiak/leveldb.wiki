@@ -14,7 +14,5 @@ The above process works fine when fewer files exist in levels 0 through 3 than t
 
 mv-level-work1 branch continued a previous concept of creating larger and larger files as the levels increased.  This concept was based upon write performance observations.  Recent analysis shows that larger files really hurt random reads and iterators/iterations.  
 
-One quick concept was to leave the overlapped files of levels 0, 1, and 2 large.  Then make the files of 
-
-Reducing the size of the sorted files in level 3 and beyond however increased the chances that the lower levels' larger files would be closed and later require the expensive reopen. 
+One quick concept was to leave the overlapped files of levels 0, 1, and 2 large.  Then make the sort files of levels 3 and above smaller.  Reducing the size of the sorted files in level 3 and beyond however increased the chances that the lower levels' larger files would be closed and later require the expensive reopen. 
 
