@@ -29,4 +29,10 @@ The grandparent test was disable in hopes of better "packing" the file cache.  S
 
 ### More compaction / write throttle tuning
 
-Several strategies were coded, and some are part of earlier commits to this branch.
+The problem is simply stated:  the incoming write operations occur faster than compactions, this leads to the Google code in DBImpl::MakeRoomForWrite() to block.  The block can stall new operations for 10s of seconds.  basho_bench is tuned to "timeout" at 60 seconds.  The timeouts occur often without this branch.
+
+The 2i_slf_stressmix provides heavy database iterations, interlaced with new data Write operations.  The combined load did not fit the existing write throttle model.
+
+Several strategies were coded, and some are part of earlier commits to this branch.  Prior to this branch, the write throttle combined actual write throughput timings with estimates of future work.  The future work was partially estimated in VersionSet::Finalize() routine.  This routine provided work estimates, call "penalty" factors, for the write throttle calculations.  Several tunings of the penalties started to work for 2i, but reduced throughput of other tests 10% or more.  
+
+The final solution was to quit "estimating work" as compactions began to approach Google's stall point.  The code in VersionSet::Finalize() switches to a harsh logarithmic increase in penalty values.  This quickly elevates the write throttle, but does not "stall" operations.  The overall throughput is now maintained over time with quick slowing when work backs up ... again, without stalling.
