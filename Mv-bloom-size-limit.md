@@ -27,4 +27,6 @@ The key test is hard coded to 75,000 keys.  This number is based upon back calcu
 
 The grandparent test was disable in hopes of better "packing" the file cache.  Small files created by the grandparent test caused the file cache, limited by max_open_files, to be poorly utilized, i.e. thrashing occurred.  The side effect of creating longer compactions at the next level was not understood.  Another recent branch completely changed how the accounting for the file cache worked.  The file cache now counts bytes allocated by file objects, not the number of file objects.  This allows small files to work as efficiently as larger files.  Therefore the reason to disable the grandfather test is eliminated and the side effect of better higher level compactions restored.
 
+### More compaction / write throttle tuning
 
+Several strategies were coded, and some are part of earlier commits to this branch.
