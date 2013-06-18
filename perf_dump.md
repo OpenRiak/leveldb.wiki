@@ -30,7 +30,7 @@ The performance counters available via perf_dump are also available through the 
 ## Example output (as of Riak 1.3, June 2013)
 
 <pre>
-mmaszewski@bobcat:~$ perf_dump
+~$ perf_dump
 1371580247835537, 0, ROFileOpen, 0
 1371580247835537, 0, ROFileClose, 0
 1371580247835537, 0, ROFileUnmap, 0
