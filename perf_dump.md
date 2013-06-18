@@ -108,7 +108,7 @@ All counters except ThrottleGauge increment over time.  Debug counters can chang
  
 ## Notes on counters (as of Riak 1.3, June 2013)
 
-These counters were added over time to help debug leveldb performance issues.  They are not arranged in any particular order.  Therefore this section attempts to group and detail some of the counters.
+These counters were added over time to help debug leveldb performance issues.  They are not arranged in any particular order.  Therefore this section attempts to group and detail some of the more useful counters.
 
 ### API calls
 
@@ -167,11 +167,4 @@ These counters track API calls / actions related to iterators:
  </tr>
  <tr><td>BlockFiltered</td><td>read of target block averted by bloom filter miss (key not in block/table)</td></tr>
  <tr><td>BlockFilterFalse</td><td>bloom filter indicated key likely exists, but actual block did not contain key (false positive)</td></tr>
-</table>
-
-<table>
- <tr>
-  <th>Name</th><th>Notes</th>
- </tr>
- <tr><td>xxx</td><td>yyy</td></tr>
 </table>
