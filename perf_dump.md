@@ -159,6 +159,15 @@ These counters track API calls / actions related to iterators:
  <tr><td>BlockRead</td><td>block *potentially* containing key/value read from disk</td></tr>
 </table>
 
+### bloom filter
+
+<table>
+ <tr>
+  <th>Name</th><th>Notes</th>
+ </tr>
+ <tr><td>BlockFiltered</td><td>read of target block averted by bloom filter miss (key not in block/table)</td></tr>
+ <tr><td>BlockFilterFalse</td><td>bloom filter indicated key likely exists, but actual block did not contain key (false positive)</td></tr>
+</table>
 
 <table>
  <tr>
