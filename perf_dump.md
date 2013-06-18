@@ -145,7 +145,7 @@ These counters track API calls / actions related to iterators:
   <th>Name</th><th>Notes</th>
  </tr>
  <tr><td>TableCached</td><td>leveldb table file found in file cache</td></tr>
- <tr><td>TableOpened</td><td>yyy</td>leveldb table file must be opened</tr>
+ <tr><td>TableOpened</td><td>leveldb table file must be opened before data read (expensive!)</td></tr>
 </table>
 
 
