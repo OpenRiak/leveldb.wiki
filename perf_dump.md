@@ -99,5 +99,12 @@ mmaszewski@bobcat:~$ perf_dump
 1371580247835537, 0, ThrottleCompacts1, 41376
 </pre>
 
+* column one is microseconds from a gettimeofday() call.
+* column two is the number of seconds elapsed since prior dump if using -d option
+* column three is name of the performance counter
+* column four is the value of the performance counter
+
+All counters except ThrottleGauge increment over time.  Debug counters can change between releases per programmer whim (do not rely on those counters ... ever).
+ 
 ## Notes on counters (as of Riak 1.3, June 2013)
 
