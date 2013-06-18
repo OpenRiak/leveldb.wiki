@@ -108,3 +108,17 @@ All counters except ThrottleGauge increment over time.  Debug counters can chang
  
 ## Notes on counters (as of Riak 1.3, June 2013)
 
+These counters were added over time to help debug leveldb performance issues.  They are not arranged in any particular order.  Therefore this section attempts to group and detail some of the counters.
+
+### API calls
+
+These counters track basic leveldb API calls:
+
+<table>
+ <th>
+  <td>Name</td><td>Notes</td>
+ </th>
+ <tr>
+  <td>xxx</td><td>yyy</td>
+ </tr>
+</table>
