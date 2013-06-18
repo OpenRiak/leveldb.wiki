@@ -130,12 +130,12 @@ These counters track API calls / actions related to iterators:
   <th>Name</th><th>Notes</th>
  </tr>
  <tr><td>DBIterNew</td><td>request for an iterator object</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
- <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>DBIterSeekFirst</td><td>iterator object's SeekFirst call</td></tr>
+ <tr><td>DBIterSeekLast</td><td>iterator object's SeekLast call</td></tr>
+ <tr><td>DBIterSeek</td><td>iterator object's Seek call</td></tr>
+ <tr><td>DBIterPrev</td><td>iterator object's Prev call</td></tr>
+ <tr><td>DBIterNext</td><td>iterator object's Next call</td></tr>
+ <tr><td>DBIterClose</td><td>iterator object released</td></tr>
 </table>
 
 
