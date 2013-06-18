@@ -115,9 +115,9 @@ These counters were added over time to help debug leveldb performance issues.  T
 These counters track basic leveldb API calls:
 
 <table>
- <th>
-  <td>Name</td><td>Notes</td>
- </th>
+ <tr>
+  <th>Name</th><th>Notes</th>
+ </tr>
  <tr>
   <td>xxx</td><td>yyy</td>
  </tr>
