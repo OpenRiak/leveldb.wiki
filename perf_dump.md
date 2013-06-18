@@ -118,7 +118,30 @@ These counters track basic leveldb API calls:
  <tr>
   <th>Name</th><th>Notes</th>
  </tr>
+ <tr><td>ApiOpen</td><td>call made to open a database (success/failure unknown)</td></tr>
+ <tr><td>ApiGet</td><td>retrieve a specific key</td></tr>
+ <tr><td>ApiWrite</td><td>write a specific key or write batch</td></tr>
+</table>
+
+These counters track API calls / actions related to iterators:
+
+<table>
  <tr>
-  <td>xxx</td><td>yyy</td>
+  <th>Name</th><th>Notes</th>
  </tr>
+ <tr><td>DBIterNew</td><td>request for an iterator object</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
+</table>
+
+
+<table>
+ <tr>
+  <th>Name</th><th>Notes</th>
+ </tr>
+ <tr><td>xxx</td><td>yyy</td></tr>
 </table>
