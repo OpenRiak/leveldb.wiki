@@ -2,6 +2,8 @@
 
 The perf_dump utility was released with leveldb in Riak 1.3.  The utility accesses a shared memory segment created by Basho's leveldb.  This shared memory segment is **not** part of Google's original leveldb implementation.  perf_dump reads performance counters contained within the shared memory segment and outputs their current values to the console.
 
+**Note:**  the counters represent server level statistics, not database / vnode statistics.
+
 ## Building perf_dump
 
 You must have Riak's leveldb source code.  The source code is available via the github.com basho/leveldb repository (if not already included in your Riak installation).
@@ -21,4 +23,7 @@ Simply type "./perf_dump" at your unix/linux command prompt.  You should receive
 * under Linux, the shared memory segment is visible via "ipcs" command
 * under Linux, the shared memory segment can be removed (hence reset) via the "ipcrm -m <value from ipcs>"
 
+## Accessing perf counters from leveldb api
+
+(will get some sample code)
 
