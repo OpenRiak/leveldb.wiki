@@ -25,5 +25,7 @@ Simply type "./perf_dump" at your unix/linux command prompt.  You should receive
 
 ## Accessing perf counters from leveldb api
 
-(will get some sample code)
+The performance counters available via perf_dump are also available through the leveldb::DB::GetProperty() api call.  Prepend the string "leveldb." to each counter name below in your request.
+
+## Notes on counters (as of Riak 1.3, June 2013)
 
