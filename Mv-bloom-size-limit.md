@@ -1,4 +1,5 @@
 ## Status
+* merged to "master" June 17, 2013
 * developer tested code checked-in June 11, 2013
 * development started June 5, 2013
 
