@@ -149,6 +149,17 @@ These counters track API calls / actions related to iterators:
 </table>
 
 
+### block cache
+
+<table>
+ <tr>
+  <th>Name</th><th>Notes</th>
+ </tr>
+ <tr><td>BlockCached</td><td>block containing key/value found in block cache</td></tr>
+ <tr><td>BlockRead</td><td>block *potentially* containing key/value read from disk</td></tr>
+</table>
+
+
 <table>
  <tr>
   <th>Name</th><th>Notes</th>
