@@ -21,7 +21,7 @@ Simply type "./perf_dump" at your unix/linux command prompt.  You should receive
 * The shared memory segment is created whenever Riak's leveldb executes and the segment does not already exist.
 * leveldb never destroys the shared memory segment or resets the counters.  This characteristic was chosen to facilitate snmp implementations.
 * under Linux, the shared memory segment is visible via "ipcs" command
-* under Linux, the shared memory segment can be removed (hence reset) via the "ipcrm -m <value from ipcs>"
+* under Linux, the shared memory segment can be removed (hence reset) via the "ipcrm -m &lt;value from ipcs&gt;"
 
 ## Accessing perf counters from leveldb api
 
