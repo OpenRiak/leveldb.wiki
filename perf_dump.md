@@ -29,7 +29,8 @@ The performance counters available via perf_dump are also available through the 
 
 ## Example output (as of Riak 1.3, June 2013)
 
-<code>mmaszewski@bobcat:~$ perf_dump
+<pre>
+mmaszewski@bobcat:~$ perf_dump
 1371580247835537, 0, ROFileOpen, 0
 1371580247835537, 0, ROFileClose, 0
 1371580247835537, 0, ROFileUnmap, 0
@@ -96,7 +97,7 @@ The performance counters available via perf_dump are also available through the 
 1371580247835537, 0, ThrottleKeys1, 14766555057
 1371580247835537, 0, ThrottleBacklog1, 113801
 1371580247835537, 0, ThrottleCompacts1, 41376
-</code>
+</pre>
 
 ## Notes on counters (as of Riak 1.3, June 2013)
 
