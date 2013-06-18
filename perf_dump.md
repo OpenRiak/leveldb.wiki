@@ -168,3 +168,12 @@ These counters track API calls / actions related to iterators:
  <tr><td>BlockFiltered</td><td>read of target block averted by bloom filter miss (key not in block/table)</td></tr>
  <tr><td>BlockFilterFalse</td><td>bloom filter indicated key likely exists, but actual block did not contain key (false positive)</td></tr>
 </table>
+
+### *Critical Read Errors*
+
+<table>
+ <tr>
+  <th>Name</th><th>Notes</th>
+ </tr>
+ <tr><td>ReadBlockError</td><td>a data block read failed or data did not pass CRC / compression hash checks *serious issue*</td></tr>
+</table>
