@@ -17,6 +17,8 @@ This branch creates a new option, verify_compactions.  The background CRC test p
 
 ## Branch description
 
+The code changes are quite simple.  include/leveldb/options.h and until/options.cc were updated to include and initialize a new member variable verify_compactions.  The function VersionSet::MakeInputIterator() in db/version_set.cc now uses verify_compactions instead of paranoid_checks to initialize its local ReadOptions structure.
+
 
 ## About old data
 
