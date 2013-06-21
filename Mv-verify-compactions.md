@@ -13,6 +13,6 @@ Google's answer to this problem is the paranoid_checks option, which defaults to
 
 This branch creates a new option, verify_compactions.  The background CRC test previously controlled by paranoid_checks are now controlled by this new option.  The recovery log CRC checks are still controlled by paranoid_checks.  verify_compactions defaults to true.  paranoid_checks continues to default to false.
 
-**Note:**  
+**Note:**  CRC calculations are typically expensive.  Riak 1.3 added code to leveldb to utilize Intel hardware CRC on 64bit servers where available.  Riak 1.2 added code to leveldb to create multiple, prioritized compaction threads.  These two prior features work to minimize / hide the impact of the increased CRC workload during background compactions.
 
 ## Branch description
