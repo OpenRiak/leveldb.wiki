@@ -1,5 +1,6 @@
 # Branches
 
+*  [CRC test of compaction reads](wiki/mv-verify-compactions) - June 20, 2013
 *  [Random read and FusionIO tuning](wiki/mv-bloom-size-limit) - June 17, 2013
 *  [File cache tuning 2](wiki/mv-filecache-tuning2) - May 24, 2013
 *  [Repair by Level](wiki/mv-repair-by-level) - May 17, 2013
