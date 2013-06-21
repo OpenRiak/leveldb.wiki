@@ -16,3 +16,8 @@ This branch creates a new option, verify_compactions.  The background CRC test p
 **Note:**  CRC calculations are typically expensive.  Riak 1.3 added code to leveldb to utilize Intel hardware CRC on 64bit servers where available.  Riak 1.2 added code to leveldb to create multiple, prioritized compaction threads.  These two prior features work to minimize / hide the impact of the increased CRC workload during background compactions.
 
 ## Branch description
+
+
+## About old data
+
+There is a scenario where corrupted data blocks that would have failed the CRC test now have valid CRC values.  The corrupted data block could have been read during a compaction, then rewritten to a new table file (.sst file).  The rewrite would create a new CRC based upon the corrupted data.  The impact is that if you had bad data already, this branch may or may not identify it.
