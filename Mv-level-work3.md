@@ -30,11 +30,13 @@ The move to 3 overlapped levels was to improve performance:  higher write ingest
 
 Three routines required tuning:
 
+**VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs 
+
+
+
 **DBImpl::DoCompactionWork():**  
 
 **DBImpl::Write():**  
-
-**VersionSet::Finalize():**  
 
 
 
