@@ -26,7 +26,16 @@ Is this pause behavior "safe" for Riak?  Jon verified that the Bitcask backend a
 
 ### Throughput changes
 
-(Finalize(), Write(), and PrioritizeWrites())
+The move to 3 overlapped levels was to improve performance:  higher write ingest rate, lower write amplification, and faster lookups of recent data.  The improvement came from both the increased number of overlapped levels and changes to the support write throttle parameters.  The recent shift from 3 overlapped levels to 2 overlapped levels also required write throttle adjustments.
+
+Three routines required tuning:
+
+**DBImpl::DoCompactionWork():**  
+
+**DBImpl::Write():**  
+
+**VersionSet::Finalize():**  
+
 
 
 ### Compiler sign versus unsigned warnings
