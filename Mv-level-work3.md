@@ -10,5 +10,23 @@ Realized late in the release cycle the impact of converting level 2 from sorted 
 
 ## Branch description
 
+There are four distinct changes made as part of this branch.  They are discussed separately:
+
+### Shift from 3 overlapped levels to 2 overlapped levels
+
+Code changes are isolated to db/dbformat.h and db/version_set.cc.  db/dbformat.h contains a constant kNumOverlapLevels.  This need to be adjusted from 3 to 2.  Similarly, there is a big table of level attributes at the top of db/version_set.cc.  This table need adjustment too.  The table adjustments both change the m_OverlappedFiles flag and retune many level parameters because of the overlap change.
+
+Yes, it should be possible to get rid of the kNumOverlapLevels constant now that db/version_set.cc/.h contain a IsLevelOverlapped() accessor.  But that cleanup is for another day.
+
+### Pause database open until overlapped levels are ready
+
+
+### Throughput changes
+
+(Finalize(), Write(), and PrioritizeWrites())
+
+
+### Compiler sign versus unsigned warnings
+
 
 
