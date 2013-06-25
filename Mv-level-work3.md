@@ -20,6 +20,9 @@ Yes, it should be possible to get rid of the kNumOverlapLevels constant now that
 
 ### Pause database open until overlapped levels are ready
 
+DBImpl::Recover() in db/db_impl.cc contains a new block of code.  This code verifies that each of the overlapped levels contains an acceptable count of files.  If not, the code nudges the background compaction routines and waits.  The code loops after each compaction completion to see if the file count has reached the acceptance level:  exits if yes, loops and waits if no.
+
+Is this pause behavior "safe" for Riak?  Jon verified that the Bitcask backend already has a paused, opening behavior.  Combine that fact with the Riak 1.3 changes to make leveldb opens appear "asynchronous" to Erlang.  So yes, the paused open behavior is believed safe and passes known tests.  
 
 ### Throughput changes
 
