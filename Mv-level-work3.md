@@ -30,9 +30,9 @@ The move to 3 overlapped levels was to improve performance:  higher write ingest
 
 Three routines required tuning:
 
-**VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs whenever overlapped levels exceed kL0_SlowdownWritesTrigger (8 files on the level).  The special logic just piles on the penalties higher and higher.  The "*8" parameter is just derived from "what works".
+**VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs whenever overlapped levels exceed kL0_SlowdownWritesTrigger (8 files on the level).  The special logic just piles on the penalties higher and higher.  The "*8" parameter was derived from "what works".
 
-The special logic got some tuning due to the testing of 2 overlap levels.
+The special penalty scoring got some tuning based upon the new testing of 2 overlap levels, instead of 3.
 
 **DBImpl::DoCompactionWork():**  "perf top" listed the pthread_rwlock_rdlock() as a heavily hit routine.  This makes sense since every compaction thread must use it once or twice per key within PrioritizedWork() which is called from DoCompactionWork().  DoCompactionWork() was adjust to only call PrioritzedWork() once every 100 keys instead of every key.  This appears to have greatly improved compaction speed.  Maybe 1,000 will be an even better value ... but really needs a full test cycle to validate.  100 is a safe, quick hack for late in the cycle.
 
