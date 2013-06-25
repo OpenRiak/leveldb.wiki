@@ -28,7 +28,7 @@ Is this pause behavior "safe" for Riak?  Jon verified that the Bitcask backend a
 
 The move to 3 overlapped levels was to improve performance:  higher write ingest rate, lower write amplification, and faster lookups of recent data.  The improvement came from both the increased number of overlapped levels and changes to the support write throttle parameters.  The recent shift from 3 overlapped levels to 2 overlapped levels also required write throttle adjustments.
 
-Three routines required tuning:
+Three routines required tuning.  Incremental tests suggest the latter two had more impact on stabilizing the new overlapped configuration:
 
 **VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs whenever overlapped levels exceed kL0_SlowdownWritesTrigger (8 files on the level).  The special logic just piles on the penalties higher and higher.  The "*8" parameter was derived from "what works".
 
