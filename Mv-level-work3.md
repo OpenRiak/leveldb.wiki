@@ -34,13 +34,12 @@ Three routines required tuning:
 
 The special logic got some tuning due to the testing of 2 overlap levels.
 
-**DBImpl::DoCompactionWork():**  
+**DBImpl::DoCompactionWork():**  "perf top" listed the pthread_rwlock_rdlock() as a heavily hit routine.  This makes sense since every compaction thread must use it once or twice per key within PrioritizedWork() which is called from DoCompactionWork().  DoCompactionWork() was adjust to only call PrioritzedWork() once every 100 keys instead of every key.  This appears to have greatly improved compaction speed.  Maybe 1,000 will be an even better value ... but really needs a full test cycle to validate.  100 is a safe, quick hack for late in the cycle.
 
-**DBImpl::Write():**  
-
-
+**DBImpl::Write():**  The DBImpl object variable "mutex_" is used heavily throughout the code.  Only recently was the mutex_ locked and released around an unprotected call to WriteThrottleUsec().  This tuning moves the entire write throttle logic from the beginning of DBImpl::Write() to the end.  That eliminates the extra lock / unlock of mutex_.  It also makes it less likely for write order to be impacted by the throttle stalling one item, but not the next.
 
 ### Compiler sign versus unsigned warnings
 
+A few variables and "if" statements were adjusted to clear compiler comparison warnings about "int" variables versus "size_t".  The long term goal is to shift all sizes to size_t since that is the stl norm.
 
 
