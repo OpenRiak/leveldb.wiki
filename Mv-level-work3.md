@@ -30,9 +30,9 @@ The move to 3 overlapped levels was to improve performance:  higher write ingest
 
 Three routines required tuning:
 
-**VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs 
+**VersionSet::Finalize():**  This routine picks the next, most needed compaction for a database ("score").  It also calculates the total amount of compaction work needed to fully normalize a database ("penalty").  The penalty scores are still a black art.  There are certain workloads, such as the 2i_slf_stressmix test, where the computationally justified penalties will not stabilize the ingest rate before Google's logic decides to completely stall the database.  There is therefore special penalty scoring that occurs whenever overlapped levels exceed kL0_SlowdownWritesTrigger (8 files on the level).  The special logic just piles on the penalties higher and higher.  The "*8" parameter is just derived from "what works".
 
-
+The special logic got some tuning due to the testing of 2 overlap levels.
 
 **DBImpl::DoCompactionWork():**  
 
