@@ -23,4 +23,5 @@ The routines BGFileCloser(), BGFileCloser2, BGFileUnmapper(), and BGFileUnmapper
 (Also note that the above four routines are highly redundant and beg for a clean, consolidated rewrite.  The day for the rewrite is unfortunately not today.)
 
 
-The virtual function SetMetadataOffset() was added to the WritableFile class and implemented in PosixMmapFile.  This call 
+The virtual function SetMetadataOffset() was added to the WritableFile class and implemented in PosixMmapFile.  This call allows the function creating a new .sst table file to provide a hint as to what portion of the new file should remain in the page cache.  All .sst table files are immediately reopened after their creation.  The metadata is reread as part of the open.  There is measurable benefit to having the metadata marked in the Linux page cache to speed the reopen processing.
+
