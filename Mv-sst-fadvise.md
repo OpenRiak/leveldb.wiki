@@ -9,3 +9,12 @@ A race condition was found during the work on this branch.  It is theoretically 
 
 ## Branch description
 
+Added NewWriteOnlyFile() to util/env_posix.cc and include/leveldb/env.h.  This call distinguishes written files that will not be immediately opened again within the current process.  The old function, NewWritableFiles() still exists and is used by .sst table files (and unit tests) that need to be able to quickly open a file just written.  
+
+Files created/written by NewWriteOnlyFile() push their write and close operations to a background thread queue.  Files created/written by NewWritableFile() perform all their operations on the current thread.  The two calls only differ under the covers by the former setting is_write_only_ to true in PosixMmapFile object.
+
+The race condition created in Riak 1.2 was the use of the background thread for all file writes, then using current thread for close operations on files that would be re-opened quickly.  First, the files that would be re-opened quickly were already on background threads so did not benefit from further threading.  Second, the extra thread performing the write operations had the potential of not completing before the other thread closed the file handle.
+
+
+
+NewWriteOnlyFile() is now used for recovery log files
