@@ -20,7 +20,7 @@ NewWriteOnlyFile() is now used for recovery log files.
 
 The routines BGFileCloser(), BGFileCloser2, BGFileUnmapper(), and BGFileUnmapper2 in env_posix.cc were modified to monitor return values from unix functions called.  If an error is seen, the new performance counter ePerfBGWriteError is incremented and a message written to syslog.  Syslog is unfortunately necessary  since leveldb does not currently pass handles to the LOG file.  The intent is to have the Riak admin console monitor this new performance counter like it monitors ePerfReadBlockError to alert Riak users.
 
-(Also note that the above four routines are highly redundant and beg for a clean, consolidated rewrite.  The day for the rewrite is unfortunately not today.)
+(Also note that the above four routines are highly redundant and beg for a clean, consolidated rewrite.  The day for the rewrite is unfortunately not today.  This branch may go into a patch release soon, so changes needed to be minimized.)
 
 
 The virtual function SetMetadataOffset() was added to the WritableFile class and implemented in PosixMmapFile.  This call allows the function creating a new .sst table file to provide a hint as to what portion of the new file should remain in the page cache.  All .sst table files are immediately reopened after their creation.  The metadata is reread as part of the open.  There is measurable benefit to having the metadata marked in the Linux page cache to speed the reopen processing.
