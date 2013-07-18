@@ -15,6 +15,12 @@ Files created/written by NewWriteOnlyFile() push their write and close operation
 
 The race condition created in Riak 1.2 was the use of the background thread for all file writes, then using current thread for close operations on files that would be re-opened quickly.  First, the files that would be re-opened quickly were already on background threads so did not benefit from further threading.  Second, the extra thread performing the write operations had the potential of not completing before the other thread closed the file handle.
 
+NewWriteOnlyFile() is now used for recovery log files.
 
 
-NewWriteOnlyFile() is now used for recovery log files
+The routines BGFileCloser(), BGFileCloser2, BGFileUnmapper(), and BGFileUnmapper2 in env_posix.cc were modified to monitor return values from unix functions called.  If an error is seen, the new performance counter ePerfBGWriteError is incremented and a message written to syslog.  Syslog is unfortunately necessary  since leveldb does not currently pass handles to the LOG file.  The intent is to have the Riak admin console monitor this new performance counter like it monitors ePerfReadBlockError to alert Riak users.
+
+(Also note that the above four routines are highly redundant and beg for a clean, consolidated rewrite.  The day for the rewrite is unfortunately not today.)
+
+
+The virtual function SetMetadataOffset() was added to the WritableFile class and implemented in PosixMmapFile.  This call 
