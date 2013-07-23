@@ -31,7 +31,7 @@ Riak 1.2.1 adjusted the multi-merge compaction logic.  The adjustment limited th
 <tr><td>6 weeks</td><td>11 hours</td></tr>
 </table>
 
-**Edge case**  Google's original process guaranteed that only the most current key/value pair survived the multi-merge compaction.  Riak 1.2.1 creates the opportunity for an older version of a key/value pair to hide the current (newest) key/value pair.  Future compaction would correct the problem, but that correction may happen hours / days after the repair.  This edge case is not likely since the .sst table files tend to process from oldest to newest, but the edge case does exist.
+**Edge case:**  Google's original process guaranteed that only the most current key/value pair survived the multi-merge compaction.  Riak 1.2.1 creates the opportunity for an older version of a key/value pair to hide the current (newest) key/value pair.  Future compaction would correct the problem, but that correction may happen hours / days after the repair.  This edge case is not likely since the .sst table files tend to process from oldest to newest, but the edge case does exist.
 
 ## Repair in Riak 1.3
 
@@ -41,8 +41,12 @@ Riak 1.3 changed the directory structure of a leveldb database (a Riak vnode).  
 
 The entire repair and multi-merge compaction process now completes in minutes.  Typically there are no multi-merge compactions.  Also the leveldb typically does not have to block new Write operations since there are no longer large numbers of level 0 files to compact.
 
-
 <table>
 <tr><th>Riak-1.2.0 and before</th><th>Riak-1.2.1</th><th>Riak-1.3</th></tr>
 <tr><td>6 weeks</td><td>11 hours</td><td>minutes</td></tr>
 </table>
+
+The Edge Case discussed for the Riak 1.2.1 release no longer exists.  The older key/values remain in the higher levels and the newer key/values remain in the lower levels.  There is no hiding created by chunking of the multi-merge compaction since there is no multi-merge compaction of key/values that used to be on different levels.
+
+** Edge case: ** The Riak 1.3 repair process has a similar key/value hiding potential, but for a completely different reason.  Transient .sst table files could exist within the 1.3 leveldb subdirectories (sst_0, sst_1, etc.) at the time of a Riak / leveldb crash.  The Riak 1.3 repair process blindly assumes they must be valid members of the level and places them in the reconstructed MANIFEST.  These transient files could create key/value hiding.
+
