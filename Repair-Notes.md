@@ -50,3 +50,12 @@ The Edge Case discussed for the Riak 1.2.1 release no longer exists.  The older 
 
 ** Edge case: ** The Riak 1.3 repair process has a similar key/value hiding potential, but for a completely different reason.  Transient .sst table files could exist within the 1.3 leveldb subdirectories (sst_0, sst_1, etc.) at the time of a Riak / leveldb crash.  The Riak 1.3 repair process blindly assumes they must be valid members of the level and places them in the reconstructed MANIFEST.  These transient files could create key/value hiding.
 
+## Repair in Riak 1.4
+
+Riak 1.4 repair process extends the Riak 1.3 repair process:  adds a test/fix for transient files and holds the Riak "vnode" offline during any clean-up compactions.  The former addresses the Edge case for Riak 1.3 repair.  The latter prevents Riak from sending new writes to the database (vnode) before the repair completes, i.e. prevents Riak from encountering any leveldb Write blockage.
+
+
+<table>
+<tr><th>Riak-1.2.0 and before</th><th>Riak-1.2.1</th><th>Riak-1.3 and Riak-1.4</th></tr>
+<tr><td>6 weeks</td><td>11 hours</td><td>minutes</td></tr>
+</table>
