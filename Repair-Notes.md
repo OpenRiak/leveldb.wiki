@@ -1,4 +1,4 @@
-# Background - Riak 1.2.0 and before
+## Background - Riak 1.2.0 and before
 
 Google's original repair logic works as follows:
 
@@ -14,7 +14,7 @@ Google's original repair logic works as follows:
 
 Basho's attention was drawn to the repair when a customer with 78,000 .sst table files (~490Giga bytes of data) needed to execute the repair.  One of our developers examined the process and realized the database was going to take 6 weeks to repair.  Our customer could not wait 6 weeks.
 
-# Repair in Riak 1.2.1
+## Repair in Riak 1.2.1
 
 In the customer example with 78,000 .sst table files, the original Google multi-merge compaction does the following:
 
@@ -32,3 +32,17 @@ Riak 1.2.1 adjusted the multi-merge compaction logic.  The adjustment limited th
 </table>
 
 **Edge case**  Google's original process guaranteed that only the most current key/value pair survived the multi-merge compaction.  Riak 1.2.1 creates the opportunity for an older version of a key/value pair to hide the current (newest) key/value pair.  Future compaction would correct the problem, but that correction may happen hours / days after the repair.  This edge case is not likely since the .sst table files tend to process from oldest to newest, but the edge case does exist.
+
+## Repair in Riak 1.3
+
+Google's original repair process assumes the MANIFEST file, which tracks the "level" of each .sst table file, is corrupt.  The repair process throws away the MANIFEST file and must default to the idea that all .sst table file is now at level 0.  Riak 1.3 makes a subtle change that preserves the "level" to .sst table file relationship beyond the destruction of the MANIFEST file.
+
+Riak 1.3 changed the directory structure of a leveldb database (a Riak vnode).  Google's original design placed all database files, including all .sst table files, in one directory.  Riak 1.3 creates subdirectories for the .sst table files: sst_0, sst_1, sst_2, sst_3, sst_4, sst_5, and sst_6.  The .sst table files now exist in the subdirectory of their "level".  Therefore the repair process can create a new MANIFEST file that maintains the "level" to .sst table file relationship.  
+
+The entire repair and multi-merge compaction process now completes in minutes.  Typically there are no multi-merge compactions.  Also the leveldb typically does not have to block new Write operations since there are no longer large numbers of level 0 files to compact.
+
+
+<table>
+<tr><th>Riak-1.2.0 and before</th><th>Riak-1.2.1</th><th>Riak-1.3</th></tr>
+<tr><td>6 weeks</td><td>11 hours</td><td>minutes</td></tr>
+</table>
