@@ -1,4 +1,4 @@
-# Background
+# Background - Riak 1.2.0 and before
 
 Google's original repair logic works as follows:
 
@@ -11,3 +11,24 @@ Google's original repair logic works as follows:
 * Open the database
   * The normal compaction logic detects more than four level 0 files and starts a compaction.  The compaction typically includes EVERY .sst table file.  All .sst table files are scanned as part of a multi-file merge.  The result is new .sst table files are created in level 1 and beyond.
   * **NOTE:** leveldb blocks all new writes to the database if there are more than 12 .sst table files.  The block ends once the first, mass compaction of level 0 files completes.
+
+Basho's attention was drawn to the repair when a customer with 78,000 .sst table files (~490Giga bytes of data) needed to execute the repair.  One of our developers examined the process and realized the database was going to take 6 weeks to repair.  Our customer could not wait 6 weeks.
+
+# Repair in Riak 1.2.1
+
+In the customer example with 78,000 .sst table files, the original Google multi-merge compaction does the following:
+
+* Scans the current key (next key) of each of the 78,000 files to find the next key in sequence.
+* Writes the next key to a new .sst table file.
+* Repeats.
+
+The scan of 78,000 files requires not only 78,000 key compares, but also requires the open and close of many (most) of the .sst table files.  There is not enough memory to keep all of the files open simultaneously.  The process was going to take 6 weeks because of the extreme number of comparisons and file system thrashing.
+
+Riak 1.2.1 adjusted the multi-merge compaction logic.  The adjustment limited the number of files in a multi-merge compaction.  The max_open_files limit (minus 10) became the "chunking size" for all multi-merge compactions.  In the customer example, there were many multi-merge compactions of 200 simultaneous files instead of one multi-merge compaction of 78,000 files.  All compactions completed within 11 hours.
+
+<table>
+<tr><th>Riak-1.2.0 and before</th><th>Riak-1.2.1</th></tr>
+<tr><td>6 weeks</td><td>11 hours</td></tr>
+</table>
+
+**Edge case**  Google's original process guaranteed that only the most current key/value pair survived the multi-merge compaction.  Riak 1.2.1 creates the opportunity for an older version of a key/value pair to hide the current (newest) key/value pair.  Future compaction would correct the problem, but that correction may happen hours / days after the repair.  This edge case is not likely since the .sst table files tend to process from oldest to newest, but the edge case does exist.
