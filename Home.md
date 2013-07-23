@@ -11,5 +11,5 @@
 
 # Tech Notes
 
-* [Repair notes](wiki/repair) - July 23, 2013
+* [Repair notes](wiki/repair-notes) - July 23, 2013
 * [perf_dump tool](wiki/perf_dump) - June 18, 2013
