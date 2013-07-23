@@ -50,6 +50,11 @@ The Edge Case discussed for the Riak 1.2.1 release no longer exists.  The older 
 
 ** Edge case: ** The Riak 1.3 repair process has a similar key/value hiding potential, but for a completely different reason.  Transient .sst table files could exist within the 1.3 leveldb subdirectories (sst_0, sst_1, etc.) at the time of a Riak / leveldb crash.  The Riak 1.3 repair process blindly assumes they must be valid members of the level and places them in the reconstructed MANIFEST.  These transient files could create key/value hiding.
 
+** Side effect 1 ** Using physical subdirectories for leveldb's logical levels creates the opportunity for a hot backup.  A backup technology needs to image the base directory, then the sst_* in numerical order.  "tar" and "rsync" do this.  The restore operation will need to include an execution of repair to cleanup issues with transient files (see notes in Riak-1.4 below).
+
+** Side effect 2 ** It is possible for an administrator to manual create links against the sst_* subdirectories to different storage devices, of potentially different access speeds.
+
+
 ## Repair in Riak 1.4
 
 Riak 1.4 repair process extends the Riak 1.3 repair process:  
