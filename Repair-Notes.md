@@ -52,7 +52,7 @@ The Edge Case discussed for the Riak 1.2.1 release no longer exists.  The older 
 
 ## Repair in Riak 1.4
 
-Riak 1.4 repair process extends the Riak 1.3 repair process:  adds a test/fix for transient files and holds the Riak "vnode" offline during any clean-up compactions.  The former addresses the Edge case for Riak 1.3 repair.  The latter prevents Riak from sending new writes to the database (vnode) before the repair completes, i.e. prevents Riak from encountering any leveldb Write blockage.
+Riak 1.4 repair process extends the Riak 1.3 repair process:  adds a test/fix for transient files and holds the Riak "vnode" offline during any clean-up compactions.  The former addresses the Edge case for Riak 1.3 repair via level specific multi-merge compactions of transient files (files with overlapping keys).  The latter prevents Riak from sending new writes to the database (vnode) before the repair initiated compactions complete, i.e. prevents Riak from encountering any leveldb Write blockage.
 
 
 <table>
