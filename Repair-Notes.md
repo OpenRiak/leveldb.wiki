@@ -12,7 +12,7 @@ Google's original repair logic works as follows:
   * The normal compaction logic detects more than four level 0 files and starts a compaction.  The compaction typically includes EVERY .sst table file.  All .sst table files are scanned as part of a multi-file merge.  The result is new .sst table files are created in level 1 and beyond.
   * **NOTE:** leveldb blocks all new writes to the database if there are more than 12 .sst table files.  The block ends once the first, mass compaction of level 0 files completes.
 
-Basho's attention was drawn to the repair when a customer with 78,000 .sst table files (~490Giga bytes of data) needed to execute the repair.  One of our developers examined the process and realized the database was going to take 6 weeks to repair.  Our customer could not wait 6 weeks.
+Basho's attention was drawn to the repair process when a customer with 78,000 .sst table files (~490Giga bytes of data) needed to execute the repair.  One of our developers examined the process and realized the database was going to take 6 weeks to repair.  Our customer could not wait 6 weeks.
 
 ## Repair in Riak 1.2.1
 
