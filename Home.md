@@ -11,4 +11,5 @@
 
 # Tech Notes
 
+* [Compaction notes](wiki/compactions) - July 23, 2013
 * [perf_dump tool](wiki/perf_dump) - June 18, 2013
