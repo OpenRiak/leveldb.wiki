@@ -18,7 +18,7 @@ Basho's attention was drawn to the repair when a customer with 78,000 .sst table
 
 In the customer example with 78,000 .sst table files, the original Google multi-merge compaction does the following:
 
-* Scans the current key (next key) of each of the 78,000 files to find the next key in sequence.
+* Scans the current key (next key) of each of the 78,000 files to find the solitary next key in sequence.
 * Writes the next key to a new .sst table file.
 * Repeats.
 
