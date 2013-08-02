@@ -28,6 +28,6 @@ The second change involves throttling "write batches".  Riak 1.3 introduced acti
 
 ### InsertQueue0() hack
 
-The ultimate goal of the next major release is to eliminate Basho's thread blocks and the hacked priority queues (InsertQueue2() and now InsertQueue0()).  But time is not always available for big changes in any given release cycle.  This quick hack helps during heavy write operations.  Hopefully it will be eliminated by a proper, global worker queue model ... soon.
+The ultimate goal of the next major release is to eliminate Basho's thread blocks and the hacked priority queues (InsertQueue2() and now InsertQueue0() in util/env_posix.cc).  But time is not always available for big changes in any given release cycle.  This quick hack helps during heavy write operations.  Hopefully it will be eliminated by a proper, global worker queue model ... soon.
 
 The current thread block model assigns multiple databases/vnodes to a group of background worker threads.  A database can only have one pending work item across any of the three worker threads in its thread block.  A database might have low priority compaction of level-1 or higher waiting in the low priority queue.  This low priority compaction can be replaced by a higher priority level-0 or imm compaction, losing its place in the low priority queue.  This hack lets the database regain some positioning in the low priority queue once its high priority compaction completes.
