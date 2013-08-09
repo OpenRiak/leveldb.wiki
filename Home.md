@@ -1,6 +1,6 @@
 # Branches
 
-*  [Correct memory leak on database close](wiki/mv-clean-overlaps)
+*  [Correct memory leak on database close](wiki/mv-clean-overlaps) - August 9, 2013
 *  [Misc. tunings / cleanup](wiki/mv-level-work4) - July 22, 2013
 *  [Correct race in write code / improve fadvise code](wiki/mv-sst-fadvise) - July 11, 2013
 *  [Clean up throttle code](wiki/mv-riak-1-4-cleanup) - July 9, 2013
