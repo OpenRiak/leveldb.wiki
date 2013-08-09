@@ -12,3 +12,6 @@ The leveldb issue relates to code added in Riak 1.4 to keep level-0 and level-1 
 
 ## Branch description
 
+Additional code was added to the reconstructor of the VersionSet object (db/version_set.cc).  This code walks the overlapped files in the current version and manually evicts them from the cache.  
+
+There is a suspected race condition where some overlapped files might be tied up by iterator sequences / prior versions.  Those files would still leak a cache object.  Future unit tests and better application of malloc tools within the Riak environment are required to prove then fix these cases.
