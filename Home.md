@@ -1,6 +1,6 @@
 # Branches
 
-*  [+S x:x in Riak for 20 to 80% increase](wiki/riak-tuning-1) - August 7, 2013
+*  [Correct memory leak on database close](wiki/mv-clean-overlaps)
 *  [Misc. tunings / cleanup](wiki/mv-level-work4) - July 22, 2013
 *  [Correct race in write code / improve fadvise code](wiki/mv-sst-fadvise) - July 11, 2013
 *  [Clean up throttle code](wiki/mv-riak-1-4-cleanup) - July 9, 2013
@@ -12,5 +12,6 @@
 
 # Tech Notes
 
-* [Repair notes](wiki/repair-notes) - July 23, 2013
-* [perf_dump tool](wiki/perf_dump) - June 18, 2013
+*  [+S x:x in Riak for 20 to 80% increase](wiki/riak-tuning-1) - August 7, 2013
+*  [Repair notes](wiki/repair-notes) - July 23, 2013
+*  [perf_dump tool](wiki/perf_dump) - June 18, 2013
