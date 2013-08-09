@@ -1,0 +1,34 @@
+**WARNING:  the research for this page is not complete**
+
+## Summary:
+
+leveldb has a higher read and write throughput in Riak if the Erlang scheduler count is limited to half the number of CPU cores. Tests have demonstrated improvements of up to 50% greater throughput.  
+
+The scheduler limit is set in the vm.args file:  
+
+    +S x:x
+
+where "x" is the number of schedulers Erlang may use.  The default value of "x" is the total number of CPUs in the system.  For Riak installations using leveldb, the recommendation is to set "x" to half the number of CPUs.  Virtual environments are not yet tested.
+
+Example:  for 24 core system
+
+ +S 12:12
+
+
+## Discussion:
+
+We have tested a limited number of CPU configurations and customer loads.  In all cases, there is a performance increase when the +S option is added to the vm.args file to reduce the number of Erlang schedulers.  The working hypothesis is that the Erlang schedulers perform enough "busy wait" work that they always create context switch away from leveldb when leveldb is actually the only system task with real work.
+
+The tests included 8 CPU (no hyper threading, physical cores only) and 24 CPU (12 physical cores with hyper threading) systems.  All were 64bit Intel platforms.  Generalized findings:
+
+* servers running higher number of vnodes (64) had larger performance gains than those with fewer (8)
+* servers running SSD arrays had larger performance gains than those running SATA arrays
+* Get and Write operations showed performance gains, 2i query operations (leveldb iterators) were unchanged
+* Not recommended for servers with less than 8 CPUs (+S 4:4)
+
+Performance improvements were as high as 50% over extended, heavily loaded intervals on servers with SSD arrays and 64 vnodes.  No test had lower performance.
+
+
+The +S x:x configuration change does not have to be implemented simultaneously to an entire Riak cluster.  The change may be applied to a single server for verification.  Steps:  update the vm.args file, then restart the Riak node.
+
+This configuration change has been running in a production environment for several months at one large, multi-datacenter customer.
