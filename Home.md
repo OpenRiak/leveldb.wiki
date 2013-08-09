@@ -1,5 +1,6 @@
 # Branches
 
+*  [+S x:x in Riak for 20 to 80% increase](wiki/riak-tuning-1) - August 7, 2013
 *  [Misc. tunings / cleanup](wiki/mv-level-work4) - July 22, 2013
 *  [Correct race in write code / improve fadvise code](wiki/mv-sst-fadvise) - July 11, 2013
 *  [Clean up throttle code](wiki/mv-riak-1-4-cleanup) - July 9, 2013
