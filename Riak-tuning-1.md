@@ -27,6 +27,6 @@ The tests included 8 CPU (no hyper threading, physical cores only) and 24 CPU (1
 Performance improvements were as high as 80% over extended, heavily loaded intervals on servers with SSD arrays and 64 vnodes.  No test resulted in worse performance due to the addition of +S x:x.
 
 
-The +S x:x configuration change does not have to be implemented simultaneously to an entire Riak cluster.  The change may be applied to a single server for verification.  Steps:  update the vm.args file, then restart the Riak node.  Erlang command line changes to schedules were ineffective.
+The +S x:x configuration change does not have to be implemented simultaneously to an entire Riak cluster.  The change may be applied to a single server for verification.  Steps:  update the vm.args file, then restart the Riak node.  Erlang command line changes to schedulers were ineffective.
 
 This configuration change has been running in at least one large, multi-datacenter production environment for several months.
