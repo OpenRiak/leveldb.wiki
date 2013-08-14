@@ -1,5 +1,3 @@
-**WARNING:  the research for this page is not complete**
-
 ## Summary:
 
 leveldb has a higher read and write throughput in Riak if the Erlang scheduler count is limited to half the number of CPU cores. Tests have demonstrated improvements of 15% to 80% greater throughput.  
