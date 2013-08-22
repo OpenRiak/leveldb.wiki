@@ -16,3 +16,4 @@ port/port_posix.h is where the implementation support / logical switch occurs.  
 
 util/mutexlock.h and util/mutexlock.cc contain the declaration and implementation respectively for the new SpinLock class.  This new class ultimately uses either the Spin or Mutex class based upon the compile time decisions of port/port_posix.h.  SpinLock is a straight copy of the MutexLock class with name changes.  There is no logic difference.
 
+util/cache.cc is the first user of the new Spin and SpinLock classes.  Every Mutex and MutexLock in this file was globally changed to Spin and SpinLock.  The id_mutex_ (now id_spin_) usage should really be replaced with an atomic increment.  But that is a different, future branch.
