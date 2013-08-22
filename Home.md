@@ -1,5 +1,6 @@
 # Branches
 
+*  [Portable Spinlocks](wiki/mv-spin-locks) - August 22, 2013
 *  [Correct memory leak on database close](wiki/mv-clean-overlaps) - August 9, 2013
 *  [Misc. tunings / cleanup](wiki/mv-level-work4) - July 22, 2013
 *  [Correct race in write code / improve fadvise code](wiki/mv-sst-fadvise) - July 11, 2013
