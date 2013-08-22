@@ -12,3 +12,7 @@ This branch only changes Mutex to Spin within util/cache.cc.  This alone has dem
 
 ## Implementation
 
+port/port_posix.h is where the implementation support / logical switch occurs.  The new class Spin only gets defined if the proper C feature defines exist.  If they do not exist, class Spin becomes a synonym for Google's Mutex class.
+
+util/mutexlock.h and util/mutexlock.cc contain the declaration and implementation respectively for the new SpinLock class.  This new class ultimately uses either the Spin or Mutex class based upon the compile time decisions of port/port_posix.h.  SpinLock is a straight copy of the MutexLock class with name changes.  There is no logic difference.
+
