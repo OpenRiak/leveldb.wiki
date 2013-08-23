@@ -2,7 +2,7 @@
 
 *  [Portable Spinlocks](wiki/mv-spin-locks) - August 22, 2013
 *  [Correct memory leak on database close](wiki/mv-clean-overlaps) - August 9, 2013
-*  [Account for time outside of leveldb in write throttle accounting](wiki/mv-throttle-4) - July 24, 2013
+*  [Account for time outside of leveldb in write throttle](wiki/mv-throttle-4) - July 24, 2013
 *  [Misc. tunings / cleanup](wiki/mv-level-work4) - July 22, 2013
 *  [Correct race in write code / improve fadvise code](wiki/mv-sst-fadvise) - July 11, 2013
 *  [Clean up throttle code](wiki/mv-riak-1-4-cleanup) - July 9, 2013
