@@ -1,5 +1,6 @@
 # Branches
 
+*  [valgrind cleanup](wiki/mv-valgrind-cleanup) - August 27, 2013
 *  [Portable Spinlocks](wiki/mv-spin-locks) - August 22, 2013
 *  [Correct memory leak on database close](wiki/mv-clean-overlaps) - August 9, 2013
 *  [Account for time outside of leveldb in write throttle](wiki/mv-throttle-4) - July 24, 2013
