@@ -1,5 +1,6 @@
 ## Status
 
+* merged to "master" August 30, 2013
 * development started August 9, 2013
 
 ## History / Context
