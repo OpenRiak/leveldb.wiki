@@ -28,8 +28,7 @@ Any thread created with pthread_create allocates a block of memory that is later
 
 Many of the unit tests utilize the Env::StartThread call to create a thread.  Previously this call had a "void" return value.  It now returns the pthread thread id.  The Env::StartThread declaration changed in include/leveldb/env.h.  Also the EnvPosix::StartThread declaration and implementation changed within util/env_posix.cc.  The unit tests utilizing the call now save the return value and immediate call pthread_detach() with that value.  Memory leak fixed.
 
-
-
+Google's original PosixEnv::Schedule() routine in util/env_posix.cc called pthread_create directly instead of calling Env::StartThread.  Riak's expansion of this routine to 4 background threads followed the same design.  The pthread thread id has always been saved in both cases, but never used.  The thread id is now used in the PosixEnv::~PosixEnv destructor to properly close all threads via pthread_join().
 
 
 ### leveldb shutdown
