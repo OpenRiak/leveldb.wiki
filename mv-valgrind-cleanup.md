@@ -51,5 +51,3 @@ However, there were some exception scenarios where "never flush" became a memory
 * new level 1 file s, when aborted, still held memory (DBImpl::DoCompactionWork in db/db_impl.cc)
 * level 0 or level 1 files are compacted into higher levels, but are still are part of an iterator (Riak's AAE or 2i) would not release memory when iterator released (Version::~Version in db/version_set.cc).  This change was better, more generic, than mv-clean-overlaps branch and therefore mv-clean-overlaps code in VersionSet::~VersionSet was removed.
 * the repair operation builds its own map of .sst table files, some of which are overlapped files.  It needed its own release code in db/repair.cc.
-
-### uninitialized memory errors during db_test
