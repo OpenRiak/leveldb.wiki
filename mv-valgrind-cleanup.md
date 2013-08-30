@@ -32,7 +32,7 @@ Google's original PosixEnv::Schedule() routine in util/env_posix.cc called pthre
 
 ### leveldb shutdown
 
-Google's leveldb implementation lacks an API call for shutting down its background compaction thread.  This branch adds a static function Env::Shutdown().  Env::Shutdown() is contained in util/env_posix.cc.  The function current takes shutdown steps via the PosixEnv array to kill background threads, via the new shutdown calls in util/throttle.cc, and via new shutdown call in util/comparator.cc.
+Google's leveldb implementation lacks an API call for shutting down its background compaction thread.  This branch adds a static function Env::Shutdown().  Env::Shutdown() is contained in util/env_posix.cc.  The function current takes shutdown steps via the PosixEnv array to kill background threads, via the new shutdown calls in util/throttle.cc, and via new shutdown call in util/comparator.cc:
 
 * PosixEnv::~PosixEnv() now uses the previously ignored pthread thread id to synchronize a shutdown of its contained background threads (util/env_posix.cc).  PosixEnv::BGThread() was previously an infinite loop.  It now monitors a state variable to exit the loop.  PosixEnv::BGThread() instances that are compaction related exit immediately when the bgthread_running_ variable turns false.  PosixBGThread() instances that are performing background disk write and close operations exit only after the queue is complete.
 
@@ -42,5 +42,14 @@ Google's leveldb implementation lacks an API call for shutting down its backgrou
 
 ### overlapped file memory leak
 
+Riak 1.4 added code to force overlapped .sst table files to never flush from the file cache.  The overlapped .sst files populate levels 0 and 1.  They are accessed heavily.  It was possible in several Riak environments for these heavily files to be flush regularly, requiring expensive reload operation to happen equally regularly.  This modification provides a huge performance savings in particular physical environments and/or workloads.
+
+However, there were some exception scenarios where "never flush" became a memory leak.  mv-clean-overlaps branch previously addressed the most common scenario.  valgrind use with Google's db_test program identified 4 more scenarios:
+
+* current overlapped files were not purged from memory on vnode / database close (fixed by mv-clean-overlaps)
+* new level 0 files, when aborted, still held memory (DBImpl::WriteLevel0Table in db/db_impl.cc)
+* new level 1 file s, when aborted, still held memory (DBImpl::DoCompactionWork in db/db_impl.cc)
+* level 0 or level 1 files are compacted into higher levels, but are still are part of an iterator (Riak's AAE or 2i) would not release memory when iterator released (Version::~Version in db/version_set.cc).  This change was better, more generic, than mv-clean-overlaps branch and therefore mv-clean-overlaps code in VersionSet::~VersionSet was removed.
+* the repair operation builds its own map of .sst table files, some of which are overlapped files.  It needed its own release code in db/repair.cc.
 
 ### uninitialized memory errors during db_test
