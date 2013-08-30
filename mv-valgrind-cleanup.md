@@ -24,6 +24,8 @@ cache_test  crc32c_test      db_test        filter_block_test  skiplist_test  ve
 
 ### pthread exit values
 
+Any thread created with pthread_create allocates a block of memory that is later used to return the exit value of the thread.  valgrind reports that exit value memory as a leak unless the code calls either pthread_join() or pthread_detach().  None of the original Google leveldb or unit test code included either call.  Likewise, none of the Riak changes included either call.
+
 
 ### leveldb shutdown
 
