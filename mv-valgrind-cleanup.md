@@ -34,7 +34,7 @@ Google's original PosixEnv::Schedule() routine in util/env_posix.cc called pthre
 
 Google's leveldb implementation lacks an API call for shutting down its background compaction thread.  This branch adds a static function Env::Shutdown().  Env::Shutdown() is contained in util/env_posix.cc.  The function current takes shutdown steps via the PosixEnv array to kill background threads, via the new shutdown calls in util/throttle.cc, and via new shutdown call in util/comparator.cc.
 
-* PosixEnv::~PosixEnv() now uses the previously ignored pthread thread id to synchronize a shutdown of its contained background threads (util/env_posix.cc).  PosixEnv::Scheduler()
+* PosixEnv::~PosixEnv() now uses the previously ignored pthread thread id to synchronize a shutdown of its contained background threads (util/env_posix.cc).  PosixEnv::BGThread() was previously an infinite loop.  It now monitors a state variable to exit the loop.  PosixEnv::BGThread() instances that are compaction related exit immediately when the bgthread_running_ variable turns false.  PosixBGThread() instances that are performing background disk write and close operations exit only after the queue is complete.
 
 * util/throttle.cc & .h now have a new global shutdown function.  It manipulates a new pthread_conditional and status flag to kill off the throttle maintenance thread.
 
