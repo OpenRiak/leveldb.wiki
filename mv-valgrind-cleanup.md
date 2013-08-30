@@ -26,6 +26,11 @@ cache_test  crc32c_test      db_test        filter_block_test  skiplist_test  ve
 
 Any thread created with pthread_create allocates a block of memory that is later used to return the exit value of the thread.  valgrind reports that exit value memory as a leak unless the code calls either pthread_join() or pthread_detach().  None of the original Google leveldb or unit test code included either call.  Likewise, none of the Riak changes included either call.
 
+Many of the unit tests utilize the Env::StartThread call to create a thread.  Previously this call had a "void" return value.  It now returns the pthread thread id.  The Env::StartThread declaration changed in include/leveldb/env.h.  Also the EnvPosix::StartThread declaration and implementation changed within util/env_posix.cc.  The unit tests utilizing the call now save the return value and immediate call pthread_detach() with that value.  Memory leak fixed.
+
+
+
+
 
 ### leveldb shutdown
 
