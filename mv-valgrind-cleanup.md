@@ -30,9 +30,9 @@ Many of the unit tests utilize the Env::StartThread call to create a thread.  Pr
 
 Google's original PosixEnv::Schedule() routine in util/env_posix.cc called pthread_create directly instead of calling Env::StartThread.  Riak's expansion of this routine to 4 background threads followed the same design.  The pthread thread id has always been saved in both cases, but never used.  The thread id is now used in the PosixEnv::~PosixEnv destructor to properly close all threads via pthread_join().
 
-
 ### leveldb shutdown
 
+Google's leveldb implementation lacks an API call for shutting down its background compaction thread.
 
 ### overlapped file memory leak
 
