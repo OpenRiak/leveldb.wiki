@@ -12,7 +12,7 @@ Valgrind was used with each of the unit test programs ("make check").  The branc
 valgrind --leak-check=full --show-reachable=yes ./unit_test_program
 </pre>
 
-"unit_test_program" is a placeholder for each of the Google unit test programs created by "make check".  **Warning:  valgrind makes some programs run for a long, long time.**  Example:  "db_bench" requires over an hour under valgrind.  And valgrind limits everything to a single CPU.  Pick a machine with a fast clock rate over one with tons of CPUs.  The unit tests addressed by this branch are:
+"unit_test_program" is a placeholder for each of the Google unit test programs created by "make check".  **Warning:  valgrind makes some programs run for a long, long time.**  Example:  "skiplist_test" requires 26 hours to complete and "db_bench" requires over an hour under valgrind.  And valgrind limits everything to a single CPU.  Pick a machine with a fast clock rate over one with tons of CPUs.  The unit tests addressed by this branch are:
 
 <pre>
 arena_test  coding_test      c_test         env_test           log_test       table_test         write_batch_test
