@@ -13,8 +13,8 @@ This branch automates the dynamic sizing of the file cache and block cache while
 * different memory allocation between user databases (vnodes) and internal databases (active anti-entropy management, AAE)
 * varying number of active databases (vnodes) as Riak performs handoffs
 * prioritize memory demands of file cache since cost of miss in file cache is much greater than cost of block cache miss
-*  
-
+* file cache entries can become stale, not actively accessed, and therefore reduce the block cache size available to active files
+* the total memory available to virtual servers can change dynamically in some VM environments and would be helpful if leveldb could adjust without total restart
 
 ## Branch description
 
