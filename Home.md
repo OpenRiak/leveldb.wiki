@@ -1,5 +1,6 @@
 # Branches
 
+*  [autosizing caches](wiki/mv-flexcache) - September 22, 2013
 *  [valgrind cleanup](wiki/mv-valgrind-cleanup) - August 27, 2013
 *  [Portable Spinlocks](wiki/mv-spin-locks) - August 22, 2013
 *  [Correct memory leak on database close](wiki/mv-clean-overlaps) - August 9, 2013
