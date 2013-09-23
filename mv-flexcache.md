@@ -13,7 +13,7 @@ Riak is a very dynamic user of leveldb.  Riak can have a highly variable number 
 This branch automates the sizing / resizing of the file cache and block cache during operation while maximizing total memory usage across a dynamic number databases.  The variable items considered:
 
 * varying number of open databases (vnodes) as Riak performs handoffs
-* prioritized memory demands of file cache since cost of a cache miss in file cache is much greater than cost of block cache miss
+* prioritized memory demands of file versus block cache since cost of a miss in file cache is much greater than cost of block cache miss
 * file cache entries can become stale (not actively accessed) and therefore reduce the block cache size available to active files
 * Riak has two tiers of databases, user databases (vnodes) and internal databases (active anti-entropy management, AAE), that should get different allocations of memory
 * the total memory available to virtual servers can change dynamically in some VM environments and it would be helpful if leveldb could adjust without total restart
