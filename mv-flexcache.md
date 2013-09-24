@@ -20,6 +20,8 @@ This branch automates the sizing / resizing of the file cache and block cache du
 
 ## Branch description
 
+mv-flexcache branch manages memory allocation to each database, and the split of the allocation between the database's file and block caches.  **Each database's file and block cache are independent of other databases'.**  This design eliminates the need thread synchronization across different database accesses.  And therefore maintains current performance characteristics.  A single, unified file and/or block cache would have many spinlock or mutex hits under the Riak usage pattern, slowing all accesses.
+
 This branch adds code to keep track of the number of databases open (vnodes) and whether those databases are for user data or internal data (active anti-entropy feature).  Each Open() operation adds the new database to an stl::list and informs the master cache object, FlexCache, of the total memory allocation available to all databases.  The FlexCache object calls all existing database objects to inform them that the per database allocation has changed.  If internal databases exist, they split a 20% allocation of all memory.  User database either split 80% if internal databases exist, or 100% if no internal databases exist (AAE disabled).
 
 Each database object DBImpl contains a master cache object DoubleCache.  DoubleCache manages both the file cache and the block cache.  Double cache gives memory priority to the file cache.  But all memory not used by the file cache is available to the block cache.  The block cache is guaranteed a 2Mbyte minimum size.
@@ -27,3 +29,8 @@ Each database object DBImpl contains a master cache object DoubleCache.  DoubleC
 The Open API can fail if the new database object would receive less than 18Mbytes of shared cache.
 
 Two new unit tests support the branch's changes:  cache2_test and flexcache_test.
+
+
+### leveldb::Options changes
+
+The Options structure contains two new option values:  is_internal_db (bool) and total_leveldb_mem (uint64_t).  Two old values remain but are now deprecated / unused:  max_open_files (int) and block_cache (Cache *).  (Actually block_cache is still actively used in some unit tests, but will likely go away once unit tests are update.)  is_internal_db is a flag used by Riak to mark Riak's internally generated databases.  Internal databases get only a 20% share of the total cache memory allocation.
