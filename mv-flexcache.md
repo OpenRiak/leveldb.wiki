@@ -38,3 +38,10 @@ The Options structure contains two new option values:  is_internal_db (bool) and
 * is_internal_db is a flag used by Riak to mark Riak's internally generated databases.  Internal databases get only a 20% share of the total cache memory allocation.
 
 * total_leveldb_mem is the total memory to be used across all open databases and their file/block caches.  The number is internally adjusted down to also account for memory used by write buffers and log files per database.  The adjustment is highly necessary given the possible large swings in database counts, example 32 becoming 64, in Riak environments and the amount of memory used by the objects.
+
+
+### leveldb::DBList()
+
+Google's leveldb implementation did not contain a mechanism for intercommunication between database objects and/or background activities.  This branch adds a global DBList() interface that keeps a list of all active databases.  It also contains simple methods that will iterate the database list and calling the same function in each database.
+
+The current design creates two std::sets:  one for user database and one for internal databases.  The use of two std::sets seemed intuitively obvious during the design and early coding.  The final usage patterns suggest one unified set would be fine.  That potential clean up is left to the future.
