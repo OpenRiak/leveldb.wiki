@@ -33,4 +33,8 @@ Two new unit tests support the branch's changes:  cache2_test and flexcache_test
 
 ### leveldb::Options changes
 
-The Options structure contains two new option values:  is_internal_db (bool) and total_leveldb_mem (uint64_t).  Two old values remain but are now deprecated / unused:  max_open_files (int) and block_cache (Cache *).  (Actually block_cache is still actively used in some unit tests, but will likely go away once unit tests are update.)  is_internal_db is a flag used by Riak to mark Riak's internally generated databases.  Internal databases get only a 20% share of the total cache memory allocation.
+The Options structure contains two new option values:  is_internal_db (bool) and total_leveldb_mem (uint64_t).  Two old values remain but are now deprecated / unused:  max_open_files (int) and block_cache (Cache *).  (Actually block_cache is still actively used in some unit tests, but will likely go away once unit tests are update.)  
+
+* is_internal_db is a flag used by Riak to mark Riak's internally generated databases.  Internal databases get only a 20% share of the total cache memory allocation.
+
+* total_leveldb_mem is the total memory to be used across all open databases and their file/block caches.  The number is internally adjusted down to also account for memory used by write buffers and log files per database.  The adjustment is highly necessary given the possible large swings in database counts, example 32 becoming 64, in Riak environments and the amount of memory used by the objects.
