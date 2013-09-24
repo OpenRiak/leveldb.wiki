@@ -50,5 +50,5 @@ DBList() tracks current DBImpl objects.  Therefore the list is maintained in an 
 
 DBList()->ScanDBs is a method to walk all user or internal databases and call a DBImpl method on each database.  This is written out instead of using stl::foreach so as to release the DBList spinlock before each database method call.  Failing to release the spinlock could result in a deadlock scenario.
 
-DBList() is implicitly tested via the routines in cache2_test and flexcache.
+DBList() is implicitly tested via the routines in cache2_test and flexcache_test.
 
