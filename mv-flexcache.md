@@ -59,3 +59,19 @@ There is a global FlexCache object that contains the most recent Options::total_
 
 gFlexCache.SetTotalMemory() is also called when a database closes.  The value passed is zero.  Zero is a special case that will not change the stored memory allocation, but will still trigger a call to all remaining databases to let them know their allocation has just increased (since there is one less database).  There is no guarantee that the closing database's Options::total_leveldb_mem value represents the most recent setting.  That is why zero is used instead.
 
+
+### leveldb::DoubleCache
+
+Google's original code created two unrelated caches, the file cache and the block cache.  The underlying code was the same for both caches.  That original code is within util/cache.cc.
+
+DoubleCache is parent object that manages the file and block caches interactively.  The core logic is still Google's code, but it is a bit hacked up.  Therefore util/cache.cc was directly copied to a new file util/cache2.cc (and cache2.h) then hacks applied to cache2.cc.  All objects within util/cache2.cc have a "2" prepended to their name in hopes of clarifying that "this is different, but similar" code to the original.
+
+The object hierarchy is:
+
+* DoubleCache
+  * ShardedLRUCache2 (file cache)
+    * 16 x LRUCache2 
+  * ShardedLRUCache2 (block cache)
+    * 16 x LRUCache2
+
+The hierarchy is good to understand because the cache2.cc implementation requires that each object know its parent.  Each LRUCache2 knows its parent ShardedLRUCache2.  Each ShardedLRUCache2 knows the parent DoubleCache.
