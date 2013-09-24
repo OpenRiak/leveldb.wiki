@@ -79,4 +79,6 @@ The object hierarchy is:
 
 The cache2.cc implementation requires that each object know its parent.  Each LRUCache2 knows its parent ShardedLRUCache2.  Each ShardedLRUCache2 knows the parent DoubleCache.  DoubleCache accesses gFlexCache directly.
 
-The key logic changes happen in LRUCache2::Insert().  The original Google code simply tests if this current insert exceeds the cache size limit **for this cache shard**.  If so, the code deletes one or more older cache entries **within this schard** to make room.  The new code checks the cache size limit of all shards, i.e. the parent ShardedLRUCache2.
+The key logic changes happen in LRUCache2::Insert().  The original Google code simply tests if this current insert exceeds the cache size limit **for this cache shard**.  If so, the code deletes one or more older cache entries **within this schard** to make room.  The new code checks the cache size limit of **all shards**, i.e. the parent ShardedLRUCache2.  The new code deletes from **all shards** in a round-robin fashion when space is required.
+
+The file cache has a secondary purge criteria.  Every hour a background thread initiates purge of file cache entries that have not been accessed in the last 4 days.  This prevents little used files from taking up memory that would be better used as block cache space for other files.  LRUCache2::Insert() and LRUCache2::Lookup() functions additionally populate the expire_seconds field of each cache entry.  This is the value used to determine a file cache entry is stale.  expire_seconds is not used for the block cache.
