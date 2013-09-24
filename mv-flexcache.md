@@ -68,10 +68,15 @@ DoubleCache is parent object that manages the file and block caches interactivel
 
 The object hierarchy is:
 
-* DoubleCache
-  * ShardedLRUCache2 (file cache)
-    * 16 x LRUCache2 
-  * ShardedLRUCache2 (block cache)
-    * 16 x LRUCache2
+* DBImpl
+  * DoubleCache
+    * ShardedLRUCache2 (file cache)
+      * 16 x LRUCache2 (sixteen LRUCache2 "shards")
+    * ShardedLRUCache2 (block cache)
+      * 16 x LRUCache2
 
-The hierarchy is good to understand because the cache2.cc implementation requires that each object know its parent.  Each LRUCache2 knows its parent ShardedLRUCache2.  Each ShardedLRUCache2 knows the parent DoubleCache.
+* gFlexCache (global singleton)
+
+The cache2.cc implementation requires that each object know its parent.  Each LRUCache2 knows its parent ShardedLRUCache2.  Each ShardedLRUCache2 knows the parent DoubleCache.  DoubleCache accesses gFlexCache directly.
+
+The key logic changes happen in LRUCache2::Insert().  The original Google code simply tests if this current insert exceeds the cache size limit **for this cache shard**.  If so, the code deletes one or more older cache entries **within this schard** to make room.  The new code checks the cache size limit of all shards, i.e. the parent ShardedLRUCache2.
