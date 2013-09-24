@@ -45,3 +45,7 @@ The Options structure contains two new option values:  is_internal_db (bool) and
 Google's leveldb implementation did not contain a mechanism for intercommunication between database objects and/or background activities.  This branch adds a global DBList() interface that keeps a list of all active databases.  It also contains simple methods that will iterate the database list and calling the same function in each database.
 
 The current design creates two std::sets:  one for user database and one for internal databases.  The use of two std::sets seemed intuitively obvious during the design and early coding.  The final usage patterns suggest one unified set would be fine.  That potential clean up is left to the future.
+
+DBList() tracks current DBImpl objects.  Therefore the list is maintained in an obvious fashion.  The DBImpl constructor calls DBList()->AddDB.  The DBImpl destructor calls DBList()->ReleaseDB.  There is no other maintenance.
+
+DBList()->ScanDBs is a method to walk all user or internal databases and call a DBImpl method on each database.  This is written out instead of using stl::foreach so as to release the DBList spinlock before each database method call.  Failing to release the spinlock could result in a deadlock scenario.
