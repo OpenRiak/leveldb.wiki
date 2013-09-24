@@ -55,7 +55,7 @@ DBList() is implicitly tested via the routines in cache2_test and flexcache_test
 
 ### leveldb::FlexCache
 
-There is a global FlexCache object that contains the most recent Options::total_leveldb_mem setting.  Each database Open() calls the global gFlexCache.SetTotalMemory(), passing Options::total_leveldb_mem.  The SetTotalMemory() call triggers a call to all existing databases and tells them to adjust their DoubleCache allocation (and maybe prune some cache data).  FlexCache and DBList could have been combined.  But have the database list in an independent objects eases future reuse of the database information.
+There is a global FlexCache object that contains the most recent Options::total_leveldb_mem setting.  Each database Open() calls the global gFlexCache.SetTotalMemory(), passing Options::total_leveldb_mem.  The SetTotalMemory() call triggers a call to all existing databases and tells them to adjust their DoubleCache allocation (and maybe prune some cache data).  FlexCache and DBList could have been combined into a single object.  But having the database list as an independent object eases future reuse of the database information (with less confusion of purpose).
 
 gFlexCache.SetTotalMemory() is also called when a database closes.  The value passed is zero.  Zero is a special case that will not change the stored memory allocation, but will still trigger a call to all remaining databases to let them know their allocation has just increased (since there is one less database).  There is no guarantee that the closing database's Options::total_leveldb_mem value represents the most recent setting.  That is why zero is used instead.
 
