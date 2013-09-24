@@ -52,3 +52,8 @@ DBList()->ScanDBs is a method to walk all user or internal databases and call a 
 
 DBList() is implicitly tested via the routines in cache2_test and flexcache_test.
 
+
+### leveldb::FlexCache
+
+There is a global FlexCache object that contains the most recent Options::total_leveldb_mem setting.  Each database Open() calls the global gFlexCache.SetTotalMemory(), passing Options::total_leveldb_mem.  The SetTotalMemory() call triggers a call to all existing databases and tells them to adjust their DoubleCache allocation (and maybe prune some cache data).  FlexCache and DBList could have been combined.  But have the database list in an independent objects eases future reuse of the database information.
+
