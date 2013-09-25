@@ -24,9 +24,9 @@ mv-flexcache branch manages memory allocation to each database, and the split of
 
 This branch adds code to keep track of the number of databases open (vnodes) and whether those databases are for user data or internal data (active anti-entropy feature).  Each Open() operation adds the new database to an stl::set and informs the master cache object, FlexCache, of the total memory allocation available to all databases.  The FlexCache object calls all existing database objects to inform them that the per database allocation has changed.  If internal databases exist, they split a 20% allocation of all memory.  User database either split 80% if internal databases exist, or 100% if no internal databases exist (AAE disabled).
 
-Each database object DBImpl contains a master cache object DoubleCache.  DoubleCache manages both the file cache and the block cache.  Double cache gives memory priority to the file cache.  But all memory not used by the file cache is available to the block cache.  The block cache is guaranteed a 2Mbyte minimum size.
+Each database object DBImpl contains a master cache object DoubleCache.  DoubleCache manages both the file cache and the block cache.  DoubleCache gives memory priority to the file cache.  But all memory not used by the file cache is available to the block cache.  The block cache is guaranteed a 2Mbyte minimum size.
 
-The Open API can fail if the new database object would receive less than 18Mbytes of shared cache.
+The Open API can fail if the new database object would receive less than 10Mbytes of shared cache.
 
 Two new unit tests support the branch's changes:  cache2_test and flexcache_test.
 
