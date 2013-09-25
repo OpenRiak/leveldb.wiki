@@ -20,7 +20,7 @@ This branch automates the sizing / resizing of the file cache and block cache du
 
 ## Branch description
 
-mv-flexcache branch manages memory allocation to each database, and the split of the allocation between the database's file and block caches.  **Each database's file and block cache are independent of other databases'.**  This design eliminates the need thread synchronization across different database accesses.  And therefore maintains current performance characteristics.  A single, unified file and/or block cache would have many spinlock or mutex hits under the Riak usage pattern, slowing all accesses.
+mv-flexcache branch manages memory allocation to each database, and the split of the allocation between the database's file and block caches.  **Each database's file and block cache are independent of other databases'.**  This design eliminates the need for thread synchronization across different databases.  And therefore maintains current performance characteristics.  A single, unified file and/or block cache would have many spinlock or mutex hits under the Riak usage pattern, slowing all accesses.
 
 This branch adds code to keep track of the number of databases open (vnodes) and whether those databases are for user data or internal data (active anti-entropy feature).  Each Open() operation adds the new database to an stl::list and informs the master cache object, FlexCache, of the total memory allocation available to all databases.  The FlexCache object calls all existing database objects to inform them that the per database allocation has changed.  If internal databases exist, they split a 20% allocation of all memory.  User database either split 80% if internal databases exist, or 100% if no internal databases exist (AAE disabled).
 
