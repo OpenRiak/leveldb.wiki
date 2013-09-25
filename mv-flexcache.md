@@ -64,7 +64,7 @@ gFlexCache.SetTotalMemory() is also called when a database closes.  The value pa
 
 Google's original code created two unrelated caches, the file cache and the block cache.  The underlying code was the same for both caches.  That original code is within util/cache.cc.
 
-DoubleCache is parent object that manages the file and block caches interactively.  The core logic is still Google's code, but it is a bit hacked up.  Therefore util/cache.cc was directly copied to a new file util/cache2.cc (and cache2.h) then hacks applied to cache2.cc.  All objects within util/cache2.cc have a "2" prepended to their name in hopes of clarifying that "this is different, but similar" code to the original.
+DoubleCache is parent object that manages the file and block caches interactively.  The core logic is still Google's code, but it is a bit hacked up.  Therefore util/cache.cc was directly copied to a new file util/cache2.cc (and cache2.h) then hacks applied to cache2.cc.  All objects within util/cache2.cc have a "2" suffix in hopes of clarifying that "this is different, but similar" code to the original.
 
 The object hierarchy is:
 
