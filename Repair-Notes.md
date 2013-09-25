@@ -35,7 +35,7 @@ Riak 1.2.1 adjusted the multi-merge compaction logic.  The adjustment limited th
 
 ## Repair in Riak 1.3
 
-Google's original repair process assumes the MANIFEST file, which tracks the "level" of each .sst table file, is corrupt.  The repair process throws away the MANIFEST file and must default to the idea that all .sst table file is now at level 0.  Riak 1.3 makes a subtle change that preserves the "level" to .sst table file relationship beyond the destruction of the MANIFEST file.
+Google's original repair process assumes the MANIFEST file, which tracks the "level" of each .sst table file, is corrupt.  The repair process throws away the MANIFEST file and must default to the idea that all .sst table files are now at level 0.  Riak 1.3 makes a subtle change that preserves the "level" to .sst table file relationship beyond the destruction of the MANIFEST file.
 
 Riak 1.3 changed the directory structure of a leveldb database (a Riak vnode).  Google's original design placed all database files, including all .sst table files, in one directory.  Riak 1.3 creates subdirectories for the .sst table files: sst_0, sst_1, sst_2, sst_3, sst_4, sst_5, and sst_6.  The .sst table files now exist in the subdirectory of their "level".  Therefore the repair process can create a new MANIFEST file that maintains the "level" to .sst table file relationship.  
 
@@ -48,11 +48,11 @@ The entire repair and multi-merge compaction process now completes in minutes.  
 
 The Edge Case discussed for the Riak 1.2.1 release no longer exists.  The older key/values remain in the higher levels and the newer key/values remain in the lower levels.  There is no hiding created by chunking of the multi-merge compaction since there is no multi-merge compaction of key/values that used to be on different levels.
 
-** Edge case: ** The Riak 1.3 repair process has a similar key/value hiding potential, but for a completely different reason.  Transient .sst table files could exist within the 1.3 leveldb subdirectories (sst_0, sst_1, etc.) at the time of a Riak / leveldb crash.  The Riak 1.3 repair process blindly assumes they must be valid members of the level and places them in the reconstructed MANIFEST.  These transient files could create key/value hiding.
+**Edge case:** The Riak 1.3 repair process has a similar key/value hiding potential, but for a completely different reason.  Transient .sst table files could exist within the 1.3 leveldb subdirectories (sst_0, sst_1, etc.) at the time of a Riak / leveldb crash.  The Riak 1.3 repair process blindly assumes they must be valid members of the level and places them in the reconstructed MANIFEST.  These transient files could create key/value hiding.
 
-** Side effect 1 ** Using physical subdirectories for leveldb's logical levels creates the opportunity for a hot backup.  A backup technology needs to image the base directory, then the sst_* subdirectories in numerical order.  "tar" and "rsync" work this way.  The restore operation will need to include an execution of repair to cleanup issues with transient files (see notes in Riak-1.4 below).
+**Side effect 1** Using physical subdirectories for leveldb's logical levels creates the opportunity for a hot backup.  A backup technology needs to image the base directory, then the sst_* subdirectories in numerical order.  "tar" and "rsync" work this way.  The restore operation will need to include an execution of repair to cleanup issues with transient files (see notes in Riak-1.4 below).
 
-** Side effect 2 ** It is possible for an administrator to manual create links against the sst_* subdirectories to different storage devices, of potentially different access speeds.
+**Side effect 2** It is possible for an administrator to manual create links against the sst_* subdirectories to different storage devices, of potentially different access speeds.
 
 
 ## Repair in Riak 1.4
