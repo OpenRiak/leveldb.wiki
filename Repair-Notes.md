@@ -69,3 +69,10 @@ The former addresses the Edge case for Riak 1.3 repair via level specific multi-
 <tr><th>Riak-1.2.0 and before</th><th>Riak-1.2.1</th><th>Riak-1.3 and Riak-1.4</th></tr>
 <tr><td>6 weeks</td><td>11 hours</td><td>minutes</td></tr>
 </table>
+
+## Repair from within Riak
+
+Notes on how to start a leveldb repair from within Riak are found here:
+
+https://gist.github.com/gburd/b88aee6da7fee81dc036
+
