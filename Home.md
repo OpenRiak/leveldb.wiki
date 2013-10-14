@@ -1,5 +1,6 @@
 # Branches
 
+*  [async close fix](wiki/mv-async-close) - October 14, 2013
 *  [1.4.2 patch](wiki/1.4.2patch) - October 10, 2013
 *  [autosizing caches](wiki/mv-flexcache) - September 22, 2013
 *  [valgrind cleanup](wiki/mv-valgrind-cleanup) - August 27, 2013
