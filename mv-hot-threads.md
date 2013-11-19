@@ -31,7 +31,7 @@ Hot threads is an uncommon design pattern that worked quite well under the Erlan
 * simultaneous compaction of multiple levels within a single database (vnode)
 * simple characterization of required versus grooming compactions
 * dedicated, specialized thread pools that are shared by all databases (vnodes)
-* more lenient application of write throttle to speed ingest rate
+* more lenient application of write throttle resulting in faster ingest rates
 * removal of the PrioritizeWork() function in db_impl.cc (a Basho specific routine)
 
 
