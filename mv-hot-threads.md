@@ -24,7 +24,9 @@ The Basho leveldb hacks included:
 
 Each release starting with 1.2 successfully addressed both criteria based upon the scenarios known at the time.  Yes, new stall scenarios occurred after 1.2 and later releases addresses those stalls while providing incremental throughput improvements.  … and the resulting code in util/env_posix.cc and db/db_impl.cc looked pathetic ... it worked, but was not a source of pride.  Additionally, it became obvious that any contested mutex (regular or read/write) caused degraded performance (likely from thread swap giving Erlang a chance to spin wait … this theory is not proven).
 
-Hot threads is an uncommon design pattern that worked quite well under the Erlang VM (uncommon:  we have never seen anyone use this design pattern before, but doubt it is a unique / original).  Basho's leveldb uses the hot thread pattern to allow:
+The development cycle for Riak 2.0 offered time to replace the incremental hacks with a fully engineered solution.  The solution is hot threads.  Hot threads require the user thread to use atomic operations to find and start a waiting thread.  This avoids mutex contention that could still a thread's time slice.  When all threads are busy, the background task is only added to a backlog queue if that task is not "grooming" related
+
+Hot threads is an uncommon design pattern that worked quite well under the Erlang VM (uncommon:  we have never seen anyone use this design pattern before, but doubt it is a unique / original).  Basho's leveldb uses the hot threads pattern to allow:
 
 * simultaneous compaction of multiple levels within a single database (vnode)
 * simple characterization of required versus grooming compactions
