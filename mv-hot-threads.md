@@ -15,12 +15,12 @@ The success of each hack was based upon two criteria:  did a stall occur and wha
 The Basho leveldb hacks included:
 
 * add a second background thread for writing recovery data, thereby not writing to disk on user thread
-* add third thread to specialize in writing memory to level-0 files to shortcut higher level compaction blockage that might creating stalls
-* add fourth thread to specialize in merging level-0 files to level-1 to again shortcut higher level compaction blockage that might creating stalls
+* add a third thread specialized in writing memory to level-0 files to shortcut higher level compaction blockage that might create stalls
+* add a fourth thread specialized in merging level-0 files to level-1 to again shortcut higher level compaction blockage that might create stalls
 * create five leveldb Env objects, each with four background threads, since compaction is largely CPU bound between CRC calculation and Snappy compression, i.e. now 20 background compaction/write threads (5 * 4 = 20)
 * create tiered locks across the five Env objects to give disk I/O priority to level-0 file creation and level-1 merging respectively
-* predict disk write rate and amount of compaction backlog so as to throttle each Write operation proportionally without causing a stall
-* prioritize the work queues for level-0 and general compactions to do the most critical compactions first
+* predict disk write rate and amount of compaction backlog so as to throttle each Write operation proportionally to prevent a stall scenario
+* prioritize the backlog queues for level-0 and general compactions to do the most critical compactions first
 
 Each release starting with 1.2 successfully addressed both criteria based upon the scenarios known at the time.  Yes, new stall scenarios occurred after 1.2 and later releases addresses those stalls while providing incremental throughput improvements.  … and the resulting code in util/env_posix.cc and db/db_impl.cc looked pathetic ... it worked, but was not a source of pride.  Additionally, it became obvious that any contested mutex (regular or read/write) caused degraded performance (likely from thread swap giving Erlang a chance to spin wait … this theory is not proven).
 
