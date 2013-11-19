@@ -10,7 +10,7 @@ _The initial branch, mv-hot-threads1, contains the second of two fixes first rel
 
 Google's original leveldb contained one thread for background compactions and would perform writes to the recovery log from the user's thread.  Google's leveldb stalls the user's thread during a write operation whenever the background compactions cannot keep up with the ingest rate.  Riak runs multiple leveldb database (vnodes).  This compounded the Google stalls such that a stall could hold multiple user write threads for minutes.  Riak has several 60 second timeouts that triggered failure cases due to the stalls.  A few of the failure cases were cascading in nature.  A series of incremental hacks to the original leveldb began in April of 2012.
 
-The success criteria of each hack was based upon two criteria:  did a stall occur and what is the total time to ingest 500 million keys with 1024 bytes of data.  The latter criteria extended over time to 750 million, to 1 billion, and to currently 2 billion keys for Riak 2.0 release.  At the time of each release beginning with Riak 1.2, each hack was known to not stall on the testing platforms and produce incremental improvement to the second criteria.
+The success criteria of each hack was based upon two criteria:  did a stall occur and what is the total time to ingest 500 million keys with 1024 bytes of data.  The latter criteria extended over time to 750 million, to 1 billion, and to currently 2 billion keys for Riak 2.0 release.  Beginning with the Riak 1.2 release, each hack was known to not stall on the testing platforms and to produce incremental improvement to the second criteria (increased total throughput).
 
 The Basho leveldb hacks included:
 
