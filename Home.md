@@ -1,5 +1,7 @@
 # Branches
 
+*  [aggressive delete](wiki/mv-aggressive-delete) - November 14, 2013
+*  [hot threads](wiki/mv-hot-threads) - October 14, 2013
 *  [async close fix](wiki/mv-async-close) - October 14, 2013
 *  [1.4.2 patch](wiki/1.4.2patch) - October 10, 2013
 *  [autosizing caches](wiki/mv-flexcache) - September 22, 2013
