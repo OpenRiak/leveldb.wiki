@@ -62,6 +62,12 @@ The DBImpl class contains the methods called by background threads to perform / 
 
 DBImpl::DoCompactionWork() previously called a Basho specific function DBImpl::PrioritizeWork().  PrioritizeWork() is no longer necessary.  The function contained Google's code to potentially interrupt a compaction to flush a write buffer into a new Level-0 .sst file.  It also contained Basho specific code to support tiered read/write locks that prioritized disk access (and thread time) for write buffer flushes and Level-0 to Level-1 compactions.  Both of those prioritization duties are no longer necessary with hot-threads.  PrioritizeWork() function no longer exists and its gThreadLock0 and gThreadLock1 global read/write locks are also gone.
 
+### port/port_posix.cc
 
+Basho adds the Spin class as an alternative to the Mutex class.  The Spin class is based upon the pthread_spinlock_t type.  This pthread object is not available on all platforms.  Where not available, the Spin class is simply an alias for the existing Mutex class.  Basho uses the Spin class where multiple threads are likely to simultaneously change multivariable objects, but only need exclusive access for a short period.  The performance cost of multiple, spin wait threads is less than the cost of the contending threads losing their timeslice to other Erlang threads.
 
- 
+### util/hot_threads.cc
+
+The HotThreadPool class originated in the basho/eleveldb project as the eleveldb_thread_pool class.   The core class methods are unchanged.
+
+HotThread::ThreadRoutine() contains a race condition fix not present in the basho/eleveldb project.  A Basho developer noted a potential race condition where work objects going to backlog queue might never initiate a thread.  The solution was to add an additional thread based upon a semaphore synchronization object.  The semaphore base thread will loop across the backlog queue as many times as there were objects placed in the backlog queue to ensure none is forgotten.  The backlog objects may be processed by the hot-threads or the semaphore thread.
