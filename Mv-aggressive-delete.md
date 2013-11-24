@@ -19,6 +19,8 @@ Notes:
 
 * The tombstone counter does not exist in .sst files created prior to Riak 2.0.  Anytime one of these older files is part of a Riak 2.0 compaction, the resulting files will contain the appropriate tombstone counts.
 
+* Setting Options::delete_threshold to zero disables this feature.  The default is 1,000.
+
 ### table/table_builder.cc
 
 The TableBuiler::Add() function now watches for kTypeDeletion keys, a.k.a. tombstones.  The function increments the file level counter whenever it detects one.  The delete counter is one of several Basho specific counters appended to each .sst table file's metadata.
@@ -26,3 +28,8 @@ The TableBuiler::Add() function now watches for kTypeDeletion keys, a.k.a. tombs
 ### db/table_cache.cc
 
 Added a Basho specific function TableCache::GetStatisticValue().  This function returns the requested .sst table file statistic **only if** the requested table file is already in the table cache.  Otherwise it returns zero.  This code intentionally does not retrieve the .sst table from disk since that could cause heavy disk thrashing on systems where the file cache is smaller than the space required to cache all table files.
+
+### db/version_set.cc
+
+Version::Finalize() now includes an extra step to look for any .sst table file on the target that has more tombstones than Options::delete_threshold.  This extra step only occurs if there is not a compaction already selected based upon disk space tests.  Finalize() always marks a delete compaction as "grooming", i.e. optional.
+
