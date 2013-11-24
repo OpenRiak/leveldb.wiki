@@ -38,11 +38,21 @@ Hot threads is an uncommon design pattern that works quite well under the Erlang
 
 Much of the hot-threads code originated in the basho/eleveldb code base in the Janurary-February 2013 time frame.  Source files and individual classes copied from basho/eleveldb were modified to better suit the leveldb usage.  Later, it is likely that eleveldb will shift to using the classes within basho/leveldb to promote code reuse and ease maintenance.
 
-### atomics.h
+### include/leveldb/atomics.h
 
 The contents of this file come from basho/eleveldb's c_src/detail.hpp.  It provides platform independent wrappers for various atomic functions used in the hot-threads implementation.  Initially, only Solaris and gcc (Linux/OSX) environments needed support.  The need to support other environments could arise in the future.
 
 The gcc compiler's atomics implementation lends well to the use of C++ templates for many of the data types.  Solaris's implementation does not.  The latter is why there are many type specific implementations.
 
 There was discussion about using the C++ extension classes for atomic operations.  This was rejected due to lack of knowledge concerning the level of implementation / support within our customer installations.  It is likely a decision worth revisiting in the future.
+
+### util/env_posix.cc
+
+This source file was the home for most of the Basho threading/compaction hacks.  It therefore has seen the largest number of changes.  Most of the changes were about removing code no longer necessary as hot-threads is implemented.  Some liberty was taken in removing Google classes that have not been used by Basho for a long time, such as PosixMmapReadableFile.
+
+The PosixMmapFile class was cleaned up to correct a race condition in the close operation.  The initial hacks to this class for background writes were written early when only one Env object existed.  Later, multiple Env objects exists and it was possible for one file's write and/or close operations to be spread across multiple Env objects.  This lead to files closing before all data was written.  A previous patch removed that potential from compaction threads, but left the potential for writes to the recovery and info logs.
+
+The PosixMmapFile class now contains the ref_count_ member variable.  The variable starts with 1 upon creation of the object.  The creation of a background write object increments ref_count_.  The completion of a background write object decrements ref_count_.  A file close operation decrements ref_count_ to remove the starting 1 count from object initialization.  Whichever operation, background write or foreground close, causes the ref_count_ to reach zero will actually close the file handle.  The closing operation is wrapped in a new function ReleaseRef().
+
+Previous Basho releases had used four slight variations of essentially the same background function:  BGFileCloser, BGFileCloser2, BGFileUnmapper, and BGFileUnmapper2.  The use of ReleaseRef() to clean up close operations allowed deletion of the first 3 variations.
 
