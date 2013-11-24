@@ -7,3 +7,5 @@
 ## History / Context
 
 The delete of leveldb content has two shortcomings in Riak.  The first shortcoming is the number of database operations required to delete one key.  The delete action requires one database read operation, one database write operation, and finally a second database read.  The most expensive operation is typically the first read which may have to open one or more non-cached leveldb files.  A typical purge of old data results in a heavy load of database operations.  The second shortcoming is that the delete operation typically results in the writing of a "tombstone" record without actually releasing any disk space.  The actual release occurs significantly later (days, weeks, or even months) when the tombstone record merges with the actual data in a background compaction.  So a purge of data seldom results in a quick reduction in disk space usage.
+
+This branch addresses only the second shortcoming.  This branch monitors the number of pending "tombstone" records and forces compactions that result in release of total disk usage when the number of pending "tombstone" records exceeds a user defined threshold.
