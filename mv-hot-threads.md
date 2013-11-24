@@ -56,6 +56,9 @@ The PosixMmapFile class now contains the ref_count_ member variable.  The variab
 
 Previous Basho releases had used four slight variations of essentially the same background function:  BGFileCloser, BGFileCloser2, BGFileUnmapper, and BGFileUnmapper2.  The use of ReleaseRef() to clean up close operations allowed deletion of the first 3 variations.
 
+The Env::Schedule() routine had become the home for many of the Basho compaction scheduling hacks.  All of those are now gone.  Env::Schedule() is now a simple wrapper to create a hot-threads object and submit to a hot-thread pool.
+
+
 ### db/db_impl.h
 
 Two member variables of the DBImpl class are now "volatile":  DBImpl::imm_ and DBImpl::manual_compaction_.  The volatile attribute in C/C++ is a directive to the compiler to *not* optimize access to this variable.  The variable could change due to another thread.  Therefore all accesses to the variable should reload from memory, not be optimized within a register.  The volatile change is necessary to support multiple, simultaneous compactions within the same DBImpl database (vnode).
