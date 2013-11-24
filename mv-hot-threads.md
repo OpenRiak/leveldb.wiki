@@ -34,6 +34,15 @@ Hot threads is an uncommon design pattern that works quite well under the Erlang
 * more lenient application of write throttle resulting in faster ingest rates
 * removal of the PrioritizeWork() function in db_impl.cc (a Basho specific routine)
 
+## Notes
+
+### Grooming versus Non Grooming Compactions
+
+Google's compaction decisions are largely "this must compact now" decisions.  This is not optimal in a production environment.  One of the worst consequences of this decision logic occurs when levels reach their maximum size.  Say a file compacts into level 3, which is now full.  This causes a compaction into level 4, which is now full.  This causes a compaction into level 5, which is now full.  This causes a compaction into level 6.  This cascading compaction condition is permanent.  Almost every future compaction will cause this cascade.
+
+Basho's leveldb categorizes compactions into grooming and non-grooming compactions.  And adds a suggested, lower size threshold for each level in addition to Google's hard limit.  A grooming compaction occurs whenever the lower threshold is crossed *and* there is available compaction capacity.  The compaction cascading does still happen, but typically it is delayed when compaction activity is already high.  This provides a cushion in compaction capacity and disk load.
+
+
 ## Branch description
 
 Much of the hot-threads code originated in the basho/eleveldb code base in the Janurary-February 2013 time frame.  Source files and individual classes copied from basho/eleveldb were modified to better suit the leveldb usage.  Later, it is likely that eleveldb will shift to using the classes within basho/leveldb to promote code reuse and ease maintenance.
