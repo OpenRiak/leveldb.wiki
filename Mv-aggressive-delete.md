@@ -12,3 +12,8 @@ This branch addresses only the second shortcoming.  This branch monitors the num
 
 ## Branch description
 
+The logic used here is simple:  keep a count of tombstones in an .sst file.  Check this count against the user selected threshold (default is 1,000) whenever a database (vnode) scans for compaction candidates.  Offer the .sst file as a "grooming" compaction target when its tombstone count exceeds the threshold.  The "grooming" will cascade through leveldb's levels as long as the tombstone is not resolved against the actual data and the .sst table file that contains it still has more tombstones than the threshold.
+
+
+
+"Grooming" compactions only occur whenever there is a compaction thread immediately available.  The "grooming" compaction 
