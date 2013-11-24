@@ -36,4 +36,13 @@ Hot threads is an uncommon design pattern that works quite well under the Erlang
 
 ## Branch description
 
-### blah
+Much of the hot-threads code originated in the basho/eleveldb code base in the Janurary-February 2013 time frame.  Source files and individual classes copied from basho/eleveldb were modified to better suit the leveldb usage.  Later, it is likely that eleveldb will shift to using the classes within basho/leveldb to promote code reuse and ease maintenance.
+
+### atomics.h
+
+The contents of this file come from basho/eleveldb's c_src/detail.hpp.  It provides platform independent wrappers for various atomic functions used in the hot-threads implementation.  Initially, only Solaris and gcc (Linux/OSX) environments needed support.  The need to support other environments could arise in the future.
+
+The gcc compiler's atomics implementation lends well to the use of C++ templates for many of the data types.  Solaris's implementation does not.  The latter is why there are many type specific implementations.
+
+There was discussion about using the C++ extension classes for atomic operations.  This was rejected due to lack of knowledge concerning the level of implementation / support within our customer installations.  It is likely a decision worth revisiting in the future.
+
