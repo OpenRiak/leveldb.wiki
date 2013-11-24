@@ -56,11 +56,21 @@ The PosixMmapFile class now contains the ref_count_ member variable.  The variab
 
 Previous Basho releases had used four slight variations of essentially the same background function:  BGFileCloser, BGFileCloser2, BGFileUnmapper, and BGFileUnmapper2.  The use of ReleaseRef() to clean up close operations allowed deletion of the first 3 variations.
 
+### db/db_impl.h
+
+Two member variables of the DBImpl class are now "volatile":  DBImpl::imm_ and DBImpl::manual_compaction_.  The volatile attribute in C/C++ is a directive to the compiler to *not* optimize access to this variable.  The variable could change due to another thread.  Therefore all accesses to the variable should reload from memory, not be optimized within a register.  The volatile change is necessary to support multiple, simultaneous compactions within the same DBImpl database (vnode).
+
 ### db/db_impl.cc
+
+Google's compaction logic calls DBImpl::DeleteObsoleteFiles() toward the end of every compaction cycle.  The routine compares the active set of files to the files that exist on disk.  Any "inactive" files get deleted.  With simultaneous compactions, some of the "inactive" files might be the work-in-progress of another thread's compaction.  Now this routine only executes if its thread is the only thread running a compaction for this DBImpl object.
 
 The DBImpl class contains the methods called by background threads to perform / manage compactions.  The calling parameters change slightly with hot-threads.  New methods DBImpl::BackgroundImmCompactCall() and BGImpl::BackgroundCall2() replace the previous compaction entry point, BGImpl::BackgroundCall().  The new entry point calls allow for slightly different calling parameters and the management of simultaneous compactions within the same DBImpl object.  The DBImpl::running_compactions_ variable counts the number of active compactions so that DBImpl::~DBImpl() is able to know when it is safe to close the database and destroy the database object.
 
 DBImpl::DoCompactionWork() previously called a Basho specific function DBImpl::PrioritizeWork().  PrioritizeWork() is no longer necessary.  The function contained Google's code to potentially interrupt a compaction to flush a write buffer into a new Level-0 .sst file.  It also contained Basho specific code to support tiered read/write locks that prioritized disk access (and thread time) for write buffer flushes and Level-0 to Level-1 compactions.  Both of those prioritization duties are no longer necessary with hot-threads.  PrioritizeWork() function no longer exists and its gThreadLock0 and gThreadLock1 global read/write locks are also gone.
+
+### db/version_set.cc
+
+The VersionSet::LogAndApply() manifest management sequence had to change to support simultaneous compactions.  Google's original code was perfectly conservative.  The original code did not update the internal manifest until the disk based manifest successfully completed.  And since disk operations can block, the global management mutex was released during the disk manifest update.  This conservative code would not work when two compactions might be completing simultaneously.  It was possible for the second compaction to update the internal manifest first, then the first compaction to later update the manifest such that the second was forgotten.  Now the internal manifest updates first in the order of compaction completion.  Writes to the external disk manifest follow, and are not subject to ordering issues.
 
 ### port/port_posix.cc
 
