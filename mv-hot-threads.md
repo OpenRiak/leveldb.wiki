@@ -97,6 +97,9 @@ The SpinLock class here parallels the Spin Class port_posix.cc.  SpinLock has th
 
 The HotThreadPool class originated in the basho/eleveldb project as the eleveldb_thread_pool class.   The core class methods are unchanged.
 
+The core idea is simple:  contested mutexes are highly inefficient for leveldb within the Erlang VM environment.  The traditional design of a single work queue that is watched by many threads was extremely slow in distributing work.  Our guess is that threads waiting on a mutex lost not only their current timeslice, but were also delayed in getting a new timeslice once the mutex was available.  The hot-threads design uses atomic operations to have each requesting thread attempt to find an available worker thread directly.  If a worker is available, the requesting thread passes the task to the worker thread directly … "a hot exchange".  The traditional backlog queue is only used when all worker threads are proven to be busy.
+
+
 HotThread::ThreadRoutine() contains a race condition fix not present in the basho/eleveldb project.  A Basho developer noted a potential race condition where work objects going to backlog queue might never initiate a thread.  The solution was to add an additional thread based upon a semaphore synchronization object.  The semaphore base thread will loop across the backlog queue as many times as there were objects placed in the backlog queue to ensure none is forgotten.  The backlog objects may be processed by the hot-threads or the semaphore thread.
 
 Not all implementation support anonymous semaphores, e.g. OSX.  Therefore the code supports anonymous semaphores as the default and will switch to named semaphores upon failure of anonymous.
