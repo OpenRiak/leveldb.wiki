@@ -56,3 +56,12 @@ The PosixMmapFile class now contains the ref_count_ member variable.  The variab
 
 Previous Basho releases had used four slight variations of essentially the same background function:  BGFileCloser, BGFileCloser2, BGFileUnmapper, and BGFileUnmapper2.  The use of ReleaseRef() to clean up close operations allowed deletion of the first 3 variations.
 
+### db/db_impl.cc
+
+The DBImpl class contains the methods called by background threads to perform / manage compactions.  The calling parameters change slightly with hot-threads.  New methods DBImpl::BackgroundImmCompactCall() and BGImpl::BackgroundCall2() replace the previous compaction entry point, BGImpl::BackgroundCall().  The new entry point calls allow for slightly different calling parameters and the management of simultaneous compactions within the same DBImpl object.  The DBImpl::running_compactions_ variable counts the number of active compactions so that DBImpl::~DBImpl() is able to know when it is safe to close the database and destroy the database object.
+
+DBImpl::DoCompactionWork() previously called a Basho specific function DBImpl::PrioritizeWork().  PrioritizeWork() is no longer necessary.  The function contained Google's code to potentially interrupt a compaction to flush a write buffer into a new Level-0 .sst file.  It also contained Basho specific code to support tiered read/write locks that prioritized disk access (and thread time) for write buffer flushes and Level-0 to Level-1 compactions.  Both of those prioritization duties are no longer necessary with hot-threads.  PrioritizeWork() function no longer exists and its gThreadLock0 and gThreadLock1 global read/write locks are also gone.
+
+
+
+ 
