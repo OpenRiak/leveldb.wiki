@@ -33,3 +33,8 @@ Added a Basho specific function TableCache::GetStatisticValue().  This function 
 
 Version::Finalize() now includes an extra step to look for any .sst table file on the target that has more tombstones than Options::delete_threshold.  This extra step only occurs if there is not a compaction already selected based upon disk space tests.  Finalize() always marks a delete compaction as "grooming", i.e. optional.
 
+_Unrelated to delete:_  Fixed a bug in Compaction::ShouldStopBefore() that was introduced in Riak 1.4.  The 1.4 change was to limit the total number of keys in an .sst table file to 75,000.  The change had a side effect of disabling the previous GrandParent overlap logic.  This fix corrects the code to flow to properly support both "stop" decisions:  overlap and total key count.
+
+### include/leveldb/options.h & util/options.cc
+
+Added delete_threshold to Options structure.  Initialized to 1,000 as the default.
