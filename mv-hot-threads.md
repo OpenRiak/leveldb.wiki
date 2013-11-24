@@ -70,6 +70,8 @@ DBImpl::DoCompactionWork() previously called a Basho specific function DBImpl::P
 
 ### db/version_set.cc
 
+Version::UpdateStats() is an original Google routine that could initiate a compaction based solely upon how many times a given .sst file has been accessed.  There are no comments as to the theoretical underpinnings of this compaction decision.  Basho has seen these read based compactions cause disk overhead at inopportune times.  This routine is therefore disabled until the theoretical basis is known and properly tuned based upon Basho / Riak usage patterns. 
+
 The VersionSet::LogAndApply() manifest management sequence had to change to support simultaneous compactions.  Google's original code was perfectly conservative.  The original code did not update the internal manifest until the disk based manifest successfully completed.  And since disk operations can block, the global management mutex was released during the disk manifest update.  This conservative code would not work when two compactions might be completing simultaneously.  It was possible for the second compaction to update the internal manifest first, then the first compaction to later update the manifest such that the second was forgotten.  Now the internal manifest updates first in the order of compaction completion.  Writes to the external disk manifest follow, and are not subject to ordering issues.
 
 ### port/port_posix.cc
