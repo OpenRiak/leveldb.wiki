@@ -14,8 +14,15 @@ This branch addresses only the second shortcoming.  This branch monitors the num
 
 The logic used here is simple:  keep a count of tombstones in an .sst file.  Check this count against the user selected threshold (default is 1,000) whenever a database (vnode) scans for compaction candidates.  Offer the .sst file as a "grooming" compaction target when its tombstone count exceeds the threshold.  The "grooming" will cascade through leveldb's levels as long as the tombstone is not resolved against the actual data and the .sst table file that contains it still has more tombstones than the threshold.
 
-
 Notes:
 * "Grooming" compactions only occur whenever there is a compaction thread immediately available.  The "grooming" compaction is ignored if all compaction threads are already occupied.  Only "non-grooming" compactions go on to a backlog queue.  This is to prevent non-essential work, such as background delete resolution, from overshadowing realtime operations.
 
 * The tombstone counter does not exist in .sst files created prior to Riak 2.0.  Anytime one of these older files is part of a Riak 2.0 compaction, the resulting files will contain the appropriate tombstone counts.
+
+### table/table_builder.cc
+
+The TableBuiler::Add() function now watches for kTypeDeletion keys, a.k.a. tombstones.  The function increments the file level counter whenever it detects one.  The delete counter is one of several Basho specific counters appended to each .sst table file's metadata.
+
+### db/table_cache.cc
+
+Added a Basho specific function TableCache::GetStatisticValue().  This function returns the requested .sst table file statistic **only if** the requested table file is already in the table cache.  Otherwise it returns zero.  This code intentionally does not retrieve the .sst table from disk since that could cause heavy disk thrashing on systems where the file cache is smaller than the space required to cache all table files.
