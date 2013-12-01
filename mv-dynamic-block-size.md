@@ -10,7 +10,7 @@
 
 The performance of random read operations in leveldb is influenced by many factors.  This branch automates the tuning of leveldb's Options::block_size parameter to maximize random read performance as datasets grow.  The tuning goal is maximize the number of open files in the file cache so that a random read only has to request data from disk, not open a file and read the file metadata and finally read the data from disk.  Random read performance drops rapidly and significantly (at least 50%) once file opens start, a.k.a. file cache thrashing.
 
-## Key Hierarchy:
+### Key Hierarchy
 
 leveldb tracks the storage location of a key via a three layer hierarchy:
 
@@ -27,7 +27,7 @@ The size of a data block is controlled by the block_size parameter of the Option
 The default block_size setting is 4096.  Four key/value pairs of roughly 1024 bytes each will fit in the block.  More will fit if smaller.  Large key/value pair sizes above 4096 bytes will fit one per block (remember block is a threshold, not a byte limit).
 
 
-## Performance Scenarios:
+### Performance Scenarios
 
 When leveldb starts a new database (Riak vnode), there is plenty of space in the file cache for .sst metadata.  The default block_size emphasizes keeping a greater number of keys in the .sst metadata layer.  This emphasis allows the data blocks to be small and read more quickly from disk.  The quicker disk read results in a faster response to the user.  
 
