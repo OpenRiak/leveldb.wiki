@@ -16,11 +16,11 @@ Stated another way, the tuning goal is maximize the number of open files in the 
 
 leveldb tracks the storage location of a key via a three layer hierarchy:
 
- - MANIFEST layer:  stores first and last key of every leveldb .sst table file
+ - MANIFEST layer:  stores first and last key of every leveldb .sst table file.  The manifest is kept completely in memory.
 
- - .sst metadata layer:  stores last key of each data block in the file along with an offset in file to that data block
+ - .sst metadata layer:  stores last key of each data block in the file along with an offset in file to that data block.  This layer is stored in the file cache.  It is loaded and unloaded based upon file usage and available file cache space.
 
- - block metadata layer:  stores small index of "restart points" within block along with offset to that location within the block
+ - block metadata layer:  stores small index of "restart points" within block along with offset to that location within the block.  This layer is stored in the block cache.  It is loaded and unload based upon block access and available block cache space.
 
 To find the value of a key:  leveldb first determines the appropriate .sst table via the MANIFEST.  It then locates the appropriate data block within the .sst file via the file's metadata index.  leveldb next finds a starting point within the data block that is "close" to the actual key/value pair via the block's metadata index.  And finally performs a linear walk from the restart point in the block to the actual key/value data.
 
@@ -40,4 +40,3 @@ There comes a point where the number of files and the size of their metadata exc
 A first step improvement is to have leveldb adjust the block_size parameter dynamically once the file_cache approaches its full state.  leveldb could adjust the block_size higher, reducing the metadata size of newly created .sst files.  This dynamic block_size adjustment will make individual read actions of an already open file a little slower due to more data per block.  That read size cost is offset by two gains:  more files can fit into the file cache reducing the number of open operations, and metadata reads of a newly opened file will be less costly.  Over time, leveldb will recompact all active .sst files using the dynamic block_size.
 
 There is a secondary performance opportunity with the dynamic block_size.  Not all .sst files contain the same size key/value pairs.  The size of Riak's 2i key/value data is quite small compared to most user key/value data.  And the 2i key/value data clumps together as leveldb compacts it into higher .sst files.  The 2i centric .sst files can use a dynamic block_size that is different from the block_size of the user data centric .sst files, optimizing both.  No more "one size fits all" non-optimization.
-
