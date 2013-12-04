@@ -1,14 +1,16 @@
 ## Status
 
 * merged to master 
-* code complete December 1, 2013
+* code complete 
 * development started November 12, 2013
 
 ## History / Context
 
 **Warning:**  there are some environments where this feature does **not** help performance.  Please review the Notes section for discussion.
 
-The performance of random read operations in leveldb is influenced by many factors.  This branch automates the tuning of leveldb's Options::block_size parameter to maximize random read performance as datasets grow.  The tuning goal is maximize the number of open files in the file cache so that a random read only has to request data from disk, not open a file and read the file metadata and finally read the data from disk.  Random read performance drops rapidly and significantly (at least 50%) once file opens start, a.k.a. file cache thrashing.
+leveldb's random reads perform best when the data is already in the block cache.  The second best performance is when the potential files of each level are already in the file cache.  The branch works to automatically maximize the latter case of the file cache as the entire data set grows in size.  There is a heavy cost when the file needed is not in the file cache, easily 50 to 66% performance degradation.  The goal is to manipulate the block size to keep the maximum number of files in the file cache as possible.
+
+Stated another way, the tuning goal is maximize the number of open files in the file cache so that a random read only has to request data from disk, not open a file and read the file metadata and finally read the data from disk.  Random read performance drops rapidly and significantly (at least 50%) once file opens start, a.k.a. file cache thrashing.
 
 ### Key Hierarchy
 
@@ -38,5 +40,4 @@ There comes a point where the number of files and the size of their metadata exc
 A first step improvement is to have leveldb adjust the block_size parameter dynamically once the file_cache approaches its full state.  leveldb could adjust the block_size higher, reducing the metadata size of newly created .sst files.  This dynamic block_size adjustment will make individual read actions of an already open file a little slower due to more data per block.  That read size cost is offset by two gains:  more files can fit into the file cache reducing the number of open operations, and metadata reads of a newly opened file will be less costly.  Over time, leveldb will recompact all active .sst files using the dynamic block_size.
 
 There is a secondary performance opportunity with the dynamic block_size.  Not all .sst files contain the same size key/value pairs.  The size of Riak's 2i key/value data is quite small compared to most user key/value data.  And the 2i key/value data clumps together as leveldb compacts it into higher .sst files.  The 2i centric .sst files can use a dynamic block_size that is different from the block_size of the user data centric .sst files, optimizing both.  No more "one size fits all" non-optimization.
-
 
