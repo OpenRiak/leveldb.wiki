@@ -8,7 +8,7 @@
 
 **Warning:**  there are some environments where this feature does **not** help performance.  Please review the Notes section for discussion.
 
-leveldb's random reads perform best when the data is already in the block cache.  The second best performance is when the potential files of each level are already in the file cache.  The branch works to automatically maximize the latter case of the file cache as the entire data set grows beyond the block cache and file cache size.  There is a heavy cost when the file needed is not in the file cache, easily 50 to 66% performance degradation.  The goal is to manipulate the block size to keep the maximum number of files in the file cache as possible.
+leveldb's random reads perform best when the data is already in the block cache.  The second best performance is when the potential files of each level are already in the file cache.  The third best performance is when the block size is closest to the value size.  The branch works to automatically maximize the second case so that the file cache contains the entire, active set of files even as the data set grows beyond the block cache and file cache size.  There is a heavy cost when the file needed is not in the file cache, easily 50 to 66% performance degradation.  The goal is to manipulate the block size to keep the maximum number of files in the file cache as possible.
 
 Stated another way, the tuning goal is maximize the number of open files in the file cache so that a random read only has to request data from disk, not open a file and read the file metadata and finally read the data from disk.  Random read performance drops rapidly and significantly (at least 50%) once file opens start, a.k.a. file cache thrashing.
 
