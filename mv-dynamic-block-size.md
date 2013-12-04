@@ -18,9 +18,9 @@ leveldb tracks the storage location of a key via a three layer hierarchy:
 
  - MANIFEST layer:  stores first and last key of every leveldb .sst table file.  The manifest is kept completely in memory.
 
- - .sst metadata layer:  stores last key of each data block in the file along with an offset in file to that data block.  This layer is stored in the file cache.  It is loaded and unloaded based upon file usage and available file cache space.
+ - .sst metadata layer:  stores last key of each data block in the file along with an offset in file to that data block.  The metadata size increases as the block size decreases.  This layer is stored in the file cache.  It is loaded and unloaded based upon file usage and available file cache space.
 
- - block metadata layer:  stores small index of "restart points" within block along with offset to that location within the block.  This layer is stored in the block cache.  It is loaded and unload based upon block access and available block cache space.
+ - block metadata layer:  stores an index of "restart points" within block along with offset to that location within the block.  This layer is stored in the block cache.  It is loaded and unload based upon block access and available block cache space.
 
 To find the value of a key:  leveldb first determines the appropriate .sst table via the MANIFEST.  It then locates the appropriate data block within the .sst file via the file's metadata index.  leveldb next finds a starting point within the data block that is "close" to the actual key/value pair via the block's metadata index.  And finally performs a linear walk from the restart point in the block to the actual key/value data.
 
@@ -28,7 +28,7 @@ There is a simple size tradeoff between the file cache's metadata and the block 
 
 The size of a data block is controlled by the block_size parameter of the Options structure (sst_block_size in Riak's app.config).  The size represents a threshold, not a fixed count.  Whenever a newly created block reaches this uncompressed size, leveldb considers it full and writes the block with its metadata to disk.  The number of keys contained in the block depends upon the size of the values and keys.  
 
-The default block_size setting is 4096.  Four key/value pairs of roughly 1024 bytes each will fit in the block.  More will fit if smaller.  Large key/value pair sizes above 4096 bytes will fit one per block (remember block is a threshold, not a byte limit).
+This branch dynamically raises the block size as space in the file cache becomes constrained.
 
 
 ### Performance Scenarios
