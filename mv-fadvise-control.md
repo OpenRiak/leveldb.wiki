@@ -64,4 +64,4 @@ The EleveldbOptions structure is from Riak 2.0.  There it is the home for severa
 
 
 
-_All other changes are related to previous mv-iterator-prev branch._  Please see https://github.com/basho/eleveldb/pull/69 for discussions and testing.
+_All other eleveldb changes are related to previous mv-iterator-prev branch._  Please see https://github.com/basho/eleveldb/pull/69 for discussions and testing.
