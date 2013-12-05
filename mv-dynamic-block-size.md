@@ -41,9 +41,9 @@ This branch dynamically raises block_size as space in the file cache becomes con
 
 #### Stage 1: Physical RAM larger than dataset
 
-When leveldb starts a new database (Riak vnode), there is plenty of space in the file cache for .sst metadata.  The default block_size emphasizes keeping a greater number of keys in the .sst metadata layer.  This emphasis allows the data blocks to be small and read more quickly from disk.  The quicker disk read results in a faster response to the user.  
+When leveldb starts a new database (Riak vnode), there is plenty of space in the file cache for .sst metadata.  The default block_size of 4096 is reasonable value that for many scenarios emphasizes keeping a greater number of keys in the .sst metadata layer.  This emphasis allows the data blocks to be small and read more quickly from disk.  The quicker disk read results in a faster response to the user.
 
-Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes assist with write throughput (which is not discussed here).  The larger file sizes along with the 4096 default block_size can result in .sst metadata that approaches 4Mbytes.  The large file sizes maintain the great read performance … as long as the file and its metadata remain in the file_cache.  
+User could now chose to lower the initial block_size to match their value size (assuming values smaller than 4096 bytes) because of this dynamic block_size branch.  A block_size matching the user's value size will enhance random read operations.  As already discussed, the smaller block_size will likely inflate the file metadata and fill the file cache sooner.  But the branch's dynamic component should gradually raise the block_size automatically before the file cache actually starts thrashing.  
 
 #### Stage 2: Dataset size greater than physical RAM, but all file metadata fits in file cache allocation
 
@@ -54,3 +54,6 @@ A first step improvement is to have leveldb adjust the block_size parameter dyna
 There is a secondary performance opportunity with the dynamic block_size.  Not all .sst files contain the same size key/value pairs.  The size of Riak's 2i key/value data is quite small compared to most user key/value data.  And the 2i key/value data clumps together as leveldb compacts it into higher .sst files.  The 2i centric .sst files can use a dynamic block_size that is different from the block_size of the user data centric .sst files, optimizing both.  No more "one size fits all" non-optimization.
 
 #### Stage 3:  Total file metadata exceeds file cache size
+
+
+Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes assist with write throughput (which is not discussed here).  The larger file sizes along with the 4096 default block_size can result in .sst metadata that approaches 4Mbytes.  The large file sizes maintain the great read performance … as long as the file and its metadata remain in the file_cache.  
