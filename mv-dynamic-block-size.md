@@ -73,7 +73,11 @@ The dynamic block size algorithm uses four computed values:
 
 * original block size
 * maximum block size that also minimize total size of .sst metadata and block read
-* incremental block size based upon (optimal - original) / block_size_steps
+* incremental block size based upon (maximum - original) / block_size_steps
 * current block size
 
 When the file cache size is low and block size has not been raised within last 5 minutes, the current block size is incremented by the incremental block size and used for subsequent compactions.  The new block size will not exceed the maximum block size.
+
+original block size:  this is the greater of either block_size specified by the user options or the average value size of input files to the compaction.  Where average value size is not available, the size of the next value to compact is substituted.
+
+maximum block size:  this is computed from the first derivative of the function f(x)=block_size + metadata_size, solving where f(x) is 0.
