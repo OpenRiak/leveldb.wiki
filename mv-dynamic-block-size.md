@@ -81,3 +81,5 @@ When the file cache size is low and block size has not been raised within last 5
 original block size:  this is the greater of either block_size specified by the user options or the average value size of input files to the compaction.  Where average value size is not available, the size of the next value to compact is substituted.
 
 maximum block size:  this is computed from the first derivative of the function f(x)=block_size + metadata_size, solving where f(x) is 0.
+
+block_size_steps:  this is a Riak specific option added to leveldb's Options structure.  It represents how many incremental steps to take between the original block_size Options parameter and maximum block size.  Example:  given block_size is 4,096 and average value size is 1,024, the maximum block size can be around 121,000.  The default block_size_steps is 16.  So (121000 - 4096) / 16 is 7,306.  Therefore the first block_size change is from 4,096 to 11,402 (4096+7306), then to 18,708, etc.
