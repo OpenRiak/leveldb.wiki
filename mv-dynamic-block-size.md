@@ -66,4 +66,14 @@ This initial dynamic block_size implementation does not consider the success / f
 There is an upper limit to leveldb.  That limit is due to the size of the "manifest" (mentioned previously in the Key Hierarchy section).  There must be one manifest entry for every .sst table file, without regard to the file's presents in the file cache.  And the entry contains the highest and lowest keys within the file.  Google's original leveldb code used 2Mbyte file size limits.  Riak had at least one site using Google's original 2Mbyte size where each database of ~50 on the server contain over 78,000 files.  The manifest size became a limitation in memory.
 
 Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes primarily assist with write throughput (which is not discussed here).  The larger file sizes also reduce the memory resident manifest size, extending leveldb's upper limit on dataset size.
+
 ### Block size algorithm
+
+The dynamic block size algorithm uses four computed values:
+
+* original block size
+* maximum block size that also minimize total size of .sst metadata and block read
+* incremental block size based upon (optimal - original) / block_size_steps
+* current block size
+
+When the file cache size is low and block size has not been raised within last 5 minutes, the current block size is incremented by the incremental block size and used for subsequent compactions.  The new block size will not exceed the maximum block size.
