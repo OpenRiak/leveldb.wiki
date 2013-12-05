@@ -62,4 +62,6 @@ The fadvise_willneed setting read in on_load() is then reused in every call to a
 
 The EleveldbOptions structure is from Riak 2.0.  There it is the home for several options that require a global setting across all databases, just like fadvise_willneed.  Hence all the code related to EleveldbOptions is backported to make the usage models consistent.
 
-  
+
+
+_All other changes are related to previous mv-iterator-prev branch._  Please see https://github.com/basho/eleveldb/pull/69 for discussions and testing.
