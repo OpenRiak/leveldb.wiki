@@ -60,3 +60,7 @@ This branch's third improvement is thanks to the Riak 2.0 flexcache feature.  fl
 #### Stage 3:  Total file metadata exceeds file cache size
 
 Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes assist with write throughput (which is not discussed here).  The larger file sizes along with the 4096 default block_size can result in .sst metadata that approaches 4Mbytes.  The large file sizes maintain the great read performance … as long as the file and its metadata remain in the file_cache.  
+
+
+### Block size algorithm
+
