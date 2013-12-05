@@ -30,6 +30,14 @@ PosixMmapFile constructor changes the initial value of metadata_offset_ from 0 t
 
 The SetMetaDataOffset() routine is modified to be aware of the special metadata_offset_ = 1 logic.  The routine now only changes metadata_offset_ if not already set to one.
 
+### include/leveldb/options.h
+
+Adds Options.fadvise_willneed option flag along with comments.
+
+### util/options.cc
+
+Initializes fadvise_willneed to false and updates Dump() to include this new variable.
+
 ### db/db_impl.cc
 
 The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened and the value is true.  The global immediately impacts all open databases, not just the one opening now.  With Riak, this is one direction change from false to true is necessary.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
