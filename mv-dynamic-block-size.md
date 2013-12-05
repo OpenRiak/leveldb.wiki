@@ -12,19 +12,23 @@ leveldb's random reads perform best when the data is already in the block cache.
 
 This branch's motivation is from heavy, long write tests that create large datasets.  These tests' throughput suddenly degrade by 50 to 60% when the file cache is full.  The underlying cause if file thrashing:  opening and closing hundreds to thousands of files per second.  The problem can be postponed by manually changing the block_size to a larger value, and rerunning the tests.  This pushes severe degradation point to a larger dataset size, but also slows down random access.  The better solution is to manipulate the block_size parameter dynamically to keep is small during early operations, then gradually raise it as needed to both maximum number of files in the file cache and maintain the highest random access rates.
 
-Stated another way, the tuning goal is maximize the number of open files in the file cache so that a random read only has to request data from disk, not open a file and read the file metadata and finally read the data from disk.  Random read performance drops rapidly and significantly (at least 50%) once file opens start, a.k.a. file cache thrashing.
-
 ### Key Hierarchy
 
+The underlying technique is created based upon knowledge of how leveldb maintains it key indexes.  
 leveldb tracks the storage location of a key via a three layer hierarchy:
 
- - MANIFEST layer:  stores first and last key of every leveldb .sst table file.  The manifest is kept completely in memory.
+ - MANIFEST layer:  stores first and last key of every leveldb .sst table file.  The manifest is kept completely in memory.  There is one entry per file.  Every file is constantly represented in memory.  Larger file sizes result in fewer entries.
 
- - .sst metadata layer:  stores last key of each data block in the file along with an offset in file to that data block.  The metadata size increases as the block size decreases.  This layer is stored in the file cache.  It is loaded and unloaded based upon file usage and available file cache space.
+ - .sst metadata layer:  stores one representative key per file data block. The metadata size increases as the block size decreases.  This layer is stored in the file cache.  It is loaded and unloaded based upon file usage and available file cache space.
 
- - block metadata layer:  stores an index of "restart points" within block along with offset to that location within the block.  This layer is stored in the block cache.  It is loaded and unload based upon block access and available block cache space.
+ - block metadata layer:  stores an index of "restart points" within block along with offset to that location within the block.  This layer is stored in the block cache.  It is loaded and unload based upon block access and available block cache space.  Each block contains at least block_size of user data before compression.  The block's index size is influenced by the block_restart_interval option.  The higher the number, the smaller the block index (but more time needed to linearly scan the block for the exact key).
 
-To find the value of a key:  leveldb first determines the appropriate .sst table via the MANIFEST.  It then locates the appropriate data block within the .sst file via the file's metadata index.  leveldb next finds a starting point within the data block that is "close" to the actual key/value pair via the block's metadata index.  And finally performs a linear walk from the restart point in the block to the actual key/value data.
+To find the value of a key:  
+
+** leveldb first determines the appropriate .sst table via the MANIFEST.  
+** It then locates the appropriate data block within the .sst file via the file's metadata index.  
+** leveldb next finds a starting point within the data block that is "close" to the actual key/value pair via the block's metadata index.  
+** And finally performs a linear walk from the restart point in the block to the actual key/value data.
 
 There is a simple size tradeoff between the file cache's metadata and the block cache's blocks.  Smaller blocks cause larger metadata and are quicker to read from disk **IF** the file is already present in the file cache.  Larger blocks are slower to read from the disk, but they result in smaller file cache entries.  Smaller file cache entries allow more files to be simultaneously present in the file cache.
 
