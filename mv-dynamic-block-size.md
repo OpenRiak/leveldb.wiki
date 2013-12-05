@@ -63,8 +63,7 @@ By the time the dataset reaches this point, the dynamic block_size algorithm wil
 
 This initial dynamic block_size implementation does not consider the success / failure rate of the bloom filter in the block_sizing.  It also does not consider the impact of operating system and/or disk controller caches.
 
-Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes assist with write throughput (which is not discussed here).  The larger file sizes along with the 4096 default block_size can result in .sst metadata that approaches 4Mbytes.  The large file sizes maintain the great read performance … as long as the file and its metadata remain in the file_cache.  
+There is an upper limit to leveldb.  That limit is due to the size of the "manifest" (mentioned previously in the Key Hierarchy section).  There must be one manifest entry for every .sst table file, without regard to the file's presents in the file cache.  And the entry contains the highest and lowest keys within the file.  Google's original leveldb code used 2Mbyte file size limits.  Riak had at least one site using Google's original 2Mbyte size where each database of ~50 on the server contain over 78,000 files.  The manifest size became a limitation in memory.
 
-
+Riak has modified leveldb to allow total size of the .sst files to approach 500Mbytes in higher levels.  The larger file sizes primarily assist with write throughput (which is not discussed here).  The larger file sizes also reduce the memory resident manifest size, extending leveldb's upper limit on dataset size.
 ### Block size algorithm
-
