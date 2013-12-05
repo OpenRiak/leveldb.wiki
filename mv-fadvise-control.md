@@ -56,4 +56,8 @@ The change on line 65 is a backport fix from a community user.
 
 ### c_src/eleveldb.cc
 
-The fadvise_willneed flag from app.config and its counterpart Options.fadvise_willneed from leveldb need special handling.  Riak has some internal databases that do not necessarily pass app.config parameters as part of their open call. 
+The fadvise_willneed flag from app.config and its counterpart Options.fadvise_willneed from leveldb need special handling.  Riak has some internal databases that do not necessarily pass app.config parameters as part of their open call.  If fadvise_willneed was only processed within the async_open(), the setting might flap between true (user databases) and false (internal databases) with the last one winning.  Typically the internal databases open last and would therefore negate the user's setting.  Therefore the fadvise_willneed setting is determined once when Erlang loads the eleveldb NIF (see end of on_load() routine).
+
+The fadvise_willneed setting read in on_load() is then reused in every call to async_open() to provide a consistent setting for all databases.
+
+The EleveldbOptions structure is from Riak 2.0.  There it is the home for several options that require a global setting across all databases, just like fadvise_willneed.  Hence all the code related to EleveldbOptions is backported to make the usage models consistent.  
