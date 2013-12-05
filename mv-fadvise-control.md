@@ -18,11 +18,23 @@ This branch contains code for the Riak 1.4.4 release.  There are three distinct 
 
 **basho/leveldb mv-fadvise-control changes**
 
-### db_impl.cc
+### include/leveldb/env.h
+
+Added declaration for the gFadviseWillNeed global (initialized in util/env_posix.cc).
+
+### util/env_posix.cc
+
+Initializes new gFadviseWillNeed global.  Default is "false".
+
+PosixMmapFile constructor changes the initial value of metadata_offset_ from 0 to 1 if gFadviseWillNeed is true.  metadata_offset_ is normally used to mark where user data ends and file metadata starts in an .sst table file.  User data is normally saved to disk and marked with the POSIX_FADV_DONTNEED fadvise() flag.  This suggests to the operating system that the cache pages for user data should be flushed from memory.  However, the file metadata is normally marked with the POSIX_FADV_WILLNEED fadvise() flag since the metadata is always read back into RAM immediately.  Setting metadata_ to 1 instead of zero is a logical flag to have every cache page, user data and metadata, held in RAM as long as possible.
+
+The SetMetaDataOffset() routine is modified to be aware of the special metadata_offset_ = 1 logic.  The routine now only changes metadata_offset_ if not already set to one.
+
+### db/db_impl.cc
 
 The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened and the value is true.  The global immediately impacts all open databases, not just the one opening now.  With Riak, this is one direction change from false to true is necessary.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
 
-### version_set.cc
+### db/version_set.cc
 
 This file contains code changes for Compaction::ShouldStopBefore().  First the second column of gLevelTraits, m_MaxGrandParentOverlapBytes, is updated to match the m_MaxFileSizeForLevel column.  This reduces the change of a new .sst table file being split over one grand parent (level+2) file.  
 
