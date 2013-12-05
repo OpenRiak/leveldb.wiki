@@ -40,10 +40,20 @@ Initializes fadvise_willneed to false and updates Dump() to include this new var
 
 ### db/db_impl.cc
 
-The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened and the value is true.  The global immediately impacts all open databases, not just the one opening now.  With Riak, this is one direction change from false to true is necessary.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
+The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened.  The global immediately impacts all open databases, not just the one opening now.  With Riak's eleveldb, this direction change is from false to true as defined in app.config / riak.conf.  The default is false.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
 
 ### db/version_set.cc
 
 This file contains code changes for Compaction::ShouldStopBefore().  First the second column of gLevelTraits, m_MaxGrandParentOverlapBytes, is updated to match the m_MaxFileSizeForLevel column.  This reduces the change of a new .sst table file being split over one grand parent (level+2) file.  
 
 Second the ShouldStopBefore() routine is slightly adjusted.  The original code had two return points.  The original change in 1.4 modified the second return point, but incorrectly reset the overlap bytes to zero on every call.  This effectively disabled the grandparent overlap logic.  Now the code has one return point and clarified "stop" rules.  Rule 1 is overlap bytes.  Rule 2 is number of keys.  If either rule fires, overlap bytes is set to zero in anticipation of the next call.
+
+**basho/eleveldb mv-fadvise-control changes**
+
+### c_src/build_deps.sh
+
+The change on line 65 is a backport fix from a community user.
+
+### c_src/eleveldb.cc
+
+The fadvise_willneed flag from app.config and its counterpart Options.fadvise_willneed from leveldb need special handling.  Riak has some internal databases that do not necessarily pass app.config parameters as part of their open call. 
