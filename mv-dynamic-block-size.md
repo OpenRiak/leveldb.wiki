@@ -45,7 +45,11 @@ When leveldb starts a new database (Riak vnode), there is plenty of space in the
 
 User could now chose to lower the initial block_size to match their value size (assuming values smaller than 4096 bytes) because of this dynamic block_size branch.  A block_size matching the user's value size will enhance random read operations.  As already discussed, the smaller block_size will likely inflate the file metadata and fill the file cache sooner.  But the branch's dynamic component should gradually raise the block_size automatically before the file cache actually starts thrashing.  
 
+_If physical RAM is dramatically larger that the total dataset size and is expected to remain that way for an extended period of time, also consider enabling this branch:_  https://github.com/basho/leveldb/wiki/mv-fadvise-control
+
 #### Stage 2: Dataset size greater than physical RAM, but all file metadata fits in file cache allocation
+
+
 
 There comes a point where the number of files and the size of their metadata exceeds the size of the file cache.  Riak 2.0's flex-cache extends when that point is reached, but it still happens eventually.  The random read of an individual key/value pair becomes quite expensive when leveldb must first load the file and its metadata.  The 4096 byte read of a data block now additionally requires a file open (operating system costly) and the read of all the metadata (maybe 4Mbytes):  4,096 bytes becomes 4,004,096.  These larger random read operations are a performance killer.
 
