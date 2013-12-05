@@ -20,4 +20,4 @@ This branch contains code for the Riak 1.4.4 release.  There are three distinct 
 
 ### db_impl.cc
 
-The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened.  The global immediately impacts all open databases, not just the one opening now.  With Riak, this is ok and even desired.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
+The global gFadviseWillNeed is populated from Options.fadvise_willneed everytime a database is opened and the value is true.  The global immediately impacts all open databases, not just the one opening now.  With Riak, this is one direction change from false to true is necessary.  Globals are tacky programming, but currently options do not get passed to the lower level objects needing this setting.
