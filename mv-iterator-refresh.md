@@ -8,15 +8,15 @@
 
 **The first version of this feature is actually implemented in basho/eleveldb.**  eleveldb is Basho's Erlang to leveldb transfer layer.  The feature can and should be implemented in the leveldb layer at some future date.  The eleveldb layer was chosen due to rushed schedule and author's greater familiarity with iterators in that layer (i.e. yet another hack).
 
-This feature is only needed in very rare situations.  Its use strongly discouraged unless the situation absolutely demands it.
+This feature is only needed in very rare situations.  Its use is strongly discouraged unless the situation absolutely demands it due to its side effects (listed below).
 
-We have a test that populates 64 databases (Riak vnodes) with a total of 2 Terabytes of data (2 billion short binary keys with 1K values).  Riak's active anti-entropy (AAE) service scans the growing databases as part of its data protection activities.  The AAE scan uses a leveldb iterator to walk each leveldb database and inventory keys for its hash trees.  AAE's iterator has scanned nicely in this scenario with both Riak 1.3 and Riak 1.4.  The problem started with Riak 2.0 where leveldb Write operations are much more efficient and the AAE iterator gets too little time to make progress.
+Basho has a test that populates 64 databases (Riak vnodes) with a total of 2 Terabytes of data (2 billion short binary keys with 1K values).  Riak's active anti-entropy (AAE) service scans the growing databases as part of its data protection activities.  The AAE scan uses a leveldb iterator to walk each leveldb database  to create AAE hash trees.  AAE's iterator has scanned nicely in this scenario with both Riak 1.3 and Riak 1.4.  The problem started with Riak 2.0 where leveldb Write operations are much more efficient and the AAE iterator gets too little time to make progress.
 
-All leveldb iterators implicitly create a checkpoint in the leveldb files.  All files that exist at the time of the checkpoint are frozen.  leveldb will not delete files within the checkpoint until the iterator is released / destroyed.  Normally iterators come and go quickly.  But with AAE and Riak 2.0, the iterator was very long lived.  The two databases (vnodes) AAE was scanning were also receiving a heavy volume of new data.  The two databases AAE was scanning bulged to 52 Gbytes of disk space where the remaining 62 databases only had 32 GBytes.  But worse, the two databases overflowed their file cache (dynamic block sizing could not help since majority of files were older and held by iterator) and started thrashing.  AAE's iterator went from 1.5K operations per second to 300 operations per second.  Performance across all 64 databases suffered.
+All leveldb iterators implicitly create a checkpoint in the leveldb files.  All files that exist at the time of the checkpoint are frozen.  leveldb will not delete files within the checkpoint until the iterator is released / destroyed.  Normally iterators come and go quickly.  But with AAE and Riak 2.0, the iterator is very long lived, i.e. hours.  The database (vnode) AAE was scanning was also receiving a heavy volume of new data.  The database bulged to 52 Gbytes of disk space where the remaining databases only had 32 GBytes.  But worse, the database overflowed its file cache and started thrashing.  AAE's iterator went from 1.5K operations per second to 300 operations per second.  Performance across all 64 databases suffered.
 
 Summary of key problem factors:
 * large existing database
-* heavy volume of Write operation to database
+* heavy volume of Write operation to database in parallel to iteration
 * iterator held for long time causing file cache to overflow
 
 These problem factors do not occur together very often.  When they do, the mv-iterator-refresh branch is a potential benefit.
