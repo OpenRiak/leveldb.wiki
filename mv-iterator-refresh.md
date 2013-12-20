@@ -10,10 +10,23 @@
 
 This feature is only needed in very rare situations.  Its use strongly discouraged unless the situation absolutely demands it.
 
-We have a test that populates 64 databases (Riak vnodes) with a total of 2 Terabytes of data (2 billion short binary keys with 1K values).  Riak's active anti-entropy (AAE) service scans the growing databases as part of its data protection activities.  The AAE scan uses a leveldb iterator to walk each leveldb an inventory keys for its hash trees.  AAE's iterator has scanned nicely in this scenario with both Riak 1.3 and Riak 1.4.  The problem started with Riak 2.0 where leveldb writes operates much more efficiently and the AAE iterator gets too little time to make progress.
+We have a test that populates 64 databases (Riak vnodes) with a total of 2 Terabytes of data (2 billion short binary keys with 1K values).  Riak's active anti-entropy (AAE) service scans the growing databases as part of its data protection activities.  The AAE scan uses a leveldb iterator to walk each leveldb database and inventory keys for its hash trees.  AAE's iterator has scanned nicely in this scenario with both Riak 1.3 and Riak 1.4.  The problem started with Riak 2.0 where leveldb Write operations are much more efficient and the AAE iterator gets too little time to make progress.
 
+All leveldb iterators implicitly create a checkpoint in the leveldb files.  All files that exist at the time of the checkpoint are frozen.  leveldb will not delete files within the checkpoint until the iterator is released / destroyed.  Normally iterators come and go quickly.  But with AAE and Riak 2.0, the iterator was very long lived.  The two databases (vnodes) AAE was scanning were also receiving a heavy volume of new data.  The two databases AAE was scanning bulged to 52 Gbytes of disk space where the remaining 62 databases only had 32 GBytes.  But worse, the two databases overflowed their file cache (dynamic block sizing could not help since majority of files were older and held by iterator) and started thrashing.  AAE's iterator went from 1.5K operations per second to 300 operations per second.  Performance across all 64 databases suffered.
 
+Summary of key problem factors:
+* large existing database
+* heavy volume of Write operation to database
+* iterator held for long time causing file cache to overflow
 
+These problem factors do not occur together very often.  When they do, the mv-iterator-refresh branch is a potential benefit.
 
+The mv-iterator-refresh branch only works with forward iterators, i.e. iterators only using Next() operations.  The branch establishes a 5 minute timer.  When an iterator Next() operation occurs and the timer has expired, the iterator is automatically closed and new one established via a Seek() to the key returned in the previous Next() operation.  This technique works, but also has some side-effects that may or may not be acceptable:
+
+mv-iterator-refresh side effects:
+* the iteration no longer represents a single point-in-time view of the database
+* it is possible that the establishing of the replacement iterator can fail if the key used in Seek() no longer exists
+
+The first side-effect must be weighed against the assumptions of the iterator user.  Where used in Riak, there are already assumptions made that the dataset from the iterator may not contain all of the most recent Write operations, and no assumptions about what portion of the dataset is or is not missing.  A couple of very good coding alternative exists that could reduce, likely eliminate, the second side effect.  But that is code for a future release.  (Namely, continue to use the existing iterator until a key is found that will succeed with an updated iterator.)
 
 ## Branch description
