@@ -30,3 +30,10 @@ mv-iterator-refresh side effects:
 The first side-effect must be weighed against the assumptions of the iterator user.  Where used in Riak, there are already assumptions made that the dataset from the iterator may not contain all of the most recent Write operations, and no assumptions about what portion of the dataset is or is not missing.  A couple of very good coding alternative exists that could reduce, likely eliminate, the second side effect.  But that is code for a future release.  (Namely, continue to use the existing iterator until a key is found that will succeed with an updated iterator.)
 
 ## Branch description
+
+### basho/leveldb:include/leveldb/options.h
+
+The member variable iterator_refresh.  Set the default to false.  All other usage of the variable happens within the basho/eleveldb repository.
+
+
+
