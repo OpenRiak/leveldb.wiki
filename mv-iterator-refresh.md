@@ -35,5 +35,10 @@ The first side-effect must be weighed against the assumptions of the iterator us
 
 The member variable iterator_refresh.  Set the default to false.  All other usage of the variable happens within the basho/eleveldb repository.
 
+### basho/eleveldb:c_src/refobjects.h
 
+Removed the LevelSnapshotWrapper class and moved its active data members into LevelIteratorWrapper.  LevelSnapshotWrapper was part of a design model used to improve throughput during eleveldb's transition from synchronous leveldb calls to asynchronous leveldb calls.  That particular design model did not yield performance gains, but the class was never removed.  Removing it now simplified the mv-iterator-refresh logic.
 
+The LevelIteratorWrapper class now manages both the leveldb::Iterator and leveldb::Snapshot objects.  The new member functions PurgeIterator() and RebuildIterator() consolidate the common create and delete activities for shared use from functions and the constructor/destructors.  
+
+Member variables m_Options and itr_ref are copies of the same from the Erlang ItrObject.  ItrObject is responsible for 
