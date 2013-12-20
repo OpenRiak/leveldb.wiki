@@ -41,4 +41,4 @@ Removed the LevelSnapshotWrapper class and moved its active data members into Le
 
 The LevelIteratorWrapper class now manages both the leveldb::Iterator and leveldb::Snapshot objects.  The new member functions PurgeIterator() and RebuildIterator() consolidate the common create and delete activities for shared use from functions and the constructor/destructors.  
 
-Member variables m_Options and itr_ref are copies of the same from the Erlang ItrObject.  ItrObject is responsible for 
+Member variables m_Options and itr_ref are copies of the same from the Erlang ItrObject.  ItrObject is responsible for deleting LevelSnapshotWrapper object as well as these two variables.  So lifecycle of the variables should be safe as copies.
