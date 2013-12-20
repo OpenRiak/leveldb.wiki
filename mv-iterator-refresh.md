@@ -55,6 +55,11 @@ The old logic for executing user's request now occurs.  And the second new logic
 * if user's request succeeds, save key found for potential new iterator creation
 * if request fails, purge the iterator/snapshot objects now to free leveldb checkpoint as early as possible
 
+The potential recreation Seek() can cause an ATOM_ITERATOR_CLOSED error return value.  This is a new behavior.  All previous error returns are unchanged  Here is a summary of error return values:  
+* ATOM_ITERATOR_CLOSED occurs when the recreation Seek() fails.  It also occurs when something else weird happens to the iterator object (this is previous behavior).
+* ATOM_INVALID_ITERATOR occurs when the iterator reaches the end of the database.
+* ATOM_BADARG occurs when parameter checking finds a bad user parameter
+
 ### basho/eleveldb: src/eleveldb.erl c_src/eleveldb.cc c_src/workitems.h
 
 These files contain edits to account for LevelIteratorWrapper class going away and/or adding the iterator_refresh option to app.config.
