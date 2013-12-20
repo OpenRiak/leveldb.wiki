@@ -42,3 +42,19 @@ Removed the LevelSnapshotWrapper class and moved its active data members into Le
 The LevelIteratorWrapper class now manages both the leveldb::Iterator and leveldb::Snapshot objects.  The new member functions PurgeIterator() and RebuildIterator() consolidate the common create and delete activities for shared use from functions and the constructor/destructors.  
 
 Member variables m_Options and itr_ref are copies of the same from the Erlang ItrObject.  ItrObject is responsible for deleting LevelSnapshotWrapper object as well as these two variables.  So lifecycle of the variables should be safe as copies.
+
+### basho/eleveldb:c_src/workitems.cc
+
+The key logic for this branch is contained in two logic blocks added to MoveTask::operator().  The first logic block decides whether or not a new iterator is needed before making the user's request against leveldb.  The sequence is very easy:  
+* check time to see if current iterator is more than 5 minutes old
+* delete old iterator and snapshot objects
+* create new snapshot and iterator objects
+* Seek() most recent iterator position (on failure, close iterator)
+
+The old logic for executing user's request now occurs.  And the second new logic block activates:
+* if user's request succeeds, save key found for potential new iterator creation
+* if request fails, purge the iterator/snapshot objects now to free leveldb checkpoint as early as possible
+
+### basho/eleveldb: src/eleveldb.erl c_src/eleveldb.cc c_src/workitems.h
+
+These files contain edits to account for LevelIteratorWrapper class going away and/or adding the iterator_refresh option to app.config.
