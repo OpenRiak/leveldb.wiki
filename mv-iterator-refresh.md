@@ -16,7 +16,7 @@ All leveldb iterators implicitly create a checkpoint in the leveldb files.  All 
 
 Summary of key problem factors:
 * large existing database
-* heavy volume of Write operation to database in parallel to iteration
+* heavy volume of database Write operations in parallel to iteration
 * iterator held for long time causing file cache to overflow
 
 These problem factors do not occur together very often.  When they do, the mv-iterator-refresh branch is a potential benefit.
