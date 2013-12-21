@@ -27,7 +27,7 @@ mv-iterator-refresh side effects:
 * the iteration no longer represents a single point-in-time view of the database
 * it is possible that the establishing of the replacement iterator can fail if the key used in Seek() no longer exists
 
-The first side-effect must be weighed against the assumptions of the iterator user.  Where used in Riak, there are already assumptions made that the dataset from the iterator may not contain all of the most recent Write operations, and there are no assumptions about what portion of the dataset is or is not missing.  A couple of very good coding alternative exist that could reduce, likely eliminate, the second side effect.  But that is code for a future release.  (Namely, continue to use the existing iterator until a key is found that will succeed with an updated iterator.)
+The first side-effect must be weighed against the assumptions of the iterator user.  Where used in Riak, there are already assumptions made that the dataset from the iterator may not contain all of the most recent Write operations, and there are no assumptions about what portion of the dataset is or is not missing.  A couple of very good coding alternative exist that could reduce, likely eliminate, the second side effect.  But that is code for a future release.  (Namely, continue to use the existing iterator until a key is found that will succeed with a replacement iterator.)
 
 ## Branch description
 
