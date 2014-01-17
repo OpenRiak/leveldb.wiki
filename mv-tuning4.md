@@ -54,3 +54,7 @@ This one line change instructs the buffered write code to inform the operating s
 A corruption test, originally written by Google, started failing when I adjusted the kL0_CompactionTrigger constant.  Review of the code suggests the test was written against the wrong constant.  I corrected constant and everything got happy.
 
 ### basho/leveldb:db/db_impl.cc
+
+The first change in this file is a parallel of the change discussed for builder.cc.  The builder.cc change only impacted level-0 files.  The change here applies the same page cache management to level-1 and level-2 files.
+
+The second change is specific to Riak's active anti-entropy (AAE) feature.  Riak 1.3 gave AAE special consideration for its write batches when applying the write throttle.  In Riak 1.4, that special consideration became unnecessary after various performance improvements to leveldb.  And AAE's special consideration reduced performance to 2i operations.  Riak 1.4 removed the AAE special consideration.  Riak 2.0 needs AAE's special consideration again.  This line applies the consideration only to internal AAE databases, and not to user database (which is where the 2i operations occur).
