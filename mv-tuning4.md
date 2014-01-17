@@ -73,3 +73,11 @@ VersionSet::Finalize() contains new special case code for selecting when to **NO
 
 VersionSet::UpdatePenalty() has new code that reduces penalty values assigned to level-1.  Previously all overlapped levels (level-0 and level-1) had non-linear penalties applied when too many files accumulated.  That was too harsh for level-1.  It now gets a linear penalty like all other levels.  Logging statement added to help tie penalty values to performance characteristics during analysis.
 
+### basho/levedb:db/version_set.h
+
+WriteThrottleUsec() now takes a slightly different approach to selecting write throttle values.  Previously, when the hacked threading model used 5 thread blocks, the throttle would essentially turn on and off by thread block (which meant throttle applied to two or more vnodes/database at a time).  hot-threads represent one, universal thread block.  The on/off approach made throughput extremely variable.  The function now has 3 states:  
+
+* this database/vnode has non-zero penalty:  multiply penalty times global write rate
+* global write rate is above default value of one:  use global write rate as throttle
+* vnode is caught up, global write rate exceeds disk limits:  no throttle
+
