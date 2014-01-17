@@ -42,3 +42,15 @@ All usage of leveldb::ReadOptions pointers is converted to embedded copies of le
 
 Add test cases that illustrate prefetch_next bug.
 
+
+### basho/leveldb:db/builder.cc
+
+Previous leveldb branches had significant work to better manage the page cache via fadvise.  A quick summary is that the code tells the operating system to flush everything out of the cache but a newly created .sst table file's metadata.  That leaves more page cache space for random read buffering.  Works great on fast drive arrays, especially improves performance has datasets grow beyond the size of physical RAM.  Yet it worsens overall throughput on slow arrays as they reread recent level-0 and level-1 files for compactions during heavy write loads.
+
+This one line change instructs the buffered write code to inform the operating system to keep all of the newly created level-0 file in the page cache.
+
+### basho/leveldb:corruption_test.cc
+
+A corruption test, originally written by Google, started failing when I adjusted the kL0_CompactionTrigger constant.  Review of the code suggests the test was written against the wrong constant.  I corrected constant and everything got happy.
+
+### basho/leveldb:db/db_impl.cc
