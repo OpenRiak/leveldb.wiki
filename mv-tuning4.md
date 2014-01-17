@@ -14,4 +14,31 @@ basho/eleveldb is the Erlang to leveldb API.  Two bugs were found in it during t
 
 ## Branch description
 
-### basho/leveldb:include/leveldb/options.h
+### basho/eleveldb:c_src/eleveldb.cc
+
+leveldb::ReadOptions was previously allocated on the heap, then its pointer passed.  async_get and async_iterator used leveldb::ReadOptions this way.  ReadOptions is created on a routine's stack, or embedded within other objects using it:  no more passing pointers.  leveldb::ReadOptions is declared in leveldb/include/leveldb/options.h.  It uses the C default copy constructor.  The one pointer for snapshot may be copied unnecessarily, but is never used beyond scope of where it is initialized.  More robust coding would be to create a copy constructor that did not copy the snapshot pointer.
+
+PREFETCH_STOP atom and supporting code addresses the multi-positioning of an iterator in prefetch mode.  The caller is required to issue a prefetch_stop action after the last Prefetch action and before the next Seek action.  Prefetch_stop action "eats" any pending prefetch operations and prevents a subsequent from starting, i.e. breaks and cleans up the prior prefetch cycle.
+
+### basho/eleveldb:c_src/refobjects.cc
+
+Two functions that previously had a leveldb::ReadOptions pointer function argument now use a leveldb::ReadOptions reference.  Similarly, the previously delete of a m_ReadOptions pointer is removed since the object is now embedded.
+
+### basho/eleveldb:c_src/refobjects.h
+
+All usage of leveldb::ReadOptions pointers is converted to embedded copies of leveldb::ReadOptions.  Various code clean-ups result.
+
+### basho/eleveldb:c_src/workitems.cc
+
+Minor code adjustments to switch from leveldb::ReadOptions pointers to embedded copies.
+
+Add PREFETCH_STOP cases to iterator retrieval and iterator_refresh logic paths.
+
+### basho/eleveldb:c_src/workitems.h
+
+All usage of leveldb::ReadOptions pointers is converted to embedded copies of leveldb::ReadOptions.  Various code clean-ups result.
+
+### basho/eleveldb:test/iterators.erl
+
+Add test cases that illustrate prefetch_next bug.
+
