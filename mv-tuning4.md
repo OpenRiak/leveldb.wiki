@@ -81,3 +81,8 @@ WriteThrottleUsec() now takes a slightly different approach to selecting write t
 * global write rate is above default value of one:  use global write rate as throttle
 * vnode is caught up, global write rate exceeds disk limits:  no throttle
 
+### basho/leveldb:util/env_posix.cc
+
+SetMetadataOffset() updated so that a value of 1, which means keep entire file in page cache, overrides gFadviseWillNeed flag.
+
+HotThreadPool sizes manually adjusted based upon test observation.  Yes, Jon wants these to be configurable.  Someday they will be, but not today.
