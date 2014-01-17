@@ -62,3 +62,5 @@ The second change is specific to Riak's active anti-entropy (AAE) feature.  Riak
 ### basho/leveldb:db/dbformat.h
 
 Raises kL0_CompactionTrigger from Google's original 4 to 6.  This constant defines when to initiate a compaction in level-0 (also in level-1 for Basho's leveldb).  level-0's compaction is triggered by file count, not by total size of all files in the level.  Total size is the trigger in all other levels.  The alternative to raising this constant is to raise the write_buffer sizes.  But changing write_buffer sizes also increases the amount of physical ram required by each leveldb database (Riak vnode).  Such a memory increase would hurt some users with higher vnode counts and/or lower amounts of physical ram.  Therefore the constant change is a safer solution for the Riak environment.
+
+The result of this change is that compactions from level-0 and level-1 now occur 50% less often, but are of 50% larger total byte size.  This is an overall throughput win, especially on slower disk arrays.
