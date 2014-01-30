@@ -14,3 +14,15 @@ The previous tuning branch, mv-tuning4, raised the compaction threshold count fr
 
 
 ## Branch description
+
+### db/version_set.cc
+
+All mv-tuning5 edits are isolated to this file.
+
+#### gLevelTraits adjustments
+
+* Levels 0 & 1:  unchanged
+* Level 2: this is the "landing" level.  This is the level that receives the first merge sorting of the extra large overlapping .sst files from level 1.  m_MaxBytesForLevel was not raised sufficiently in mv-tuning4 branch.  New logic in mv-tuning4 make it likely that eight level-1 files will often compact into level-2.  The larger number keeps the system from applying throttle due to a "normal scenario".
+* Level 3: analysis of leveldb's LOG files showed that quite often compactions from level-2 to level-3 where requiring large percentages of the level 3 files to participate in each compaction.  This happen mostly during early data loading where Google's grandfather calculation works poorly.  The smaller size for level-3 minimized the impact.
+* Level 4, 5, 6: These levels are have m_MaxBytesForLevel and m_DesiredBytesForLevel at 20 times the level preceding them (previously was 10 times).  Early tests show this to be good, but no multi-terabyte tests have yet executed to fully validate.  The multiple may change again in the future.
+
