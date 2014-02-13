@@ -49,3 +49,17 @@ db/table_cache.cc:  The total disk size tracking code occurs in this file.  Tabl
 db/db_impl.cc, db/repair.cc, and tools/sst_scan.cc:  changes to include DoubleCache object in the construction parameters of a TableCache.
 
 ### eleveldb
+
+#### c_src/eleveldb.cc
+
+struct EleveldbOptions' m_TotalMem member was an int.  That is 32 bits and the number it is to contain is 64 bit memory size.  Changed to size_t.
+
+All other edit are normal stuff to add block_cache_threshold option parsing.
+
+#### src/eleveldb.erl
+
+Normal changes needed to add block_cache_threshold as an option.
+
+#### priv/eleveldb.schema
+
+Normal changes needed to add block_cache_threshold as an option.
