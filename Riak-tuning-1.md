@@ -12,6 +12,12 @@ Example:  for 24 CPU system
 
  +S 12:12
 
+## April 6, 2014 - Update for Riak 2.0
+
+Riak 2.0 includes a newer revision of Erlang (R16B02).  It also includes the recent mv-hot-threads branch for leveldb.  These two upgrades have changed the performance characteristics relative to the +S option … **and lead to a completely different recommendation than detailed below.**
+
+The Riak 2.0 recommendation for +S is to only use the option if your server is **both** NUMA capable AND contains two or more NUMA memory zones.  All test loads were consistent with this recommendation.  The test loads were applied with and without +S on a non-NUMA server, a single zone (single physical processor) NUMA server, and a multi-zone (two physical processors) server.  **Only the multi-zone server benefitted from +S as described below.**  The other two servers had **worse** performance with +S.
+
 
 ## Discussion:
 
