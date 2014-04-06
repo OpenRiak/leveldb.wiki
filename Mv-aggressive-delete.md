@@ -10,6 +10,15 @@ The delete of key/value content has two shortcomings in Riak's leveldb.  The fir
 
 This branch addresses only the second shortcoming.  This branch monitors the number of pending "tombstone" records and forces compactions that result in release of total disk usage when the number of pending "tombstone" records exceeds a user defined threshold.
 
+## Update April 6, 2014
+
+The original implementation described here was able to reduce leveldb to almost zero disk storage if the user deleted all keys.  Great!  Then there was larger scale testing.  The testing used more diverse user load scenarios.  The larger scale testing demonstrated that the original logic could excessively impact performance in work loads that had sporadic, but necessary, delete operations.
+
+The most recent code available on the "develop" branch, and soon the "master" branch as Riak 2.0 ships, has a subtle adjustment.  Aggressive delete does **NOT** apply to levels 0 and 1 of a leveldb database (vnode).  Google's original logic still applies on those two levels.  Aggressive delete kicks in once keys have moved to level 2 via normal compaction cycles.
+
+The adjustment exempts as much as 4.2 gigabytes of storage per database (Riak vnode) from aggressive delete's logic.
+
+
 ## Branch description
 
 The logic used here is simple:  keep a count of tombstones in an .sst file.  Check this count against the user selected threshold (default is 1,000) whenever a database (vnode) scans for compaction candidates.  Offer the .sst file as a "grooming" compaction target when its tombstone count exceeds the threshold.  The "grooming" will cascade through leveldb's levels as long as the tombstone is not resolved against the actual data and the .sst table file that contains it still has more tombstones than the threshold.
