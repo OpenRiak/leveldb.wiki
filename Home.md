@@ -6,7 +6,7 @@
 *  [iterator refresh](wiki/mv-iterator-refresh) - December 20, 2013
 *  [fadvise control](wiki/mv-fadvise-control) - December 11, 2013
 *  [dynamic block_size](wiki/mv-dynamic-block-size) - November 30, 2013
-*  [aggressive delete](wiki/mv-aggressive-delete) - November 14, 2013
+*  [aggressive delete](wiki/mv-aggressive-delete) - November 14, 2013 **Updated April 6, 2014**
 *  [hot threads](wiki/mv-hot-threads) - October 14, 2013
 *  [async close fix](wiki/mv-async-close) - October 14, 2013
 *  [1.4.2 patch](wiki/1.4.2patch) - October 10, 2013
