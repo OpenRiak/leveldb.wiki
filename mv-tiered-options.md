@@ -91,6 +91,12 @@ The obvious goal is to get as much of your data onto the faster array.  How much
     <th>Level</th><th>Level size</th><th>Cummulative size</th>
   </tr>
   <tr><td>0</td><td>377,487,360</td><td>377,487,360</td></tr>
+  <tr><td>1</td><td>2,264,924,160</td><td>2,642,411,520</td></tr>
+  <tr><td>2</td><td>3,082,813,440</td><td>5,725,224,960</td></tr>
+  <tr><td>3</td><td>6,442,450,944</td><td>12,167,675,904</td></tr>
+  <tr><td>4</td><td>128,849,018,880</td><td>141,016,694,784</td></tr>
+  <tr><td>5</td><td>2,476,980,377,600</td><td>2,617,997,072,384</td></tr>
+  <tr><td>6</td><td>not limited</td><td>no concern</td></tr>
 
 </table>
 
