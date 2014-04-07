@@ -26,7 +26,7 @@ This branch introduces three configuration parameters that are only used when ti
   <tr>
     <td>tiered_slow_level</td>
     <td>leveldb.tiered</td>
-    <td>Number of the level that should switch to slow.<br>0 is the default and disables this feature.</td>
+    <td>Number of the level that should switch to slow.<br>_0 is the default and disables this feature._</td>
   </tr>
   <tr>
     <td>tiered_fast_prefix</td>
@@ -41,5 +41,15 @@ This branch introduces three configuration parameters that are only used when ti
 </table>
 
 The full path for an .sst table file with tiered storage enabled:
+
+<table>
+  <tr>
+    <th>Level</th><th>Path construction</th>
+  </tr>
+  <tr>
+    <td>0 to tier_slow_level-1</td>
+    <td>_tiered_fast_prefix_ / _database_name_ </td>
+  </tr>
+</table>
 
 ## Branch description
