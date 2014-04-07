@@ -82,4 +82,16 @@ options.tiered_slow_prefix = "/mnt/slow_raid";
 leveldb::DB::Open(".", options, &db_ptr);
 </pre>
 
+### Selecting the level number for leveldb.tiered / options.tiered_slow_level
+
+The obvious goal is to get as much of your data onto the faster array.  How much will fit depends upon the size of your array, and the number of databases (Riak vnodes).  Here are the approximate sizes of each level:
+
+<table>
+  <tr>
+    <th>Level</th><th>Level size</th><th>Cummulative size</th>
+  </tr>
+  <tr><td>0</td><td>377,487,360</td><td>377,487,360</td></tr>
+
+</table>
+
 ## Branch description
