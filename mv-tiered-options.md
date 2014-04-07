@@ -69,4 +69,17 @@ leveldb.tiered.mount.fast = /mnt/fast_raid
 leveldb.tiered.mount.slow = /mnt/slow_raid
 </pre>
 
+Example leveldb api configuration:
+
+<pre>
+leveldb::Options options;
+leveldb::DB * db_ptr;
+
+options.tiered_slow_level = 4;
+options.tiered_fast_prefix = "/mnt/fast_raid";
+options.tiered_slow_prefix = "/mnt/slow_raid";
+
+leveldb::DB::Open(".", options, &db_ptr);
+</pre>
+
 ## Branch description
