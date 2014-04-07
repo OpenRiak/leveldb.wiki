@@ -84,7 +84,7 @@ leveldb::DB::Open(".", options, &db_ptr);
 
 ### Selecting the level number for leveldb.tiered / options.tiered_slow_level
 
-The obvious goal is to get as much of your data onto the faster array.  How much will fit depends upon the size of your array, and the number of databases (Riak vnodes).  Here are the approximate sizes of each level:
+The obvious goal is to get as much of your data onto the faster array.  How much will fit depends upon the size of your array, and the number of databases (Riak vnodes).  Here are the approximate sizes **of one database/vnode** within each level:
 
 <table>
   <tr>
@@ -97,7 +97,10 @@ The obvious goal is to get as much of your data onto the faster array.  How much
   <tr><td>4</td><td>128,849,018,880</td><td>141,016,694,784</td></tr>
   <tr><td>5</td><td>2,476,980,377,600</td><td>2,617,997,072,384</td></tr>
   <tr><td>6</td><td>not limited</td><td>no concern</td></tr>
-
 </table>
+
+First determine how many databases / vnodes, including typical failover scenarios.  The typical measure for Riak is:  (ring_size) / (nodes-1).  
+
+Second multiply your value from the previous step times the Cummulative column of each row in the table above.  The first row that exceeds your fast storage array capacity is the Level number to use for tiered_slow_level.
 
 ## Branch description
