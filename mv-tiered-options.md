@@ -21,6 +21,22 @@ This branch introduces three configuration parameters that are only used when ti
   <tr>
     <th>leveldb option</th><th>Riak 2.0 option</th><th>Purpose</th>
   </tr>
+  <tr>
+    <td>tiered_slow_level</td>
+    <td>leveldb.tiered</td>
+    <td>Number of the level that should switch to slow</td>
+  </tr>
+  <tr>
+    <td>tiered_fast_prefix</td>
+    <td>leveldb.tiered.mount.fast</td>
+    <td>Path prefix for .sst files below tiered_slow_level</td>
+  </tr>
+  <tr>
+    <td>tiered_slow_prefix</td>
+    <td>leveldb.tiered.mount.slow</td>
+    <td>Path prefix for .sst files at and above tiered_slow_level</td>
+  </tr>
+
 </table>
 
 ## Configuration
