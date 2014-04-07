@@ -44,12 +44,27 @@ The full path for an .sst table file with tiered storage enabled:
 
 <table>
   <tr>
-    <th>Level</th><th>Path construction</th>
+    <th>Levels</th><th>Resulting Path</th>
   </tr>
   <tr>
     <td>0 to tier_slow_level-1</td>
-    <td>_tiered_fast_prefix_ / _database_name_ </td>
+    <td>tiered_fast_prefix / database_name </td>
+  </tr>
+  <tr>
+    <td>tier_slow_level to 6</td>
+    <td>tiered_slow_prefix / database_name </td>
   </tr>
 </table>
+
+The **database_name** is the name given in the DB::Open() call of leveldb.  Riak 2.0 users know this as the leveldb.data_root option.  Both uses of **database_name** need to be a relative path since either the fast or slow prefix option precedes it.  A common relative path is ".".
+
+Example Riak 2.0 configuration:
+
+<pre>
+leveldb.data_root = .
+leveldb.tiered = 4
+leveldb.tiered.mount.fast = /mnt/fast_raid
+leveldb.tiered.mount.slow = /mnt/slow_raid
+</pre>
 
 ## Branch description
