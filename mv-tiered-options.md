@@ -115,3 +115,7 @@ leveldb makes an internal copy of the Options structure during the DB::Open() ca
 
 The essential changes for tiered storage happen within db/filename.cc.  Google centralized all path and file naming operations within this file.  Riak 1.3 changed this file to route .sst table files into level-based directories.  This branch similarly uses the level of a file to select the prefix for each .sst table file.
 
+Functions MakeFileName2(), MakeDirName2(), TableFileName(), and MakeLevelDirectories() now utilize an Options parameter instead of database name.  This allows the code to dynamically select the appropriate prefix for the .sst table file.  Also, changing the parameter list to use a different variable type, Options struct, forced all uses of the functions to self identify within the other source files (code quit compiling).
+
+MakeTieredDbname() is new for tiered storage.  It defines how the three new options interact.  It a filter function that adjusts leveldb's internal copy of the user's original Options structure.  It is also a filter for the user's database name.  The Options struct and database name get adjust at the time of DB::Open and database repair.
+
