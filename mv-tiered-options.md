@@ -104,3 +104,11 @@ First determine how many databases / vnodes, including typical failover scenario
 Second multiply your value from the previous step times the Cummulative column of each row in the table above.  The first row that exceeds your fast storage array capacity is the Level number to use for tiered_slow_level.
 
 ## Branch description
+
+### include/leveldb/options.h & util/options.cc
+
+Add three new option parameters:  tiered_slow_level (integer), tiered_fast_prefix (std::string), tiered_slow_prefix (std::string).  tiered_slow_level defaults to zero, disabling tiered storage.  
+
+leveldb makes an internal copy of the Options structure during the DB::Open() call.  When tiered_slow_level is disabled (zero), the code overwrites any user values in the two _prefix variables with the "database name" parameter from the "DB::Open()" call.  When enabled, the code appends "/" and the "database name" to each _prefix variable (see MakeTieredDbname() in db/filename.cc).
+
+### db/filename.h & db/filename.cc
