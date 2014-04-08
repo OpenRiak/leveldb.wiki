@@ -119,3 +119,6 @@ Functions MakeFileName2(), MakeDirName2(), TableFileName(), and MakeLevelDirecto
 
 MakeTieredDbname() is new for tiered storage.  It defines how the three new options interact.  It a filter function that adjusts leveldb's internal copy of the user's original Options structure.  It is also a filter for the user's database name.  The Options struct and database name get adjust at the time of DB::Open and database repair.
 
+### all other source file changes
+
+All other files contain changes to adjust dbname_ to options_ upon calls to the db/filename.cc routines.  Also, DBImpl's constructors and Repair's constructors contain edits to pass the user's Options and database name through the MakeTieredDbname() filter.
