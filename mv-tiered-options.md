@@ -112,3 +112,6 @@ Add three new option parameters:  tiered_slow_level (integer), tiered_fast_prefi
 leveldb makes an internal copy of the Options structure during the DB::Open() call.  When tiered_slow_level is disabled (zero), the code overwrites any user values in the two _prefix variables with the "database name" parameter from the "DB::Open()" call.  When enabled, the code appends "/" and the "database name" to each _prefix variable (see MakeTieredDbname() in db/filename.cc).
 
 ### db/filename.h & db/filename.cc
+
+The essential changes for tiered storage happen within db/filename.cc.  Google centralized all path and file naming operations within this file.  Riak 1.3 changed this file to route .sst table files into level-based directories.  This branch similarly uses the level of a file to select the prefix for each .sst table file.
+
