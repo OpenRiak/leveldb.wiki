@@ -96,7 +96,7 @@ The obvious goal is to get as much of your data onto the faster array.  How much
   <tr><td>1</td><td align=right>2,264,924,160</td><td align=right>2,642,411,520</td><td align=right>5,284,823,040</td></tr>
   <tr><td>2</td><td align=right>3,082,813,440</td><td align=right>5,725,224,960</td><td align=right>11,450,449,920</td></tr>
   <tr><td>3</td><td align=right>6,442,450,944</td><td align=right>12,167,675,904</td><td align=right>24,335,351,808</td></tr>
-  <tr><td>4</td><t align=rightd>128,849,018,880</td><td align=right>141,016,694,784</td><td align=right>282,033,389,568</td></tr>
+  <tr><td>4</td><td align=right>128,849,018,880</td><td align=right>141,016,694,784</td><td align=right>282,033,389,568</td></tr>
   <tr><td>5</td><td align=right>2,476,980,377,600</td><td align=right>2,617,997,072,384</td><td align=right>5,235,994,144,768</td></tr>
   <tr><td>6</td><td>not limited</td><td>not tiered</td><td>not tiered</td></tr>
 </table>
