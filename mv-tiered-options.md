@@ -92,12 +92,12 @@ The obvious goal is to get as much of your data onto the faster array.  How much
   <tr>
     <th>Level</th><th>Level size</th><th>Cummulative size</th><th>Cummulative with AAE</th>
   </tr>
-  <tr><td>0</td><td align=right>377,487,360</td><td>377,487,360</td><td>754,974,720</td></tr>
-  <tr><td>1</td><td>2,264,924,160</td><td>2,642,411,520</td><td>5,284,823,040</td></tr>
-  <tr><td>2</td><td>3,082,813,440</td><td>5,725,224,960</td><td>11,450,449,920</td></tr>
-  <tr><td>3</td><td>6,442,450,944</td><td>12,167,675,904</td><td>24,335,351,808</td></tr>
-  <tr><td>4</td><td>128,849,018,880</td><td>141,016,694,784</td><td>282,033,389,568</td></tr>
-  <tr><td>5</td><td>2,476,980,377,600</td><td>2,617,997,072,384</td><td>5,235,994,144,768</td></tr>
+  <tr><td>0</td><td align=right>377,487,360</td><td align=right>377,487,360</td><td align=right>754,974,720</td></tr>
+  <tr><td>1</td><td align=right>2,264,924,160</td><td align=right>2,642,411,520</td><td align=right>5,284,823,040</td></tr>
+  <tr><td>2</td><td align=right>3,082,813,440</td><td align=right>5,725,224,960</td><td align=right>11,450,449,920</td></tr>
+  <tr><td>3</td><td align=right>6,442,450,944</td><td align=right>12,167,675,904</td><td align=right>24,335,351,808</td></tr>
+  <tr><td>4</td><t align=rightd>128,849,018,880</td><td align=right>141,016,694,784</td><td align=right>282,033,389,568</td></tr>
+  <tr><td>5</td><td align=right>2,476,980,377,600</td><td align=right>2,617,997,072,384</td><td align=right>5,235,994,144,768</td></tr>
   <tr><td>6</td><td>not limited</td><td>not tiered</td><td>not tiered</td></tr>
 </table>
 
