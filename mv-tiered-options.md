@@ -84,6 +84,9 @@ options.tiered_slow_prefix = "/mnt/slow_raid";
 leveldb::DB::Open(".", options, &db_ptr);
 </pre>
 
+**Note:**  The full path of the tiered_fast_prefix and the tiered_slow_prefix must exist.  Riak intentionally does not attempt to build any missing directories in the prefixes.
+
+
 ### Selecting the level number for leveldb.tiered / options.tiered_slow_level
 
 The obvious goal is to get as much of your data onto the faster array.  How much will fit depends upon the size of your array and the number of databases (Riak vnodes).  Here are the approximate sizes **of one database/vnode** within each level:
