@@ -106,7 +106,9 @@ The obvious goal is to get as much of your data onto the faster array.  How much
 
 First determine how many databases / vnodes, including typical failover scenarios, for your server / node.  The typical measure for Riak is:  (ring_size) / (nodes-1).  
 
-Second multiply your value from the previous step times the Cummulative column of each row in the table above.  The first row that exceeds your fast storage array capacity is the Level number to use for tiered_slow_level.
+Second select either the third or the fourth column for the next step.  Use the fourth column if you have entropy = active in riak.conf.  Use the third column for all other scenarios. 
+
+Finally multiply your value from the first step times the Cummulative column of each row in the table above.  The first result that exceeds your fast storage array capacity is the Level number to use for tiered_slow_level.
 
 ## Branch description
 
