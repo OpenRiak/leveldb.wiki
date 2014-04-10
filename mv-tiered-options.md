@@ -92,7 +92,7 @@ The obvious goal is to get as much of your data onto the faster array.  How much
   <tr>
     <th>Level</th><th>Level size</th><th>Cummulative size</th><th>Cummulative with AAE</th>
   </tr>
-  <tr><td>0</td><td>377,487,360</td><td>377,487,360</td><td>754,974,720</td></tr>
+  <tr><td>0</td><td align=right>377,487,360</td><td>377,487,360</td><td>754,974,720</td></tr>
   <tr><td>1</td><td>2,264,924,160</td><td>2,642,411,520</td><td>5,284,823,040</td></tr>
   <tr><td>2</td><td>3,082,813,440</td><td>5,725,224,960</td><td>11,450,449,920</td></tr>
   <tr><td>3</td><td>6,442,450,944</td><td>12,167,675,904</td><td>24,335,351,808</td></tr>
