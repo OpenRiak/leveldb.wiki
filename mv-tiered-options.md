@@ -34,12 +34,12 @@ This branch introduces three configuration parameters that are only used when ti
   </tr>
   <tr>
     <td>tiered_fast_prefix</td>
-    <td>leveldb.tiered.mount.fast</td>
+    <td>leveldb.tiered.path.fast</td>
     <td>Path prefix for .sst files below tiered_slow_level</td>
   </tr>
   <tr>
     <td>tiered_slow_prefix</td>
-    <td>leveldb.tiered.mount.slow</td>
+    <td>leveldb.tiered.path.slow</td>
     <td>Path prefix for .sst files at and above tiered_slow_level</td>
   </tr>
 </table>
