@@ -38,7 +38,11 @@ The second scenario addressed by this branch deals with the deletion of old .sst
 
 DeleteObsoleteFiles() is called by the KeepOrDelete() routine.  The original code assumed the database mutex, this->mutex_, was held.  The new assumption is that the mutex is NOT held.  The mutex is only locked if the version structures / routines are used.  The changes move the "Deleted" log messages and all directory processing for deletes outside of the mutex lock.
 
-WriteLevel0Table() addresses mutex and logging via simple copy/paste of the logging statements to a different position in the routine.  BackgroundCall2() and BackgroundImmCompactCall() do the same thing.
+WriteLevel0Table() addresses mutex and logging via simple copy/paste of the logging statements to a different position in the routine.  BackgroundCall2(), BackgroundImmCompactCall(), and DoCompactionWork() do the same thing.
 
+There is an addition s.ok() check and two changes of the constant 75000 to 300000 that have nothing to do with this branch.  They are part of work from incomplete branches that must be brought to this branch for comparison and stability.
 
+### db/version_set.cc
+
+Again this is a change from another branch that is necessary for this branch to function properly in the 4 Terabyte range for evaluation of this modification.
 
