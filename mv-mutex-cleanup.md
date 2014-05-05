@@ -46,3 +46,11 @@ There is an addition s.ok() check and two changes of the constant 75000 to 30000
 
 UpdatePenalty() routine had a Matthew V. logging statement.  This is not essential.  Currently commented out, likely to be deleted before PR merge.  There is also change from another branch relating to the penalty calculation.  That change is necessary for this branch to function properly in the 4 Terabyte range for evaluation of this modification.
 
+SetupOtherInputs() has a non-essential logging statement.  It is #if/#def'd, likely removed before PR merge.  The logging is interesting, but not essential to debug of customer issues.  Release the mutex at this point might cause problems due to its release allowing the "current version" to change.
+
+### util/cache2.cc
+
+Again a 4 Terabyte change for the testing.  The default 4 days before file flush from cache is raised to 10 days.  This impacts 4 Terabyte test's interaction with AAE.
+
+### util/posix_logger.h
+
