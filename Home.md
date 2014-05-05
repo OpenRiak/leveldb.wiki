@@ -1,5 +1,6 @@
 # Branches
 
+*  [clean up db mutex usage](wiki/mv-mutex-cleanup) - May 5, 2014
 *  [formalize options for tiered storage](wiki/mv-tiered-options) - April 7, 2014
 *  [even more pre 2.0 tuning](wiki/mv-tuning6) - February 13, 2014
 *  [more pre 2.0 tuning](wiki/mv-tuning5) - January 30, 2014
