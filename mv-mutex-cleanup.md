@@ -44,5 +44,5 @@ There is an addition s.ok() check and two changes of the constant 75000 to 30000
 
 ### db/version_set.cc
 
-Again this is a change from another branch that is necessary for this branch to function properly in the 4 Terabyte range for evaluation of this modification.
+UpdatePenalty() routine had a Matthew V. logging statement.  This is not essential.  Currently commented out, likely to be deleted before PR merge.  There is also change from another branch relating to the penalty calculation.  That change is necessary for this branch to function properly in the 4 Terabyte range for evaluation of this modification.
 
