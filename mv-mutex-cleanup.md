@@ -7,7 +7,7 @@
 
 ## History / Context
 
-Each database / vnode in leveldb contains a mutex that protects the table file (.sst) management structures.  Alll user activity must briefly acquire the mutex before a Read, Write, or Iterator operation.  The background compactions must also briefly acquire the mutex before and after a compaction.  This branch addresses two scenarios where a background compaction might hold the mutex for an extended time during heavy disk activities.  Holding the mutex during compaction blocks user operations impacting throughput and latency.
+Each database / vnode in leveldb contains a mutex that protects the table file (.sst) management structures.  All user activity must briefly acquire the mutex before a Read, Write, or Iterator operation.  The background compactions must also briefly acquire the mutex before and after a compaction.  This branch addresses two scenarios where a background compaction might hold the mutex for an extended time during heavy disk activities.  Holding the mutex during compaction blocks user operations thereby impacting throughput and latency.
 
 ### Logging blocks
 The first scenario deals with common logging statements in the compaction process.  Here is a sample of the target messages:
