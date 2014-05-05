@@ -9,6 +9,7 @@
 
 Each database / vnode in leveldb contains a mutex that protects the table file (.sst) management structures.  Alll user activity must briefly acquire the mutex before a Read, Write, or Iterator operation.  The background compactions must also briefly acquire the mutex before and after a compaction.  This branch addresses two scenarios where a background compaction might hold the mutex for an extended time during heavy disk activities.  Holding the mutex during compaction blocks user operations impacting throughput and latency.
 
+### Logging blocks
 The first scenario deals with common logging statements in the compaction process.  Here is a sample of the target messages:
 
 <pre>
@@ -25,7 +26,10 @@ These messages were being generated while the compaction thread held the databas
 
 The changes only addressed common, regularly used log messages.  Error logging, debug logging, and such were not changed.
 
+### Old file deletion
 
-The second scenario addressed by this branch deals with the deletion of old .sst files.  There is a routine in db/db_impl.cc called DeleteObsoleteFiles().
+The second scenario addressed by this branch deals with the deletion of old .sst files.  There is a routine in db/db_impl.cc called DeleteObsoleteFiles().  This routine was regularly called with the database mutex held.  The routine reads the current disk directories for all levels and potentially deletes any .sst files that are no longer needed.  Large databases can easily contain tens of thousands of directory entries (.sst files).  The reading, processing, and deleting of the files can hold the mutex for extended periods.  This branch no longer holds the mutex during these disk operations.
+
+[Note:  there is an old, unimplemented branch that reduced the number of times per minute that DeleteObsoleteFiles() would be called.  That branch will likely be revived since its incremental benefits were likely hidden by the mutex problem.]
 
 ## Branch description
