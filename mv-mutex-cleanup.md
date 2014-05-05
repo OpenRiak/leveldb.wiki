@@ -54,4 +54,4 @@ Again a 4 Terabyte change for the testing.  The default 4 days before file flush
 
 ### util/posix_logger.h
 
-The logger was never thread safe.  This branch's changes to make the frequent calls from outside the locked database mutex invite even more thread overlap.  A spin lock now protects the actual fwrite call and intentionally does NOT cover the fflush() call.  The spin lock will NOT ensure the temporal order of the logging statements, but will protect potential overwriting within fwrite.
+The logger was never thread safe.  The changes in this branch increase the number of log calls from outside the locked database mutex.  The result is an increased chance thread overlap.  A spin lock now protects the crucial fwrite call and intentionally does NOT cover the fflush() call.  The spin lock will NOT ensure the temporal order of the logging statements, but will protect potential overwriting within fwrite.
