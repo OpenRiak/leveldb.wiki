@@ -33,3 +33,12 @@ The second scenario addressed by this branch deals with the deletion of old .sst
 [Note:  there is an old, unimplemented branch that reduced the number of times per minute that DeleteObsoleteFiles() would be called.  That branch will likely be revived since its incremental benefits were likely hidden by the mutex problem.]
 
 ## Branch description
+
+### db/db_impl.cc
+
+DeleteObsoleteFiles() is called by the KeepOrDelete() routine.  The original code assumed the database mutex, this->mutex_, was held.  The new assumption is that the mutex is NOT held.  The mutex is only locked if the version structures / routines are used.  The changes move the "Deleted" log messages and all directory processing for deletes outside of the mutex lock.
+
+WriteLevel0Table() addresses mutex and logging via simple copy/paste of the logging statements to a different position in the routine.  BackgroundCall2() and BackgroundImmCompactCall() do the same thing.
+
+
+
