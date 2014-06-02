@@ -18,9 +18,10 @@ This discussion covers mv-tuning7 branches in **both** the eleveldb repository a
 
 ### Object close and release recoding
 
-The bulk of the changes in eleveldb's mv-tuning7 branch relate to eleveldb Issue #110 mentioned above.  A race condition was unknowing added in Riak 1.3 when the simple "struct" that was kept within Erlang's heap was replaced with a "class" that contained virtual members.  The memory debugging tool Valgrind randomly noted that an 8 byte region at the base of a believed destroyed object was getting written after Erlang garbage collected its heap.  Debugging of the exact object and memory location by Steve Vinoski suggested that the object's vptr was changing.  Internet search revealed this:
+The bulk of the changes in eleveldb's mv-tuning7 branch relate to eleveldb Issue #110 mentioned above.  A race condition was unknowingly added in Riak 1.3 when the simple "struct" that was kept within Erlang's heap was replaced with a "class" that contained virtual members.  The memory debugging tool Valgrind randomly noted that an 8 byte region at the base of a believed destroyed object was getting written after Erlang garbage collected its heap.  Debugging of the exact object and memory location by Steve Vinoski suggested that the object's vptr was changing.  Internet search revealed this:
 
-  [Data Race on vptr: code.google.com](http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr)
+        [Data Race on vptr: code.google.com](http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr)
 
+The situation discussed in the above link completely described the problem.  The eleveldb code was then reworked to keep the C++ class object on the C heap.  Only a pointer to the object exists on the Erlang heap now.
 
-
+The race condition involved database close operations and iterator close operations.  Both databases and iterators placed their "class" objects within the Erlang heap.  Everything worked fine if the close operation (either database or iterator) initiated via the eleveldb API **and** completely destroyed the object before the Erlang garbage collection reached the object's position in the Erlang heap.  Unfortunately this assumption had the opportunity to fail if the Erlang process managing the database or iterator died.  The assumption could also fail if API complete most, but not all of the glibc destructor code before Erlang's garbage collection reached the object.
