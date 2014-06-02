@@ -28,5 +28,5 @@ The race condition involved database close operations and iterator close operati
 
 New close protocol:
 
-* Claim the 
-
+* Claim the close: the eleveldb API code now schedules an async thread to perform the actual close work (relates to eleveldb Issue #75 mentioned above).  The "claim" needs to happen during the initial API call to reduce the chance of other threads acting on the close instead of the async thread.
+* Perform the close: the winner of the claim performs the close steps.  The close can take significant time and block the thread.  Hence the desire to execute the close on an async thread whenever possible.
