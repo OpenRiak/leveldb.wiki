@@ -20,7 +20,7 @@ This discussion covers mv-tuning7 branches in **both** the eleveldb repository a
 
 The bulk of the changes in eleveldb's mv-tuning7 branch relate to eleveldb Issue #110 mentioned above.  A race condition was unknowingly added in Riak 1.3 when the simple "struct" that was kept within Erlang's heap was replaced with a "class" that contained virtual members.  The memory debugging tool Valgrind randomly noted that an 8 byte region at the base of a believed destroyed object was getting written after Erlang garbage collected.  Debugging of the exact object and memory location by Steve Vinoski suggested that the object's vptr was changing very "late".  Internet search revealed this:
 
-        [Data Race on vptr: code.google.com](http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr)
+        [Data Race on vptr](http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr)
 
 The situation discussed in the above link completely described the problem.  The eleveldb code was then reworked to keep the C++ class object on the C heap.  Only a pointer to the object exists on the Erlang heap now.
 
