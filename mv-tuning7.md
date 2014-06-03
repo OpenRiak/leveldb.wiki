@@ -61,3 +61,8 @@ The close protocol relies upon the new member variable m_ErlangThisPtr within th
 ErlRefObject::InitiateCloseRequest() is only called by the winner of the claim.  It calls an object specialized Shutdown() function then waits on a condition variable until all references to the object release.  Then object destruction completes, either by the thread that was waiting or by the thread that just performed the last release.  Either is fine.
 
 ErlRefObject::DecRef() is an important partner to InitiateCloseRequest().  It identifies the last external reference to the object and notifies the closing thread that the close can now finalize.
+
+### eleveldb: c_src/workitems.cc and .h
+
+Add CloseTask and ItrCloseTask objects to manage close operations on a worker (async) thread.  Code that used to happen synchronously within c_src/eleveldb.cc was moved here.
+
