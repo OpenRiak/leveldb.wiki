@@ -57,3 +57,7 @@ Two close APIs were changed from synchronous to asynchronous operations: eleveld
 ### eleveldb: c_src/refobjects.cc and .h
 
 The close protocol relies upon the new member variable m_ErlangThisPtr within the ErlRefObject class.  This variable is key in the new protocol.  The old protocol depended heavily upon m_CloseRequested instead.  m_CloseRequested is still maintained, but is not essential to the protocol.
+
+ErlRefObject::InitiateCloseRequest() is only called by the winner of the claim.  It calls an object specialized Shutdown() function then waits on a condition variable until all references to the object release.  Then object destruction completes, either by the thread that was waiting or by the thread that just performed the last release.  Either is fine.
+
+ErlRefObject::DecRef() is an important partner to InitiateCloseRequest().  It identifies the last external reference to the object and notifies the closing thread that the close can now finalize.
