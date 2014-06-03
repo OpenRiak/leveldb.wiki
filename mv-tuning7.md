@@ -49,3 +49,11 @@ The atomic compare and swap does create a very, very remote chance of a new type
 * The API close must still attempt its "claim" after the above two.
 
 The new design should only have Erlang's garbage collector winning the claim if the process holding the iterator or database object reference dies.  When the process dies, the likelihood of that process making the close API calls dies with it.
+
+### eleveldb: c_src/eleveldb.cc and src/eleveldb.erl
+
+Two close APIs were changed from synchronous to asynchronous operations: eleveldb_close() and iterator_close().  Both functions now use the "Claim the close" protocol discussed above.  The asynchronous task creation mimics the same technique already employed in other api calls.
+
+### eleveldb: c_src/refobjects.cc and .h
+
+The close protocol relies upon the new member variable m_ErlangThisPtr within the ErlRefObject class.  This variable is key in the new protocol.  The old protocol depended heavily upon m_CloseRequested instead.  m_CloseRequested is still maintained, but is not essential to the protocol.
