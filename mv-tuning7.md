@@ -20,7 +20,7 @@ This discussion covers mv-tuning7 branches in **both** the eleveldb repository a
 
 The bulk of the changes in eleveldb's mv-tuning7 branch relate to eleveldb Issue #110 mentioned above.  A race condition was unknowingly added in Riak 1.3 when the simple "struct" that was kept within Erlang's heap was replaced with a "class" that contained virtual members.  The memory debugging tool Valgrind noted that an 8 byte region at the base of a believed destroyed object was randomly getting written after Erlang garbage collected.  Debugging of the exact object and memory location by Steve Vinoski suggested that the object's vptr was changing very "late".  Internet search revealed this:
 
-        [Data Race on vptr](http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr)
+        http://code.google.com/p/thread-sanitizer/wiki/PopularDataRaces#Data_race_on_vptr
 
 The situation discussed in the above link completely described the problem.  The eleveldb code was then reworked to keep the C++ class object on the C heap.  Only a pointer to the object exists on the Erlang heap now.
 
@@ -29,4 +29,23 @@ The race condition involved database close operations and iterator close operati
 New close protocol:
 
 * Claim the close: the eleveldb API code now schedules an async thread to perform the actual close work (relates to eleveldb Issue #75 mentioned above).  The "claim" needs to happen during the initial API call to reduce the chance of other threads acting on the close instead of the async thread.
+
 * Perform the close: the winner of the claim performs the close steps.  The close can take significant time and block its thread.  Hence the desire to execute the close on an async thread whenever possible.
+
+"Claim the close" has three potential contenders for an iterator:
+
+1. The eleveldb API call to close the iterator,
+2. A closing database will attempt to close any lingering iterators, and
+3. Erlang's garbage collector can attempt to close the iterator.
+
+A database object only has the latter two contenders for its close.
+
+The claim is managed via an atomic compare and swap operation against the object's pointer within the Erlang heap.  The first thread to successfully swap the pointer becomes responsible for the actual close operation (either immediately or by an asynchronous thread task).  
+
+The atomic compare and swap does create a very, very remote chance of a new type of SegFault.  The following 3, increasingly unlikely, conditions must be met for the failure:
+
+* Erlang's garbage collector must win the "claim", completely execute the close, and finish its garbage collection.
+* The Erlang heap must have been obtained through a mmap() allocation and that allocation released to the operating system.
+* The API close must still attempt its "claim" after the above two.
+
+The new design should only have Erlang's garbage collector winning the claim if the process holding the iterator or database object reference dies.  When the process dies, the likelihood of that process making the close API calls dies with it.
