@@ -82,4 +82,10 @@ Changes parallel work discussed for db_impl.cc above
 
 The file cache will automatically close a file that has not been actively used.  The original setting was to close after 4 days.  This is too short when considering AAE will activate every 7 days and force all the files open again when rebuilding hash trees.  The new 10 day setting will therefore only activate on systems that do not use AAE.
 
+### leveldb:  util/env_posix.cc
 
+Several file activities now have retry logic.  This logic was added in response to Scott Fritchie's fault injection scenarios.  It is unclear as to how many real world scenarios are actually handled by the logic.
+
+### leveldb:  util/posix_logger.h
+
+The spin lock presented in this file has been subsequently removed.  fwrite() is defined in the C standard to be thread safe.
