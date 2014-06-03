@@ -66,3 +66,20 @@ ErlRefObject::DecRef() is an important partner to InitiateCloseRequest().  It id
 
 Add CloseTask and ItrCloseTask objects to manage close operations on a worker (async) thread.  Code that used to happen synchronously within c_src/eleveldb.cc was moved here.
 
+### **leveldb**:  db/db_impl.cc
+
+Several Log() operations were either moved outside regions of code where the global mutex_ was held, or in some cases eliminated.  The Log() statements are blocking.  If the global mutex_ is held, all other activity within the same database is subject to being blocked also.  Hence a blocking Log() statement could block everything.  This was highly likely in situations with heavy disk activity.
+
+s.ok() added within DBImpl::Recover() to prevent the system from hiding a recovery log failure.
+
+The hardcoded 75,000 key limit was raised to 300,000.  The 75,000 limit lead to many, many .sst table files that were small in size.  There could be over 100,000 files open in a 4 terabyte database.  This constant will likely get replaced with parameter that varies by level later.
+
+### leveldb:  db/version_set.cc
+
+Changes parallel work discussed for db_impl.cc above
+
+### leveldb:  util/cache2.cc
+
+The file cache will automatically close a file that has not been actively used.  The original setting was to close after 4 days.  This is too short when considering AAE will activate every 7 days and force all the files open again when rebuilding hash trees.  The new 10 day setting will therefore only activate on systems that do not use AAE.
+
+
