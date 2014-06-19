@@ -30,4 +30,18 @@ The following changes reflect incremental work that hardened the code, but did n
 
 #### c_src/refobjects.cc
 
-ErlRefObject::ClaimCloseFromCThread() tightened the window for a known race condition that might lead to a segfault read.  The condition still exists but now is even harder to reach.  
+ErlRefObject::ClaimCloseFromCThread() tightened the window for a known race condition that might lead to a segfault read.  The condition still exists but now is even harder to reach.  The race condition is discussed in detail here:
+
+[mv-tuning7 (SegFault fix)](https://github.com/basho/leveldb/wiki/mv-tuning7)
+
+This routine limits the number of threads that could possibly attempt to access the Erlang memory.  Only the first C thread to call this routine will also test Erlang memory.  Previously all C threads vying to close the object could test the Erlang memory.  Some might test really late after Erlang had garbage collected.  Now only the first will test and it should always precede Erlang unless this is a process cleanup.  And then Erlang's garbage collection thread is likely blocked wait for all user threads anyway.
+
+All code locations in refobjects.cc and eleveldb.cc that previously attempted the atomic swap within Erlang memory now use this routine instead.
+
+
+enif_free_env(itr_ref_env) was one of the locations that would segfault due to the real problem of objects being deleted twice.  itr_ref_env's use was hardened during the problem research.  It is now properly initialized at object creation to NULL.  It is now released earlier in its usage cycle for safety.  It is doubtful that either itr_ref_env change is essential.
+
+
+#### c_src/workitems.h and src/eleveldb.erl
+
+The asynchronous close of an iterator object would previously await direct confirmation that leveldb had finished the operation (and any pending read-ahead iterations had completed).
