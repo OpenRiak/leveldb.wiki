@@ -44,4 +44,6 @@ enif_free_env(itr_ref_env) was one of the locations that would segfault due to t
 
 #### c_src/workitems.h and src/eleveldb.erl
 
-The asynchronous close of an iterator object would previously await direct confirmation that leveldb had finished the operation (and any pending read-ahead iterations had completed).
+The asynchronous close of an iterator object would previously await direct confirmation that leveldb had finished the operation (and any pending read-ahead iterations had completed).  There is actually no benefit to waiting for the leveldb to finish.  The worst case scenario is that the iterator is still pending close when the database close operation starts.  Here, the asynchronous database close code knows to let all pending iterators close before starting the leveldb actions to close the database.  The worst case scenario is covered and all other scenario are irrelevant.
+
+The two source files were changed to let Erlang continue processing after posting the iterator close request.  No message is now sent upon actual leveldb completion of the iterator close.
