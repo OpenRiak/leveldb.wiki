@@ -1,5 +1,6 @@
 # Branches
 
+*  [correct async close logic in June 2 mv-tuning7 branch](wiki/mv-iter-close-fix) - June 17, 2014
 *  [even more 2.0 tuning, including segfault fix](wiki/mv-tuning7) - June 2, 2014
 *  [different mmap sizes for different type files](wiki/mv-write-sizing) - May 7, 2014
 *  [clean up db mutex usage](wiki/mv-mutex-cleanup) - May 5, 2014
