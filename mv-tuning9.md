@@ -15,3 +15,21 @@ The posix_fadvise() function is the tool for directing newly written data into t
 
 This mv-tuning9 branch adds one function that estimates the impact of sending the next compaction file into the page cache versus sending it directly to disk.  The function selects the upcoming file to go to the page cache only if all current files at the lower, higher volatility levels can already fit within the page cache.
 The function takes the amount of RAM currently allocated to the block cache and compares it to the total file size of all current files in the lower levels.  Only if there is available space does the new file go directly to the page cache.
+
+## Branch Description
+
+### db/db_impl.cc
+
+All of the core logic is within this source file.  The routine DBImpl::OpenCompactionOutputFile() previously contained a hard coded test against IsLevelOverlapped() to decide page cache versus disk.  This function returns true for levels 0 and 1.  A new dynamic routine Send2PageCache() now encapsulates the page cache routing decision.
+
+Send2PageCache() is called much earlier in the OpenCompactionOutputFile() routine than where the "if" test occurs.  This is due to its usage of data structures within the "versions_" object that are not thread safe.  The call to Send2PageCache() occurs during the window that OpenCompactionOutputFile() holds the lock that protects "versions_" object.
+
+The logic of Send2PageCache() is quite simple.  level-0 always gets shoved into the page cache.  Other levels require the sum of their predecessor levels to be smaller than the block cache's current size.
+
+**This branch was tested with the "for" loop using "level<compact->compaction->level()".  There maybe addition value in retesting later with "level<=compact->compaction->level()".  No time for that subtlety now.**
+
+
+### util/cache2.cc
+
+DoubleCache::GetCapacity() is upgraded to deliver the size of the block cache in two different ways.  The new, second parameter of the function controls which size.  The default is to give the size AFTER subtracting a page cache usage estimation against ALL files.  The new size, delivered when EstimatePageCache is false, does not make any page cache allowances.  This second size lets Send2PageCache() view the entire block cache size and determine how best to populate it (or not) with lower level file data.
+
