@@ -26,7 +26,7 @@ Send2PageCache() is called much earlier in the OpenCompactionOutputFile() routin
 
 The logic of Send2PageCache() is quite simple.  level-0 always gets shoved into the page cache.  Other levels require the sum of their predecessor levels to be smaller than the block cache's current size.
 
-**This branch was tested with the "for" loop using "level<compact->compaction->level()".  There maybe addition value in retesting later with "level<=compact->compaction->level()".  No time for that subtlety now.**
+**This branch was tested with the "for" loop using "level&lt;compact->compaction->level()".  There maybe addition value in retesting later with "level<=compact->compaction->level()".  No time for that subtlety now.**
 
 
 ### util/cache2.cc
