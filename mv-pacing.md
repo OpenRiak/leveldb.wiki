@@ -13,3 +13,10 @@ Previous branches introduced the concept of "grooming" versus "non-grooming" com
 The second change creates grooming compaction requests for the overlapped levels.  Previously, the overlapped levels (levels 0 and 1) only create non-grooming compaction requests.  The non-grooming requests occurred once the level had 6 or more .sst table files.  The new change will create a grooming compaction request earlier at 4 or 5 .sst table files.
 
 Combined, the two changes spread out the compaction timing of levels 0 and 1.  Fewer databases (Riak vnodes) now have overlapping compactions.  Overlapping compactions are brutal on systems with low Ram to database ratios (below 2.5 to 3 Gbytes of Ram per database).  The overlapping compactions on these machines not only cause heavy disk activity but also flush both the operating system page cache and leveldb block cache.  Every competing disk read needed for user Get or Iterator operations must compete for the raw, uncached disk.  This branch greatly reduces the overlapping compactions for moderately load systems with low RAM to database ratios.
+
+## Branch Description
+
+### util/hot_threads.cc/.h
+
+### db/version_set.cc
+
