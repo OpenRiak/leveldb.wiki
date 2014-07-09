@@ -16,7 +16,13 @@ Combined, the two changes spread out the compaction timing of levels 0 and 1.  F
 
 ## Branch Description
 
-### util/hot_threads.cc/.h
+### util/hot_threads.cc & .h
+
+HotThreadPool::FindWaitingThread() now takes a second parameter to indicate whether or not this is a grooming compaction.  OkToQueue is true for non-grooming, false for grooming.  When false, the function only tests  thread 0 for availability.  The function exits without assigning the compaction if anything is already executing on thread 0.
+
+HotThreadPool::Submit() is the user of FindWaitingThread().  This function already knows to not add a compaction to the work queue if OkToQueue is false.  The only change to this function is to have it pass its OkToQueue parameter to FindWaitingThread().
+
 
 ### db/version_set.cc
 
+VersionSet::Finalize() now has an additional rule for overlapped levels (levels 0 and 1).  The new rule will create a grooming compaction if the overlapped level has 4 or more .sst table files and the original rule has not created a normal, non-grooming compaction.
