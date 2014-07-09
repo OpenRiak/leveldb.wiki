@@ -6,7 +6,7 @@
 
 ## History / Context
 
-A large amount of Basho's leveldb work has focused upon increasing the write throughput.  The efficiency of Basho's code has reach the point that writes can overpower Read and Iterator (Riak 2i) operations.  This branch makes two subtle changes that will allow background compaction writes the opportunity to spread out and still maintain the full write capacity when needed for heavy inbound write volume.
+A large amount of Basho's leveldb work has focused upon increasing the write throughput.  The efficiency of Basho's code has reach the point that writes can overpower Read and Iterator (Riak 2i) operations.  This branch makes two subtle changes that will allow background compaction writes the opportunity to spread out, leaving more disk capacity for Read and Iterator operations. The code still maintains the full write capacity to process heavy inbound write volumes.
 
 Previous branches introduced the concept of "grooming" versus "non-grooming" compactions.  Non-grooming compactions get priority over grooming compactions.  Non-grooming compactions will wait in a queue if all compaction threads are already utilized.  Grooming compactions do not queue:  either there is capacity immediately or the compaction is dropped.  This branch adds one more restriction to grooming compactions:  there is only one thread available for grooming.  The grooming compaction is again dropped if there is some other compaction already running on the single grooming thread.
 
