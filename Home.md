@@ -1,5 +1,6 @@
 # Branches
 
+*  [write capacity versus write pacing](wiki/mv-pacing) - July 9, 2014
 *  [better performance via dynamic page cache logic](wiki/mv-tuning9) - July 3, 2014
 *  [correct async close logic in June 2 mv-tuning7 branch](wiki/mv-iter-close-fix) - June 17, 2014
 *  [even more 2.0 tuning, including segfault fix](wiki/mv-tuning7) - June 2, 2014
