@@ -39,3 +39,5 @@ leveldb continues to add new user key/value writes to the write buffer until the
 leveldb now posts the new level 0 table file to the manifest via a "VersionEdit" object.  The post operation adds the new level 0 table file to the key space.
 
 The leveldb manifest is therefore subject to change over time.  leveldb has the concept of manifest "versions" (i.e. key space versions).  A given user operation may start while one manifest version exists and conclude after one or more manifest versions have transpired.  Each user operation must process completely against a single version of the manifest.  Therefore leveldb maintains multiple manifest versions as necessary to give each user operation a stable view of the database.  leveldb can therefore easily support "snapshots" so that the user can perform multiple operations against a single version of the dataset.  leveldb's "VersionSet" object manages access to the current manifest version and tracks any older versions necessary for snapshots and pending user operations.
+
+### Compactions / Key space grooming
