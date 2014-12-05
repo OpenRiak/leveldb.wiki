@@ -17,3 +17,20 @@ The fourth layer is simply a list of key/values in sorted order within a data bl
 leveldb contains several optimizations to enhance its key retrieval performance.  There is a table cache (also called the file cache in some places).  All leveldb access to the second layer of the search tree goes through the table cache.  The table cache attempts to keep the most popular table files open and their block index available.  Similarly, there is a block cache.  The block cache keeps recently read blocks in memory.  Finally, each table file also contains a bloom filter in its metadata.  The bloom filter is kept in the table cache along with the block index.  The bloom filter is quickly checked before the second layer search to see if there is any possibility of the key actually being present within the table file.  
 
 The bloom filter is very good at eliminating unnecessary reads into a table file.  Google's original table file implementation had a 1% false positive rate.  Basho's bloom filter has a 0.04% false positive rate.  A false positive is when the bloom filter suggests that the key might be present in the table file, but a complete search finds that it is not present.
+
+[bloom filter used by Google/Basho](wiki/bloom1.pdf)
+
+#### Limitation
+
+Note that the entire manifest structure must fit into memory.  leveldb will fail if there are more manifest entries than available memory.
+
+
+### Updating the key space
+
+leveldb makes changes to the key space in batches.  Seldom will a user's single write of a key/value make a direct change to the key space.  A user's individual write first posts to a write buffer.  Google's write buffer has two components.  The first component is a "skip list".  A skip list is an alternative to a binary tree structure.  It keeps key/values in sorted order within memory.  The second component is a "recovery log" file.  The recovery log contains a copy of the user's written key/value.  leveldb uses the recovery log to repopulate a write buffer if the program terminates for any reason before the write buffer is converted to a table file.
+
+… links to skip list paper
+
+leveldb continues to add new user key/value writes to the write buffer until the total size of the key/values exceeds the write_buffer_size parameter.  The user gives the write_buffer_size in the Options structure as part of a database Open operation.  Once the total size exceeds write_buffer_size, leveldb performs a quick operation to shift the current write buffer to a secondary slot and create a new write buffer.  The secondary slot for the old write buffer is called "imm" in the leveldb code (imm stand for immutable memory).  leveldb creates a background task to convert the imm to a table file in level 0.
+
+**Note:**  leveldb will stall if it needs to convert the current write buffer to the imm, but the imm is still populated with the previous write buffer.  The stall only ends once the background task successfully converts the previous imm to a level 0 table file, making the imm available to the current write buffer.
