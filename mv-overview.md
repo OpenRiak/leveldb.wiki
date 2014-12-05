@@ -18,7 +18,8 @@ leveldb contains several optimizations to enhance its key retrieval performance.
 
 The bloom filter is very good at eliminating unnecessary reads into a table file.  Google's original table file implementation had a 1% false positive rate.  Basho's bloom filter has a 0.04% false positive rate.  A false positive is when the bloom filter suggests that the key might be present in the table file, but a complete search finds that it is not present.
 
-[bloom filter used by Google/Basho](wiki/bloom1.pdf)
+
+[bloom filter used by Google/Basho](bloomfilter1.pdf)
 
 #### Limitation
 
