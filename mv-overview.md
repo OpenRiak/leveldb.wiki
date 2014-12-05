@@ -30,7 +30,7 @@ Note that the entire manifest structure must fit into memory.  leveldb will fail
 
 leveldb makes changes to the key space in batches.  Seldom will a user's single write of a key/value make a direct change to the key space.  A user's individual write first posts to a write buffer.  Google's write buffer has two components.  The first component is a "skip list".  A skip list is an alternative to a binary tree structure.  It keeps key/values in sorted order within memory.  The second component is a "recovery log" file.  The recovery log contains a copy of the user's written key/value.  leveldb uses the recovery log to repopulate a write buffer if the program terminates for any reason before the write buffer is converted to a table file.
 
-… links to skip list paper
+[skip lists paper](skiplists.pdf)
 
 leveldb continues to add new user key/value writes to the write buffer until the total size of the key/values exceeds the write_buffer_size parameter.  The user gives the write_buffer_size in the Options structure as part of a database Open operation.  Once the total size exceeds write_buffer_size, leveldb performs a quick operation to shift the current write buffer to a secondary slot and create a new write buffer.  The secondary slot for the old write buffer is called "imm" in the leveldb code (imm stand for immutable memory).  leveldb creates a background task to convert the imm to a table file in level 0.
 
