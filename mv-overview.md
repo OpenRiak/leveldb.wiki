@@ -20,6 +20,7 @@ The bloom filter is very good at eliminating unnecessary reads into a table file
 
 
 [bloom filter used by Google/Basho](bloomfilter1.pdf)
+[bloom filter false positive table](bloomfilter2.pdf)
 
 #### Limitation
 
