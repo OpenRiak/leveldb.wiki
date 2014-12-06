@@ -34,9 +34,9 @@ leveldb makes changes to the key space in batches.  Seldom will a user's single 
 
 [skip lists paper](skiplists.pdf)
 
-leveldb continues to add new user key/value writes to the write buffer until the total size of the key/values exceeds the write_buffer_size parameter.  The user gives the write_buffer_size in the Options structure as part of a database Open operation.  Once the total size exceeds write_buffer_size, leveldb performs a quick operation to shift the current write buffer to a secondary slot and create a new write buffer.  The secondary slot for the old write buffer is called "imm" in the leveldb code (imm stand for immutable memory).  leveldb creates a background task to convert the imm to a table file in level 0.
+leveldb continues to add new user key/values to the write buffer until the total size of the key/values exceeds the write_buffer_size parameter.  The user gives the write_buffer_size in the Options structure as part of a database Open operation.  Once the total size exceeds write_buffer_size, leveldb performs a quick operation to shift the current write buffer to a secondary slot and creates a new write buffer.  The secondary slot for the old write buffer is called "imm" in the leveldb code (imm stand for immutable memory).  leveldb creates a background task to convert the imm to a table file in level 0.
 
-**Note:**  leveldb will stall if it needs to convert the current write buffer to the imm, but the imm is still populated with the previous write buffer.  The stall only ends once the background task successfully converts the previous imm to a level 0 table file, making the imm available to the current write buffer.
+**Note:**  leveldb will stall if it needs to shift the current write buffer to the imm, but the imm is still populated with the previous write buffer.  The stall only ends once the background task successfully converts the previous imm to a level 0 table file, making the imm available to the current write buffer.
 
 leveldb now posts the new level 0 table file to the manifest via a "VersionEdit" object.  The post operation adds the new level 0 table file to the key space.
 
