@@ -54,6 +54,8 @@ leveldb creates a VersionEdit object at the completion of the compaction to post
 
 ### Manifest repair
 
+manifest essential and currently not fault tolerant
+
 [details on changes to repair logic](repair-notes)
 
 ### Grooming versus heavy load compactions
