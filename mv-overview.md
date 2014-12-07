@@ -59,3 +59,6 @@ leveldb creates a VersionEdit object at the completion of the compaction to post
 ### Grooming versus heavy load compactions
 
 [compaction pacing changes](mv-pacing)
+
+### Overlapped versus Sorted levels
+
