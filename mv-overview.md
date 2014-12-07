@@ -53,3 +53,8 @@ Once leveldb selects the table files to participate in a compaction, it executes
 leveldb creates a VersionEdit object at the completion of the compaction to post to the manifest.  The post operation removes all table files that were inputs to the compaction from the manifest, and adds all the output table files.
 
 ### Manifest repair
+
+
+### Grooming versus heavy load compactions
+
+[compaction pacing changes](mv-pacing)
