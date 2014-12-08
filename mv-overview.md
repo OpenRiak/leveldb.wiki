@@ -78,4 +78,23 @@ manifest essential and currently not fault tolerant
 
 [compaction pacing changes](mv-pacing)
 
+### env_posix.cc's massive changes
+* should be called env_riak.cc by now
+* files:  async write & close
+* why pread over men-mapped read
+* threading
+* fadvise
 
+### resource management
+* file handles
+* file size, write buffer size
+* block cache
+* page cache (notes about fadvise?)
+* allocator overhead concern (malloc, and worse libtcmalloc)
+* flexcache (maybe independent section): file close at 10 days, internal vs. user databases
+
+### Other optimizations
+* write throttle: stalls
+* dynamo block size
+* performance counters
+* valgrind and Env::Shutdown
