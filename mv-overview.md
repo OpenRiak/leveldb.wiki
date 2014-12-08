@@ -6,7 +6,7 @@ Unless stated otherwise, all notes refer to a single database.  A leveldb databa
 
 A quick video presentation of leveldb and a few Basho modifications is found here:
 
-    [YouTube presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
+* [YouTube presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
 
 ### Key space
 
