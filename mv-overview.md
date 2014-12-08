@@ -52,6 +52,22 @@ Once leveldb selects the table files to participate in a compaction, it executes
 
 leveldb creates a VersionEdit object at the completion of the compaction to post to the manifest.  The post operation removes all table files that were inputs to the compaction from the manifest, and adds all the output table files.
 
+### Overlapped versus Sorted levels
+
+leveldb sorts all keys within a table file.  How one table file's key space compares to another table file's key space depends upon the level.  Google's leveldb allows the key spaces of level 0 table files to overlap.  The search for a given key within level 0 may require reads from none, some, or all of the level 0 table files.  Google's leveldb changes to a sorted key space for levels 1 and above.  A sorted key space means that there is no overlap of key space between any two table files on the same level.  The search for a given key within level 1 or higher will at most require reads from one table file per level.
+
+The act of compacting keys from an overlapped level of table files to a sorted level of table files has an interesting problem.  Any one of the level 0 table files may have keys that overlap the entire key space of all table files in level 1.  Therefore the compaction must encompass all the level 1 files.  Google's implementation limits the size of a table file to 2 megabytes and the combined size of all level 1 table files to 10 megabytes.  The resulting compaction of one level 0 table file with all level 1 table files would worse case total 12 megabytes, not a large amount of data (see [Google's MaxBytesForLevel() and MaxFileSizeForLevel() in db/version_set.cc](https://github.com/google/leveldb/blob/master/db/version_set.cc) ).  The downside to this structure is that it leads to a high write amplification (number of times the same key/value is rewritten due to compactions) due to small files rewriting often and/or overflowing quickly to higher levels.
+
+Basho's leveldb radically changes the size of individual table files and the total size of each level.  level 0 files range from 30 to 60 megabytes (based upon write buffer size when imm compacts to a level 0 file).  MaxFileSizeForLevel() for remain levels progressively increases to 734 megabytes by level 6.  These size changes were necessary to contend with the extreme number of files in terabyte database situations and to reduce write amplification.  
+
+Google's original overlapped level to sorted level conversion strategy had horrible performance with these new size changes.  Basho's leveldb now uses both level 0 and level 1 as overlapped levels.  A compaction of table files from level 0 simply merges all the level 0 files into a new level 1 table file **without** merging any existing table files at level 1.  The overlapped table files of level 1 then compact with the sorted table files of level 2.  The maximum combined file size for all level 2 table files is 3 gigabytes.  The total size for level 1 could approach 1 gigabytes assuming a 60 megabyte write buffer and no compression.  This creates a potential merge of 4 gigabytes which sounds far worse than Google's 12 megabytes.  
+
+Basho also changed the logic related to level 2 to reduce the 4 gigabyte compaction potential.  level 2 is now the "landing level".  Basho's leveldb constantly grooms level 2 down to 200 megabytes.  So a typical compaction from level 1 to level 2 is 1.2 gigabytes, not 4 gigabytes.  While this is still larger than a 12 megabytes Google compaction from level 0 to level 1, Basho's big compaction happens very infrequently.  The write amplification with Basho's compaction algorithm is 3.6 compared to Google's 11 for large amounts of random key data.  The reduction in write amplification is mathematically the same as saying Basho's levels reduces the number of bytes written to disk by 67% for large data sets of random keys.
+
+
+
+# not yet written
+
 ### Manifest repair
 
 manifest essential and currently not fault tolerant
@@ -62,5 +78,4 @@ manifest essential and currently not fault tolerant
 
 [compaction pacing changes](mv-pacing)
 
-### Overlapped versus Sorted levels
 
