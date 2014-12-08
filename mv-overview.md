@@ -71,8 +71,8 @@ Basho also changed the logic related to level 2 to reduce the 4 gigabyte compact
 ### Manifest repair
 
 manifest essential and currently not fault tolerant
-
-[details on changes to repair logic](repair-notes)
+* [Repair by Level](wiki/mv-repair-by-level)
+* [details on changes to repair logic](repair-notes)
 
 ### Grooming versus heavy load compactions
 
@@ -82,19 +82,20 @@ manifest essential and currently not fault tolerant
 * should be called env_riak.cc by now
 * files:  async write & close
 * why pread over men-mapped read
-* threading
+* threading [hot threads](wiki/mv-hot-threads)
 * fadvise
 
 ### resource management
-* file handles
+* file handles [unaddressed issue for file handles](https://github.com/basho/leveldb/issues/124)
 * file size, write buffer size
 * block cache
 * page cache (notes about fadvise?)
 * allocator overhead concern (malloc, and worse libtcmalloc)
-* flexcache (maybe independent section): file close at 10 days, internal vs. user databases
+* flexcache (maybe independent section): file close at 10 days, internal vs. user databases [autosizing caches](wiki/mv-flexcache)
 
 ### Other optimizations
 * write throttle: stalls
-* dynamo block size
-* performance counters
-* valgrind and Env::Shutdown
+* dynamo block size [dynamic block_size](wiki/mv-dynamic-block-size)
+* performance counters [perf_dump tool](wiki/perf_dump)
+* valgrind and Env::Shutdown [valgrind cleanup](wiki/mv-valgrind-cleanup)
+* aggressive delete [aggressive delete](wiki/mv-aggressive-delete)
