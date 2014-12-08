@@ -99,3 +99,4 @@ manifest essential and currently not fault tolerant
 * performance counters [perf_dump tool](wiki/perf_dump)
 * valgrind and Env::Shutdown [valgrind cleanup](wiki/mv-valgrind-cleanup)
 * aggressive delete [aggressive delete](wiki/mv-aggressive-delete)
+* tiered storage [formalize options for tiered storage](wiki/mv-tiered-options)
