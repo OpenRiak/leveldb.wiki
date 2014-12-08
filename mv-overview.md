@@ -4,6 +4,10 @@ This wiki entry contains notes concerning internal structures and functions with
 
 Unless stated otherwise, all notes refer to a single database.  A leveldb database is equivalent to a Riak vnode.  Riak often has 8 to 128 leveldb databases open simultaneously.
 
+A quick video presentation of leveldb and a few Basho modifications is found here:
+
+    [YouTube presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
+
 ### Key space
 
 leveldb is by definition a key/value store.  It has to track every key in a manner that allows any key to be retrieved at any time in the future.  leveldb accesses a requested key via a logical search tree.  This search tree has four layers.  
