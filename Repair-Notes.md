@@ -72,7 +72,7 @@ The former addresses the Edge case for Riak 1.3 repair via level specific multi-
 
 ## What will still fail
 
-There is a use case where Riak's repair will fail while Google's would succeed (after running for a few weeks).  Suppose a user has one leveldb database that they copy to a remote server via rsync or tar.  A few weeks later the user does the same process again to the remote server.  But this second time, the user fails to first delete all the existing .sst table files from the remote server.  There now exists the potential for both new and old .sst table files on the remote server.  Some of the old table files might now have older version of keys that hide newer versions of the same key.  The only fix with Riak's repair is to start over by deleting everything on the remote server.
+There is a use case where Riak's repair will fail while Google's would succeed (after running for a few weeks).  Suppose a user has one leveldb database that they copy to a remote server via rsync or tar.  A few weeks later the user does the same process again to the remote server.  But this second time, the user fails to first delete all the existing .sst table files from the remote server.  There now exists the potential for both new and old .sst table files on the remote server.  Some of the old table files might have older versions of keys that hide newer versions of the same key.  The only fix with Riak's repair is to start over by deleting everything on the remote server and copy again.
 
 ## Repair from within Riak
 
