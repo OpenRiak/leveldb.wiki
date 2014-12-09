@@ -56,6 +56,22 @@ Once leveldb selects the table files to participate in a compaction, it executes
 
 leveldb creates a VersionEdit object at the completion of the compaction to post to the manifest.  The post operation removes all table files that were inputs to the compaction from the manifest, and adds all the output table files.
 
+### Manifest repair
+
+leveldb depends upon the manifest being correct.  Every table file in the manifest must exist on disk.  Any error, hardware or operator or programmer generated, that removes table files from disk that exist in the manifest can put leveldb into an infinite loop.  This is a highly "not fault tolerant" situation.  Currently the only cure is for the operator to close the database and execute a leveldb repair.
+
+Google's repair algorithm is perfect.  The algorithm handles all edge cases seen and envisioned to date.  It works by logically shifting all table files to level 0 and performing a single merge across all of them.  Ok, Google's repair algorithm is not perfect if you consider performance.  The following link details how a 490G database was going to take 6 weeks to repair:
+
+* [Repair performance characteristics](repair-notes)
+
+Basho's repair algorithm works differently (as mentioned in the above link).  Basho's algorithm is not perfect.  It contains some edge cases where it cannot guarantee the correct fix.  But Basho's repair completes in minutes instead of weeks.
+
+Basho's repair algorithm relies upon a subtle change to leveldb's table file organization.  Google's leveldb keeps all table files, regardless of logical level, within a single, flat directory.  Basho's leveldb keeps table files in directories by their logical level:  sst_0, sst_1, … sst_6.  This change gives Basho's repair algorithm a huge, extra data attribute about a given table file during a manifest rebuild.  Google has no knowledge of how table files previously related to each other.  Detail discussion of coding changes are here:
+
+* [Repair by Level](wiki/mv-repair-by-level)
+
+Basho's tiered storage feature is a side effect of repair's need to have logical levels stored within directories.
+
 ### Overlapped versus Sorted levels
 
 leveldb sorts all keys within a table file.  How one table file's key space compares to another table file's key space depends upon the level.  Google's leveldb allows the key spaces of level 0 table files to overlap.  The search for a given key within level 0 may require reads from none, some, or all of the level 0 table files.  Google's leveldb changes to a sorted key space for levels 1 and above.  A sorted key space means that there is no overlap of key space between any two table files on the same level.  The search for a given key within level 1 or higher will at most require reads from one table file per level.
