@@ -88,12 +88,6 @@ Basho also changed the logic related to level 2 to reduce the 4 gigabyte compact
 
 # not yet written
 
-### Manifest repair
-
-manifest essential and currently not fault tolerant
-* [Repair by Level](wiki/mv-repair-by-level)
-* [details on changes to repair logic](repair-notes)
-
 ### Grooming versus heavy load compactions
 
 [compaction pacing changes](mv-pacing)
