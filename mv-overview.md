@@ -84,13 +84,18 @@ Google's original overlapped level to sorted level conversion strategy had horri
 
 Basho also changed the logic related to level 2 to reduce the 4 gigabyte compaction potential.  level 2 is now the "landing level".  Basho's leveldb constantly grooms level 2 down to 200 megabytes.  So a typical compaction from level 1 to level 2 is 1.2 gigabytes, not 4 gigabytes.  And this compaction is focused entirely upon breaking up the large overlapped files of level 1 into small sorted table files.  The grooming quickly compacts the smaller, sorted table files with individual table files of level 3.  While the 1.2 gigabyte compaction is still larger than a 12 megabytes Google compaction from level 0 to level 1, Basho's big compaction happens very infrequently.  The write amplification with Basho's compaction algorithm is 3.6 compared to Google's 11 for large amounts of random key data.  The reduction in write amplification is mathematically the same as saying Basho's leveldb reduces the total number of bytes written to disk by 67% for large data sets of random keys.
 
+### Grooming versus heavy load compactions
+
+Google's leveldb used one background thread to perform compactions as needed.  Basho's leveldb has eleven threads.  Five threads specialize in converting an imm write buffer to a level 0 table file.  Three threads specialize in compactions of level 0 to level 1 files.  Three more threads handle compactions between all other levels.  All of these threads are necessary when leveldb is under a heavy write load against 8 to 128 open databases with Riak.  On the other hand, having so many compactions running simultaneously greatly impacts read latencies.  Overall throughput is better with fewer compactions running, but only if a compaction backlog is not building.
+
+Basho's leveldb therefore categorizes compaction work into "grooming" and "heavy load" scenarios.  The function VersionSet::Finalize() in [db/version_set.cc](https://github.com/basho/leveldb/blob/develop/db/version_set.cc) selects a compaction and categorizes it as grooming or not.  The function compares each potential compaction's attributes against two different thresholds.  The lower threshold denotes a grooming compaction.  The higher threshold denotes a mandatory compaction.  A mandatory compaction is always placed upon the work queue for the thread pool.  A grooming compaction never goes on the work queue.  It either starts immediately or does not run.  Only one thread per queue may take grooming compactions.
+
+The lower and upper threshold criteria are different for overlapped versus sorted levels.  Overlapped levels submit a grooming compaction to the work queue when 4 table files exist at that level, and submit a mandatory compaction when 6 or more table files exists.  Sorted levels submit a grooming compaction when the total size of all table files on a level exceed gLevelTraits[].m_DesiredBytesForLevel, see [db/version_set.cc](https://github.com/basho/leveldb/blob/develop/db/version_set.cc).  Sorted Levels submit a mandatory compaction when total size exceeds gLevelTraits[].m_MaxBytesForLevel.  Sorted levels will also submit a grooming compaction if the number of delete objects in a table file exceeds Options::delete_threshold (https://github.com/basho/leveldb/blob/develop/include/leveldb/options.h).
+
+* [compaction pacing changes](mv-pacing)
 
 
 # not yet written
-
-### Grooming versus heavy load compactions
-
-[compaction pacing changes](mv-pacing)
 
 ### env_posix.cc's massive changes
 * should be called env_riak.cc by now
