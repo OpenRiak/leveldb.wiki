@@ -114,7 +114,7 @@ The lower and upper threshold criteria are different for overlapped versus sorte
 
 ### Other optimizations
 * write throttle: stalls
-* dynamo block size [dynamic block_size](wiki/mv-dynamic-block-size)
+* dynamic block size [dynamic block_size](wiki/mv-dynamic-block-size)
 * performance counters [perf_dump tool](wiki/perf_dump)
 * valgrind and Env::Shutdown [valgrind cleanup](wiki/mv-valgrind-cleanup)
 * aggressive delete [aggressive delete](wiki/mv-aggressive-delete)
