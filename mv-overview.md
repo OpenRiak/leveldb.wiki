@@ -7,6 +7,7 @@ Unless stated otherwise, all notes refer to a single database.  A leveldb databa
 A quick video presentation of leveldb and a few Basho modifications is found here:
 
 * [YouTube presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
+* [Audio discussion of env_posix.cc, repair, and throttle](http://share.basho.s3.amazonaws.com/mumble/Engineering-2014-12-11.ogg) - December 11, 2014
 
 ### Key space
 
