@@ -5,6 +5,7 @@
 
 # Branches
 
+*  [add optimizations for sequential writes and fix bugs](wiki/mv-sequential-tuning) - December 24, 2014
 *  [write capacity versus write pacing](wiki/mv-pacing) - July 9, 2014
 *  [better performance via dynamic page cache logic](wiki/mv-tuning9) - July 3, 2014
 *  [correct async close logic in June 2 mv-tuning7 branch](wiki/mv-iter-close-fix) - June 17, 2014
