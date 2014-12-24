@@ -42,3 +42,11 @@ SanitizeOptions() corrected.  The logic flow of mmap_size and limited_developer_
 DBImpl::BackgroundCompaction() upgraded per suggestion from Scott Fritchie.  If the code fails to perform a compaction via rename, the same compaction immediately attempts to standard compaction via file reread and write.
 
 DBImpl::OpenCompactionOutputFile() now switches an output file from compression processing to non-compression processing whenever the compaction object determines that none of the related input files contain compressed data, i.e. if none of the data would compress in the inputs it is a waste of time to attempt compressing and fail again.
+
+### table/table_builder.cc
+
+TableBuilder::WriteBlock() determines the preprocessing of each block written to a .sst table file.  The new automated decision to not attempt compression on things known to not compress is implemented via the new case statement.
+
+### util/options.cc
+
+Options::total_leveldb_mem value is always set by Riak.  This branch changes the constant from zero to 2.5Gbytes for cases where 3rd parties use non-Basho tools and/or benchmarks with Basho's leveldb.  The 2.5Gbytes is documented in the README as a "sweet spot" for single database operations.  The intent is to help the 3rd parties get high performance without expecting them to read helpful documentation.
