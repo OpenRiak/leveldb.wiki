@@ -33,3 +33,10 @@ Compaction::IsTrivialMove() is again active. This function controls whether or n
 
 Related to IsTrivialMove()'s activation is a simplification made to Version::GetOverlappingInputs().  Levels 0 and 1 allow the key ranges of their respective .sst table files to overlap.  GetOverlappingInputs() now forces all .sst tables files within an overlap layer to participate in the next compaction, without regard to how their keys do or do not overlap.  This is especially important for performance where sequential data never creates overlapping key space within the overlap levels.
 
+### db/db_impl.cc
+
+SanitizeOptions() corrected.  The logic flow of mmap_size and limited_developer_mem was poor.  The result was that write_buffer's size was always set to mmap_size.  Logic is updated to only change write_buffer's size parameter when limited_developer_mem is set.
+
+DBImpl::BackgroundCompaction() upgraded per suggestion from Scott Fritchie.  If the code fails to perform a compaction via rename, the same compaction immediately attempts to standard compaction via file reread and write.
+
+DBImpl::OpenCompactionOutputFile() now switches an output file from compression processing to non-compression processing whenever the compaction object determines that none of the related input files contain compressed data, i.e. if none of the data would compress in the inputs it is a waste of time to attempt compressing and fail again.
