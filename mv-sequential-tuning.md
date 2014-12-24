@@ -27,3 +27,9 @@ The WriteThrottleUsec() function changed.  Previously it only used GetThrottleWr
 
 These two sources files changed in support of the added GetUnadjustedThrottleWriteRate().  The existing routine, GetThrottleWriteRate(), returns a value that is based upon both how long it takes to write a key and how much compaction work is backlogged across all open databases (vnodes).  The latter part of the value is an adjustment to allow for compaction capacity that is not being used.  The adjustment is not appropriate from the perspective of a single database (vnode) that is getting heavily impacted while others are not.  The new function returns the value from only the first half of half of the calculation, how long it takes to write a key.
 
+### db/version_set.cc
+
+Compaction::IsTrivialMove() is again active. This function controls whether or not a compaction might actually be executed as a rename instead of a complete reread and write of the .sst table file.  There were some imagined error cases with moving levels into directories and with tiered storage that caused doubts about using this function.  Those doubts are addressed in this branch, so the function is active again.
+
+Related to IsTrivialMove()'s activation is a simplification made to Version::GetOverlappingInputs().  Levels 0 and 1 allow the key ranges of their respective .sst table files to overlap.  GetOverlappingInputs() now forces all .sst tables files within an overlap layer to participate in the next compaction, without regard to how their keys do or do not overlap.  This is especially important for performance where sequential data never creates overlapping key space within the overlap levels.
+
