@@ -12,7 +12,12 @@ This branch also contains fixes for a couple of minor bugs noticed during develo
 
 ## Branch Description
 
+The branch contains four independent changes, but all related to the customer issue:
 
+* Create alternate throttle value for single vnode usage
+* Restore the IsTrivialMove() function so that some compactions are simply renames
+* Correct Options::mmap_size usage so that write_buffer is not forced to 20Mbytes all the time
+* 
 
 
 
