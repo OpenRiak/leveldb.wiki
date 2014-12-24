@@ -19,8 +19,11 @@ The branch contains four independent changes, but all related to the customer is
 * Correct Options::mmap_size usage so that write_buffer is not forced to 20Mbytes all the time
 * Implement concept of mv-compress-bypass branch in current code to eliminate compression attempts known to fail
 
+### db/version_set.h
 
+The WriteThrottleUsec() function changed.  Previously it only used GetThrottleWriteRate(), published by the write throttle, to determine the amount of wait time to apply to each Write() call.  GetThrottleWriteRate() returns "1" whenever it believes there is sufficient write capacity across all open databases (vnodes).  That rate is not useful if a single database is getting heavy traffic.  The routine now looks to GetUnadjustedThrottleWriteRate() whenever a throttle is needed and GetThrottleWriteRate() returns "1".
 
 ### util/hot_threads.cc & .h
 
-### db/version_set.cc
+These two sources files changed in support of the added GetUnadjustedThrottleWriteRate().  The existing routine, GetThrottleWriteRate(), returns a value that is based upon both how long it takes to write a key and how much compaction work is backlogged across all open databases (vnodes).  The latter part of the value is an adjustment to allow for compaction capacity that is not being used.  The adjustment is not appropriate from the perspective of a single database (vnode) that is getting heavily impacted while others are not.  The new function returns the value from only the first half of half of the calculation, how long it takes to write a key.
+
