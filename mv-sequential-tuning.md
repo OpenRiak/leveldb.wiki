@@ -6,9 +6,7 @@
 
 ## History / Context
 
-Basho has invested much time into improving leveldb for large write volumes hitting many databases (vnodes) simultaneously.  Two recent customer issues pointed out that some time needed to be invested into when a single database (Riak vnode) receives a large write volume.  This situation commonly occurs during a Riak handoff operation.
-
-This branch also contains fixes for a couple of minor bugs noticed during development.
+Basho has invested considerable time into improving leveldb for large write volumes hitting many databases (Riak vnodes) simultaneously.  Two recent customer issues pointed out that time needed to be invested into when a single database (vnode) receives a large write volume.  This situation commonly occurs during a Riak handoff operation.
 
 ## Branch Description
 
