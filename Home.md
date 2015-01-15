@@ -1,7 +1,7 @@
 *  [Overview and notes about leveldb](wiki/mv-overview) - December 4, 2014
 *  [Live code dive for Get and Write operations](http://share.basho.s3.amazonaws.com/talks/BashoTalk-2014-12-12-LevelDB.mp4) - December 12, 2014
 *  [Live code dive for Iterators and Compactions](http://share.basho.s3.amazonaws.com/talks/BashoTalk-2014-12-15-LevelDB.mp4) - December 15, 2014
-*  [YouTube presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
+*  [Ricon 2013 presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
 
 # Branches
 
