@@ -5,6 +5,7 @@
 
 # Branches
 
+*  [allow run time enable/disable of performance counters](wiki/mv-perfcounter-disable) - June 17, 2015 
 *  [add optimizations for sequential writes and fix bugs](wiki/mv-sequential-tuning) - December 24, 2014
 *  [write capacity versus write pacing](wiki/mv-pacing) - July 9, 2014
 *  [better performance via dynamic page cache logic](wiki/mv-tuning9) - July 3, 2014
