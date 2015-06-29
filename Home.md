@@ -5,6 +5,7 @@
 
 # Branches
 
+*  [adjust throttle for better level-2 management](wiki/mv-throttle-5) - June 24, 2015
 *  [allow run time enable/disable of performance counters](wiki/mv-perfcounter-disable) - June 17, 2015 
 *  [add optimizations for sequential writes and fix bugs](wiki/mv-sequential-tuning) - December 24, 2014
 *  [write capacity versus write pacing](wiki/mv-pacing) - July 9, 2014
