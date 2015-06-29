@@ -39,3 +39,10 @@ DBImpl::WriteLevel0Table() is the only user of the Version::PickLevelForMemTable
 * are compactions running against any key ranges in level-1, level-2, or level-3?
 * is the destination level, level-2 or level-3, within the "slow tier"?
 
+Threading note:  It is important to note that the routine holds the vnode's (leveldb database's) mutex.  Code is only supposed to update the manifest and/or pick compactions while holding the mutex.  Therefore it is safe for this routine to examine the active compactions and "slide one in" to the destination level.  This routine is NOT called on multiple threads simultaneously.
+
+The code writes initial .sst file to level-0, always.  Only after the file is on disk does the logic potentially move it to a different level, which is a different subdirectory, via Rename.
+
+### all other .cc files
+
+All other files relate to unit tests that required updating due to the changed placement of initial .sst table files.
