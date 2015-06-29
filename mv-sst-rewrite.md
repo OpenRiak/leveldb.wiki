@@ -12,5 +12,8 @@ As part of its research nature, this branch contains an initial implementation o
 
 ## Branch Description
 
+The key source file for the sst_rewrite tool is tools/sst_rewrite.cc.  Its structure is based upon the previous sst_scan.cc utility.  The key coding difference is time.  sst_scan.cc was created early in Basho's use of leveldb.  sst_scan.cc takes many unnecessary steps to setup read access to a single leveldb .sst table file.  sst_rewrite.cc accesses the files in a much simpler fashion.  Yes, sst_rewrite's method could and should be back ported to sst_scan.
+
+sst_rewrite design goal is to have a series of command line parameters that change the global leveldb::Options structure.  New options in the future, e.g. -b for block_size and/or -z for compression method selection, would allow easy recreation of entire .sst datasets using new internal architectures.  The include -c option allows comparison of files from two different architectures to validate data integrity.
 
 ### db/version_set.cc, routine UpdatePenalty()
