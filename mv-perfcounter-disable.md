@@ -1,7 +1,7 @@
 ## Status
 
-* merged to master - 
-* code complete - 
+* merged to master - June 18, 2015
+* code complete - June 17, 2015
 * development started - June 17, 2015
 
 ## History / Context
