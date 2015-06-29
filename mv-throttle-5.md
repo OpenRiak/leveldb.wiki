@@ -20,5 +20,12 @@ This branch's performance optimization is simple:  increase the penalty values f
 
 ## Branch Description
 
+Portions of the logic change in VersionSet::UpdatePenalty() (db/version_set.cc) where checked into the repository without a formal branch.  This was due to timing of a customer facing issue.  That original code was messy.  This branch cleans up the code and tunes it.  Specifically, a large #if 0/#else/#endif block is eliminated in this branch to make code flow more natural.
 
-### include/leveldb/perf_counter.h
+### db/version_set.cc, routine UpdatePenalty()
+
+This routine previously had two distinct blocks:  block for overlapping levels and block for sorted levels.  This tuning now uses the same calculations of penalty for both types of levels.  Only the parameters for calculating the penalty differ.
+
+The overlapping levels continue to set penalty parameters based upon the count of files in the level, not byte count of the level.  The file count compares kL0_SlowdowWritesTrigger and kL0_CompactionTrigger.  This branch significantly increased penalty parameters for level-1.  Makes no change to level-0.
+
+The sorted levels use the same penalty parameters for any level that exceeds m_MaxBytesForLevel.  The branch changes the parameter calculations for level-2 (the landing level) if it byte count falls between m_DesiredBytesForLevel and m_MaxBytesForLevel.  The parameters become a sliding scale from light to heavy respectively.
