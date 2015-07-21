@@ -56,12 +56,14 @@ Correct the Basho specific performance counter to accumulate number of files sea
 
 ### db/version_set.cc, routine Finalize()
 
-This routine embodies the compaction selection algorithm.  The key adjustment is to have each decision also verify that the size of the destination level, i.e. "level+1", is currently within
+This routine embodies the compaction selection algorithm.  The key adjustment is to have each decision also verify that the size of the destination level, i.e. "level+1", is currently within size tolerance.  This branch uses m_DesiredBytesForLevel for the decision.  m_MaxBytesForLevel seems more intuitive, but once any level gets above that value a write throttle penalty occurs and the performance goes down.  (m_DesireBytesForLevel + m_MaxBytesForLevel)/2 might be a better choice, but requires future testing to verify.  That test would allow grooming compactions to potential clear the destination level naturally instead of via a blockage of the lower level.
 
 ### db/version_set.cc, routine UpdatePenalty()
 
 This routine previously had two distinct blocks:  block for overlapping levels and block for sorted levels.  This tuning now uses the same calculations of penalty for both types of levels.  Only the parameters for calculating the penalty differ.
 
-The overlapping levels continue to set penalty parameters based upon the count of files in the level, not byte count of the level.  The file count compares kL0_SlowdowWritesTrigger and kL0_CompactionTrigger.  This branch significantly increased penalty parameters for level-1.  It makes no change to level-0.
+The parameters used became progressively smaller during the testing of this branch.  There might now be an even simpler way to code the penalty, but not worthy of the effort at this time.
 
-The sorted levels use the same penalty parameters for all level that exceeds m_MaxBytesForLevel.  This has not changed.  The branch changes the parameter calculations for level-2 (the landing level) if its total byte count falls between m_DesiredBytesForLevel and m_MaxBytesForLevel.  The parameters create a sliding scale from light to heavy penalty respectively.
+The overlapping levels continue to set penalty parameters based upon the count of files in the level, not byte count of the level.  The file count compares kL0_SlowdowWritesTrigger and kL0_CompactionTrigger.  This branch significantly changed the penalty parameters for level-1.  The parameters started high and gradually settled on lower values due to testing.  It makes no change to level-0.
+
+The sorted levels use the same penalty parameters for all level that exceeds m_MaxBytesForLevel.  This has not changed.  The branch changes the parameter calculations for level-2 (the landing level) if its total byte count falls between m_DesiredBytesForLevel and m_MaxBytesForLevel.  The parameters create a sliding scale from light to slightly heavy penalty respectively.
