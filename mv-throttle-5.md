@@ -105,3 +105,5 @@ Add GroomingPoolTask object.  Move its operator() and CompactionTask's operator(
 m_Backlog:  Previously the throttle tracked the number of backlog items present at each compaction.  Several line changes within ThrottleThread() present a new approach to backlog tracking.  Now, the current period's m_Backlog is kept out of the accumulation and set later to to the number of backlog items existing at that moment.
 
 Mathematically this is changing from "average backlog existing per compaction" to "backlog to compaction ratio over the hour".  The latter is more appropriate for estimating a throttle that balances the ingest rate against the compaction rate.  The former can cause huge, unreasonable throttle spikes.
+
+(note to self, still some debug code at end of SetThrottleWriteRate() ... clean it out)
