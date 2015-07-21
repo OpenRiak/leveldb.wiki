@@ -28,6 +28,32 @@ Basho's original compaction selection algorithm grew out of Google's algorithm. 
 
 **Note:**  Portions of the logic change in VersionSet::UpdatePenalty() (db/version_set.cc) where checked into the repository without a formal branch.  This was due to the timing of a customer facing issue.  That direct checkin had code that was messy.  Specifically, a large #if 0/#else/#endif block is eliminated in this branch to make code flow more natural.  The original, old code was previously within the #if 0/#else section.
 
+### db/db_impl.cc, routine DBImpl::BackgroundCompaction()
+
+"if" block govern by IsTrivialMove() causes a rename operation to quickly move a .sst file from one level's directory to another.  This move operation needs to count as "compaction" when the throttle compares work queue backlog to compaction completion rate. The new call to SetThrottleWriteRate() causes the compaction count to increase without changing the accumulation of time spent compacting and number of keys compacted, i.e. first two call parameters are zero.
+
+### db/db_impl.cc, routine DBImpl::DoCompactionwork()
+
+The SetThrottleWriteRate() call was adjusted.  The fourth parameter is eliminated with this branch.  The previous tracking of work queue size was done incorrectly.  The work queue size should be a snapshot per tracking period, not an accumulation of size seen at the time of each compaction.  Snapshot code change is discussed as part of throttle.cc changes.
+
+### db/db_impl.cc, DB::CheckAvailableCompactions(), DBImpl::CheckAvailableCompactions()
+
+CheckAvailableCompactions() is a new Basho specific API call.  This API call allows a completing compaction thread to suggest that other databases recheck if they have an eligible grooming compaction.  Grooming compactions do NOT accumulate on the thread work queues.  So any given database might have previously had a grooming compaction rejected.  Previously there was no "retry" for a grooming compaction.  This API call creates a clean means of creating that "retry".
+
+DB::CheckAvailableCompactions() provides a default implementation for base class.  DBImpl::CheckAvailableCompactions() provides the live implementation used in leveldb.
+
+### db/db_impl.h
+
+Add CheckAvailableCompactions() declaration for implementation class.
+
+### db/db_test.cc
+
+Correct a test's kMaxFiles constant to account for Basho's leveldb having two overlapped levels instead of just one.
+
+### db/version_set.cc, routine Version::Get()
+
+Correct the Basho specific performance counter to accumulate number of files searched on a level, not how many times a level gets searched.
+
 ### db/version_set.cc, routine UpdatePenalty()
 
 This routine previously had two distinct blocks:  block for overlapping levels and block for sorted levels.  This tuning now uses the same calculations of penalty for both types of levels.  Only the parameters for calculating the penalty differ.
