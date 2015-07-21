@@ -22,9 +22,11 @@ The first fix is to count the move of a .sst table file via rename as a compacti
 
 The second fix is to apply to always use the larger of the global throttle value or the unadjusted throttle value when a database (vnode) knows it is behind in compactions.  The mv-sequential-tunings branch would always use the unadjusted throttle which could be significantly smaller than the global throttle during heavy loads.  The selection of the wrong throttle value lead to erratic latencies and reduced throughput.
 
+Basho's original compaction selection algorithm grew out of Google's algorithm.  Both algorithms tended to give lower levels priority over higher levels.  This tendency inflated within Basho's algorithm with the addition of simultaneous compaction support.  Under long periods of heavy load, especially load targeting only one or a few databases (vnodes), the middle levels would over accumulate .sst table files.  An over accumulation in level-2, the landing level, caused extremely inefficient compaction behavior.  It could take the compaction threads hours to correct the inefficient .sst table file positioning within the levels once the write load ended.  This branch now blocks .sst table files from compacting upward if the receiving level is larger than its "desired" size.  The blocking effectively give the higher levels priority in compaction selection when they accumulate too many files.  The new compaction selection algorithm also better supports tiered storage arrays when the "slow" array is considerably slower than the "fast" array and the "fast" array is quickly reaching its storage capacity.
+
 ## Branch Description
 
-Portions of the logic change in VersionSet::UpdatePenalty() (db/version_set.cc) where checked into the repository without a formal branch.  This was due to the timing of a customer facing issue.  That original code was messy.  This branch cleans up the code and tunes it.  Specifically, a large #if 0/#else/#endif block is eliminated in this branch to make code flow more natural.  The original, old code is within the #if 0/#else section.
+**Note:**  Portions of the logic change in VersionSet::UpdatePenalty() (db/version_set.cc) where checked into the repository without a formal branch.  This was due to the timing of a customer facing issue.  That direct checkin had code that was messy.  Specifically, a large #if 0/#else/#endif block is eliminated in this branch to make code flow more natural.  The original, old code was previously within the #if 0/#else section.
 
 ### db/version_set.cc, routine UpdatePenalty()
 
