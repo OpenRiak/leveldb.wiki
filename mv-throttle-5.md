@@ -54,6 +54,10 @@ Correct a test's kMaxFiles constant to account for Basho's leveldb having two ov
 
 Correct the Basho specific performance counter to accumulate number of files searched on a level, not how many times a level gets searched.
 
+### db/version_set.cc, routine Finalize()
+
+This routine embodies the compaction selection algorithm.  The key adjustment is to have each decision also verify that the size of the destination level, i.e. "level+1", is currently within
+
 ### db/version_set.cc, routine UpdatePenalty()
 
 This routine previously had two distinct blocks:  block for overlapping levels and block for sorted levels.  This tuning now uses the same calculations of penalty for both types of levels.  Only the parameters for calculating the penalty differ.
