@@ -93,3 +93,10 @@ CompactionTask::operator() performs the execution as previously implemented.  Th
 This thread to thread stuff is not perfect.  It is quite possible that the current thread will yield its CPU time for the entire execution of the GroomingPollTask on another thread.  No grooming compaction will start in such a case.  But that is ok.
 
 GroomingPollTask::operator() calls the DBList object with the function that should execute on every user database.  The first parameter of ScanDBs is "false" to indicate that internal databases, such as AAE, should not be polled.
+
+The routine is inefficient in that it will always call every database.  If one database successfully starts a grooming task, it is extremely unlikely that any subsequent database will start one too.  There could be a loop exit.  However ScanDBs() does not have abort logic at this time.
+
+### util/thread_tasks.h
+
+Add GroomingPoolTask object.  Move its operator() and CompactionTask's operator() into the new source file util/thread_tasks.cc.
+
