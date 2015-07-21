@@ -67,3 +67,9 @@ The parameters used became progressively smaller during the testing of this bran
 The overlapping levels continue to set penalty parameters based upon the count of files in the level, not byte count of the level.  The file count compares kL0_SlowdowWritesTrigger and kL0_CompactionTrigger.  This branch significantly changed the penalty parameters for level-1.  The parameters started high and gradually settled on lower values due to testing.  It makes no change to level-0.
 
 The sorted levels use the same penalty parameters for all level that exceeds m_MaxBytesForLevel.  This has not changed.  The branch changes the parameter calculations for level-2 (the landing level) if its total byte count falls between m_DesiredBytesForLevel and m_MaxBytesForLevel.  The parameters create a sliding scale from light to slightly heavy penalty respectively.
+
+### db/version_set.h, WriteThrottleUsec()
+
+This is a key change in this branch.  GetThrottleWriteRate() is the rate used for global write throttling when the work queues persistently have waiting compactions.  GetUnadjustedThrottleRate() is the rate used by a single database (vnode) that is behind in its compactions.  Testing demonstrated that the single database case needed to use whichever throttle was biggest.  Otherwise the single database would actually contribute more load to an overloaded compaction queue instead of helping reduce the burden.
+
+### 
