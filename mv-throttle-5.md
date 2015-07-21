@@ -72,4 +72,24 @@ The sorted levels use the same penalty parameters for all level that exceeds m_M
 
 This is a key change in this branch.  GetThrottleWriteRate() is the rate used for global write throttling when the work queues persistently have waiting compactions.  GetUnadjustedThrottleRate() is the rate used by a single database (vnode) that is behind in its compactions.  Testing demonstrated that the single database case needed to use whichever throttle was biggest.  Otherwise the single database would actually contribute more load to an overloaded compaction queue instead of helping reduce the burden.
 
-### 
+### include/leveldb/db.h
+
+Declare the new Basho specific API function in the base class.
+
+### include/leveldb/env.h
+
+Remove a Basho specific API function in the Env class.  The function is no longer necessary.  It was part of an incorrect design.
+
+### util/env_posix.cc, routine GetBackgroundBacklog()
+
+The code design that used this function was incorrect.  The corrected design gets similar information in a different fashion within the main throttle loop (util/throttle.cc).
+
+### util/thread_tasks.cc, entire file
+
+This is a new file.  Previously both the declaration and definition of the various ThreadTasks existed within thread_tasks.h.  The addition of GroomingPollTask object and its usage within the CompactionTask necessitated the creation of this new source file.
+
+CompactionTask::operator() performs the execution as previously implemented.  This function contains new code to see if the main work queue is in a state that might, not guaranteed, support a grooming compaction.  If so, create a GroomingPollTask object to query all the open databases.  The subtlety here is that a grooming compaction can only occur on one specific thread of the thread pool.  It is highly probable that current thread is that specific thread.  The poll needs to occur from a different thread pool and on a different thread.  That way the current thread can complete and be ready to accept a future grooming task.
+
+This thread to thread stuff is not perfect.  It is quite possible that the current thread will yield its CPU time for the entire execution of the GroomingPollTask on another thread.  No grooming compaction will start in such a case.  But that is ok.
+
+GroomingPollTask::operator() calls the DBList object with the function that should execute on every user database.  The first parameter of ScanDBs is "false" to indicate that internal databases, such as AAE, should not be polled.
