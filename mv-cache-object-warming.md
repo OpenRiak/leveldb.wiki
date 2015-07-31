@@ -49,10 +49,14 @@ PreloadTableCache() performs the reverse of SaveOpenFileList().  It processes th
 
 Neither routine contains significant error handling.  An error represents a missed opportunity of better performance, but not data loss.  Both errors and successes during processing get logged.
 
+Previous internal agreements stated that std::auto_ptr would be appropriate for variables like cow_file and cow_log (C++11 is not available on all leveldb platforms and therefore its even better object types are not a consideration).  That got lost in this initial implementation.  Expect a future update.
+
 ### db/version_edit.cc, db/version_edit.h
 
-
+It is highly likely that the temporary file produced here is going to transition into the existing MANIFEST file.  VersionEdit object currently generates the MANIFEST file's contents.  The changes to these two files simple moves an enum from the .cc to .h file.  This makes the enum visible to other source files while keeping it related to VersionEdit.  Then the branch added an enum variable specifically for file cache objects.  These allows the future addition of block cache objects if proven useful.
 
 ### util/cache2.cc, util/cache2.h
+
+
 
 ### util/options.cc, include/leveldb/options.h
