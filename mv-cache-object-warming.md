@@ -31,4 +31,14 @@ This branch represents a minimum feature set to satisfy a customer's critical ne
 ## Branch Description
 
 
-### db/db_impl.cc, routine DBImpl::BackgroundCompaction()
+### db/db_impl.cc
+
+### db/filename.cc, db/filename.h
+
+### db/table_cache.cc, db/table_cache.h
+
+### db/version_edit.cc, db/version_edit.h
+
+### util/cache2.cc, util/cache2.h
+
+### util/options.cc, include/leveldb/options.h
