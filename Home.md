@@ -5,6 +5,7 @@
 
 # Branches
 
+*  [warm file cache upon program restart](wiki/mv-cache-object-warming) - July 24, 2015
 *  [adjust throttle for better level-2 management](wiki/mv-throttle-5) - June 26, 2015
 *  [create sst tool for LZ4 experimentation](wiki/mv-sst-rewrite) - June 24, 2015
 *  [restore Google's PickLevelForMemTableOutput()](wiki/mv-initial-level-fix) - June 17, 2015
