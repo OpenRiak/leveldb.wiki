@@ -33,11 +33,25 @@ This branch represents a minimum feature set to satisfy a customer's critical ne
 
 ### db/db_impl.cc
 
+The DBImpl object controls the creation and subsequent use of the cache object temporary file.  DBImpl::~DBImpl calls SaveOpenFileList() during the database close (destruction).  Similarly DB::Open calls PreloadTableCache() during the database open operations.  Both calls are controlled by the new option cache_object_warming.
+
 ### db/filename.cc, db/filename.h
+
+leveldb generates all its filenames via routines in filename.cc.  The cache object temporary file's name generation routines are added here for consistency to Googles methodology.  The file's name is based upon the three letter acronym of Cache Object Warming.  
 
 ### db/table_cache.cc, db/table_cache.h
 
+leveldb's TableCache contains the open file objects.  Therefore it is the correct class to drive the creation and use of the temporary file when initiated by db_impl.cc.
+
+SaveOpenFileList() opens the temporary file and creates a leveldb "log" object to format and write the data.  The log object writes "records".  The records are simply encoded versions of internal objects.  SaveOpenFileList() asks the new DoubleCache::WriteCacheObjectWarming() routine to encode the file number, file level, and file size of every open file into one str::string object.  That string becomes the single record written to the "log".  leveldb's "log" format includes CRC validation for safety.
+
+PreloadTableCache() performs the reverse of SaveOpenFileList().  It processes the temporary file using the "log" reader object.  It is expected that some files listed in the temporary file may not exists by the time this routine executes.  leveldb will have processed recovery logs, then potential executed one or more compactions by the time this routine executes.  Some open files at the time of shutdown may be open due to long held iterators.  Those old open files from iterator operations get deleted early upon database open.  Therefore the temporary file is already out of date, and its listed files may not exist due to normal operations.
+
+Neither routine contains significant error handling.  An error represents a missed opportunity of better performance, but not data loss.  Both errors and successes during processing get logged.
+
 ### db/version_edit.cc, db/version_edit.h
+
+
 
 ### util/cache2.cc, util/cache2.h
 
