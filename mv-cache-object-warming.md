@@ -12,6 +12,19 @@ The file cache is the most performance critical cache.  A miss against the file 
 
 The user application can suffer for minutes during a server restart.  With Riak, the performance of an entire server cluster is impacted by the restart of just one server.  This makes the problem even more critical since individual servers regularly need maintenance and restarts for software updates and security patches.
 
+This branch adds logic to write only the file names of open .sst table files to a temporary file.  leveldb then reads the temporary file upon next startup and processes each file into the file cache.  This branch does not attempt to preload the block cache or manipulate the operating system block cache.
+
+### Feature limitations
+
+This branch represents a minimum feature set to satisfy a customer's critical need.  Here are its design limitations.  Some may be worthy of future development work.
+
+* temporary file exists only from shutdown to startup.  Once leveldb reads the file's content, the file is erased.  Future work might rename this file as *.old for debug reference.
+
+* server crash will not have any cache information.  leveldb could rewrite the temporary file periodically, like 5 minute intervals or after X number of compactions.
+
+* temporary file is intentionally in the format of a MANIFEST record.  The MANIFEST might be a better place for the cache object data.
+
+* this branch must be running on the server to capture the cache objects during the next shutdown.  This implies that the update to put this branch in place will **NOT** have cache preloading upon first restart.  An external tool to build the first temporary file, before stopping the server for this upgrade, would be beneficial.
 
 ## Branch Description
 
