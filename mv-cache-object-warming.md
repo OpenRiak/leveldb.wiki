@@ -14,6 +14,8 @@ The user application can suffer for minutes during a server restart.  With Riak,
 
 This branch adds logic to write the file names of open .sst table files to a temporary file.  leveldb then reads the temporary file upon next startup and processes each file into the file cache.  This branch does not attempt to preload the block cache or manipulate the operating system block cache.
 
+This branch is enabled / disabled via leveldb::Options structure.  It has a new member variable "cache_object_warming".  It defaults to true.
+
 ### Feature limitations
 
 This branch represents a minimum feature set to satisfy a customer's critical need.  Here are its design limitations.  Some may be worthy of future development work.
