@@ -57,6 +57,10 @@ It is highly likely that the temporary file produced here is going to transition
 
 ### util/cache2.cc, util/cache2.h
 
+cache2.cc contains Basho's cache objects that support dynamic resizing.  It is the ideal source for listing data from the file cache (a.k.a the table cache).  Today there are two caches, two cache objects, managed by this code.  There is the file/table cache and the block cache.  The new routine WriteFileCacheObjectWarming() is specialized for the file cache instance and iterates all objects in the file cache.  Each object in the file cache gets its level, file number, and file size appended to Dest buffer.
 
+DoubleCache::WriteCacheObjectWarming() is the exposed interface.  DoubleCache contains both the file/table cache and the block cache.  Today it passes the "warming" request only to the file cache.  In the future it could also pass a similar request to the block cache.
 
 ### util/options.cc, include/leveldb/options.h
+
+Define and declare cache_object_warming member variable to leveldb::Options.  The current default is true.
