@@ -3,8 +3,9 @@
 *  [Live code dive for Iterators and Compactions](http://share.basho.s3.amazonaws.com/talks/BashoTalk-2014-12-15-LevelDB.mp4) - December 15, 2014
 *  [Ricon 2013 presentation for leveldb](https://www.youtube.com/watch?v=vo88IdglU_8) - June 10, 2013
 
-# Branches
+# Branches  
 
+*  [optimize skip list when sequentially loaded](wiki/pp-skiplist-sequential-insert) - August 28, 2015
 *  [warm file cache upon program restart](wiki/mv-cache-object-warming) - July 24, 2015
 *  [adjust throttle for better level-2 management](wiki/mv-throttle-5) - June 26, 2015
 *  [create sst tool for LZ4 experimentation](wiki/mv-sst-rewrite) - June 24, 2015
