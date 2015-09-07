@@ -1,6 +1,6 @@
 ## Status
 
-* merged to master - 
+* merged to master - September 7, 2015
 * code complete - August 30, 2015
 * development started - August 17, 2015
 
@@ -38,3 +38,21 @@ Also added the protected methods Valid() and DisableSequentialMode(). These are 
 ### db/skiplist_test.cc
 
 Added a subclass of the SkipList template class that exposes the Valid() and DisableSequentialInsertMode() methods. Changed all uses of the SkipList class to use the subclass. Added several unit tests that drive sequential inserts in various ways, checking validity as well as performing timings to compare sequential inserts with and without the tail pointer optimization. Also added test that does a bunch of sequential inserts and then switches to non-sequential inserts, just to ensure all works as expected.
+
+## Performance measurement note (by @matthewvon)
+
+Used the following command line write 100 million sequential keys with and without this code change:
+
+    wbs=134217728; r=100000000; t=1; vs=800; cs=1048576; of=500000; ./db_bench --benchmarks=fillseq --num=$r --threads=$t --value_size=$vs --cache_size=$cs --bloom_bits=10 --open_files=$of --db=/var/db2/leveldb --compression_ratio=0.5 --write_buffer_size=$wbs --use_existing_db=0
+
+Timing was consistently a 5% improvement with the new code.  Old code was 7 min 31 seconds to 7min 33 seconds across 3 independent executions.  New code was 7 min 2 seconds to 7 min 11 seconds across 3 independent executions.
+
+Before each execution:
+
+    rm -rf /var/db2/leveldb/*
+    (as root) sudo echo 3 >/proc/sys/vm/drop_caches
+
+Specs for machine used:
+* 2 Processors: 12 physical cores / 24 logical cores total, 2.4Ghz
+* 32 GBytes RAM
+* FusionIO ioDrive2 mounted at /var/db2
