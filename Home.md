@@ -6,6 +6,7 @@
 # Branches  
 
 *  [optimize skip list when sequentially loaded](wiki/pp-skiplist-sequential-insert) - August 28, 2015
+*  [slight optimization for light to medium workloads](wiki/mv-timed-grooming) - August 20, 2015
 *  [warm file cache upon program restart](wiki/mv-cache-object-warming) - July 24, 2015
 *  [adjust throttle for better level-2 management](wiki/mv-throttle-5) - June 26, 2015
 *  [create sst tool for LZ4 experimentation](wiki/mv-sst-rewrite) - June 24, 2015
