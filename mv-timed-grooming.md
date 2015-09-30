@@ -22,6 +22,6 @@ This change is a correction to exclude sst_rewrite from git's checkin analysis. 
 
 Unit testing uncovered a race condition relating to shutdown and background processing of DBImpl::BackgroundCall2() and DBImpl::BackgroundImmCompactCall().  The two routines now contain a test for a shutdown scenario and no longer report an error to the LOG file in that situation. 
 
-** DBImpl::MakeRoomForWrite() contains logic for accelerating when write buffers flush.  THIS LOGIC WAS CHECKED IN TO FACILITATE TESTING.  IT PERFORMED POORLY IN TESTING AND MUST BE REMOVED.  All changes within this function will be reverted. ***
+**DBImpl::MakeRoomForWrite() contains logic for accelerating when write buffers flush.  THIS LOGIC WAS CHECKED IN TO FACILITATE TESTING.  IT PERFORMED POORLY IN TESTING AND MUST BE REMOVED.  All changes within this function will be reverted. **
 
 
