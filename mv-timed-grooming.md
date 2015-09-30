@@ -8,9 +8,9 @@
 
 Basho's changes to leveldb's compaction strategy have previously focus on heavy write loads.  This branch is instead focused on light to medium write loads.  Its logic does not have an opportunity to activate during heavy write loads.  Therefore this branch is an additional strategy, not a replacement.
 
-The existing strategy creates more efficient compactions by waiting until roughly six overlapping .sst table files exist at level 0, then compacting all of them into one overlapping .sst table file at level 1.  Similarly the strategy waits for six .sst table files at level 1 before compacting into level 2.  The strategy is very effective under heavy write loads, both single database (vnode) loads and multiple database loads.
+The existing strategy creates more efficient compactions during heavy write loads by waiting until roughly six overlapping .sst table files exist at level 0, then compacting all of them into one overlapping .sst table file at level 1.  Similarly the strategy waits for six .sst table files at level 1 before compacting into level 2.  The strategy is very effective under both single database (vnode) loads and multiple database loads.
 
-There is a downside to the existing strategy for light and medium write loads.  Read performance temporarily drops noticeabley if there have been no compactions and then suddenly one or more databases (vnodes) start a six file compaction.  Read performance would be more consistent if light and medium write loads compacted smaller sets of files more often.  This branch initiates smaller compaction sets based upon elapsed time.
+There is a downside to the existing strategy for light and medium write loads.  Read performance temporarily drops noticeabley if there have been no compactions and then suddenly one or more databases (vnodes) start a six file compaction.  Read performance would be more consistent if light and medium write loads compacted smaller sets of files more often.  This branch initiates smaller compaction sets based upon elapsed time to improve read latencies.
 
 ## Branch Description
 
