@@ -33,4 +33,20 @@ This file defines constants for the two time based grooming triggers.  The strat
 
 ### db/version_set.cc
 
-VersionSet::Finalize() implements the compaction selection strategy.
+VersionSet::Finalize() implements Basho's compaction selection strategy.  The new code for timed compactions is within this function.  Previously config::kL0_GroomingTrigger was the sole threshold for initiating a grooming compaction.  Now it is the default.  kL0_GroomingTrigger10min and kL0_GroomingTrigger20min may override that default when 10 or 20 minutes respectively have passed since a previous compaction on the level.
+
+### db/version_set.h
+
+struct CompactionStatus_m now contains an additional member variable, m_LastCompaction.  This member variable holds the time of the most recent compaction, or a default of when the database opened.  SetCompactionDone() maintains the new member variable.  CompactionStatus_s() initializes it.
+
+### util/flexcache.h
+
+This change is unrelated to timed grooming.  It is a community patch from leveldb PR #152.  The patch is applied here so that it will get the benefit of full build and functional test before accepted.
+
+### util/thread_tasks.cc
+
+Previously, only user databases were polled for grooming opportunities after each compaction.  This adds internal databases to the grooming poll.
+
+### util/throttle.cc
+
+These new lines of code cause all databases, user and internal, to be get polled once every 60 seconds for potential grooming.  This code enables the VersionSet::Finalize() to activate within a database based upon elapsed time.  Previously it was only called as a write buffer filled or another compaction in that database completed.
