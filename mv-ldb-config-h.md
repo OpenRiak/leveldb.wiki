@@ -29,4 +29,12 @@ The variable PLATFORM_CXXFLAGS was previously used to hold the LEVELDB_VSN varia
 
 build_detect_platform is a Bourne shell script.  The shell function write_config_h() performs substring manipulations to discover and reuse compiler "-D" parameters found within the shell variable $COMMON_FILES.
 
-### 
+### port/atomic_pointer.h
+
+Google created a cascading set of alternatives for defining their AtomicPointer class.  The last alternative is to use the C++11 class std::atomic.  This class is not used within the Linux environments because there exists a more preferred memory barrier implementation that is embedded within the gcc compiler.  However, the C++11 std::atomic class's include file cstdatomic is always included, though not used, when it exists.  This causes compile time errors in the independent projects attempting to reuse leveldb's mutex wrappers.  
+
+The simple adjustment is to only include cstdatomic when the std::atomic class is actually going to be used.  NOTE:  this initial implementation of ldb_config.h does NOT automatically pass the --std=c++0x command line parameter to the independent project.
+
+### port/port.h
+
+Line added to include the new leveldb/ldb_config.h file.
