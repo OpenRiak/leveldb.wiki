@@ -15,14 +15,16 @@ The mutex wrappers depend upon several compile time variable declarations.  Goog
 
 ### .gitignore
 
+include/leveldb/ldb_config.h is added to the list of files to NEVER save into git.  This file is generated for each compile environment via the saved build_detect_platform script.
 
+### Makefile
 
-This change is a correction to exclude sst_rewrite from git's checkin analysis.  The change is to fix a previous branch.  It is not directly related to timed compactions.
+include/leveldb/ldb_config.h is added to the list of files removed as part of the "make clean" command.
 
-### db/db_impl.cc
+### build_detect_platform
 
-Unit testing uncovered a race condition relating to shutdown and background processing of DBImpl::BackgroundCall2() and DBImpl::BackgroundImmCompactCall().  The two routines now contain a test for a shutdown scenario and no longer report an error to the LOG file in that situation. 
+This script now creates both build_config.mk and the new include/leveldb/ldb_config.h.  build_config.mk receives variable definitions used by make when issuing compile commands.  include/leveldb/ldb_config.h receives the same variable definitions to allow reuse of internal include files outside of leveldb's build environment.
 
-**DBImpl::MakeRoomForWrite() contains logic for accelerating when write buffers flush.  THIS LOGIC WAS CHECKED IN TO FACILITATE TESTING.  IT PERFORMED POORLY IN TESTING AND MUST BE REMOVED.  All changes within this function will be reverted.**
+The variable PLATFORM_CXXFLAGS was previously used to hold the LEVELDB_VSN variable definition.  LEVELDB_VSN is Basho specific change.  This branch adjusts the code to place LEVELDB_VSN within COMMON_FLAGS instead.  This better matches Google's original intention for PLATFORM_CXXFLAGS and COMMON_FLAGS.
 
-### db/dbformat.h
+### 
