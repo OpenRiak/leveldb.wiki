@@ -8,12 +8,14 @@
 
 Google provided an extremely clean and useful public API for leveldb.  Basho continues to work within that framework for most features.  However, Basho has added some internal functionality to leveldb that is useful in other contexts.  The first items for functionality reuse are the mutex wrappers and hot threads.
 
-The mutex wrappers depend upon several compile time variable declarations.  Google's implementation only presents those variable declarations on the compiler's command line.  This branch duplicates the variable declarations into a new header file, leveldb/ldb_config.h.  
+The mutex wrappers depend upon several compile time variable declarations.  Google's implementation only presents those variable declarations on the compiler's command line.  The declarations are therefore not available to independent projects trying to use the mutex wrappers.  This branch duplicates the variable declarations into a new header file, leveldb/ldb_config.h.  This new header file enables the leveldb mutex wrappers to compile properly when used by independent projects.
 
 
 ## Branch Description
 
 ### .gitignore
+
+
 
 This change is a correction to exclude sst_rewrite from git's checkin analysis.  The change is to fix a previous branch.  It is not directly related to timed compactions.
 
