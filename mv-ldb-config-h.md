@@ -27,4 +27,6 @@ This script now creates both build_config.mk and the new include/leveldb/ldb_con
 
 The variable PLATFORM_CXXFLAGS was previously used to hold the LEVELDB_VSN variable definition.  LEVELDB_VSN is Basho specific change.  This branch adjusts the code to place LEVELDB_VSN within COMMON_FLAGS instead.  This better matches Google's original intention for PLATFORM_CXXFLAGS and COMMON_FLAGS.
 
+build_detect_platform is a Bourne shell script.  The shell function write_config_h() performs substring manipulations to discover and reuse compiler "-D" parameters found within the shell variable $COMMON_FILES.
+
 ### 
