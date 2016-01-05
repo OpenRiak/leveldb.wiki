@@ -22,12 +22,14 @@ Have git ignore .d dependency files that this branch now generates on all platfo
 
 ### Makefile
 
-The Makefile automatically generates new .d dependency files for any source file or any of a source file's include files change.  The build_detect_platform script contains a recent change that creates an ldb_config.h file.  The ldb_config.h is a dependency of almost every source file.  The Makefile previously executed the build_detect_platform script upon every execution.  build_detect_platform would therefore create a new db_config.h upon every execution.  The new db_config.h would cause every file in the system to rebuild upon every execution.  The "ifeq ($(wildcard build_config.mk),)" line makes the execution of build_detect_platform conditional.  The script only executes if its prime output, build_config.mk, does not exists.  This ends the continual rebuild loop.
+The Makefile automatically generates new .d dependency file for any source file or any of a source file's include files.  The build_detect_platform script contains a recent change that creates an ldb_config.h file.  The ldb_config.h is a dependency of almost every source file.  The Makefile previously executed the build_detect_platform script upon every execution.  build_detect_platform would therefore create a new db_config.h upon every execution.  The new db_config.h would cause every file in the system to rebuild upon every execution.  The "ifeq ($(wildcard build_config.mk),)" line makes the execution of build_detect_platform conditional.  The script only executes if its prime output, build_config.mk, does not exists.  This ends the continual rebuild loop.
 
-The "if ($PLATFORM),OS_LINUX)" line adjusts the linker flags to use static libraries when building on Linux.  The syntax used is not supported on OS X and no other non-Linux platforms received testing.  So the static library usage is therefore limited to Linux builds which comprise the majority of Riak distributions.  This change is only to facilitate easier use of Basho provided leveldb tools.  It is not essential to the use of leveldb itself.
+The "if ($PLATFORM),OS_LINUX)" line adjusts the linker flags to use static libraries when building on Linux.  The syntax used is not supported on OS X, and no other non-Linux platforms received testing.  The static library usage is therefore limited to Linux builds which comprise the majority of Riak distributions.  This change is only to facilitate easier use of Basho provided leveldb tools.  It is not essential to the use of leveldb itself.
 
 The "$(SHARED3)" recipe (construction rule) is reorganized as presented by Richard Hull's pull request:
 
    https://github.com/basho/leveldb/pull/148
 
 This fix reorganized the presentation of "new" objects versus "referenced libraries" on the command line in a manner that corrects how the linker records third-party libraries needed by this library.
+
+The lines "ifneq ($(filter debug,$(MAKECMDGOALS)),)" and "ifneq ($(filter prof,$(MAKECMDGOALS)),)" create command line equivalents to hard coded options listed in lines 13, 14, and 15.  The developer can now type "make debug" or "make debug check" to generate debug libraries or unit tests respectively.  The goal is to reduce the number of times a Makefile that is set for debug build is accidentally checked into git.
