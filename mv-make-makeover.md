@@ -33,3 +33,18 @@ The "$(SHARED3)" recipe (construction rule) is reorganized as presented by Richa
 This fix reorganized the presentation of "new" objects versus "referenced libraries" on the command line in a manner that corrects how the linker records third-party libraries needed by this library.
 
 The lines "ifneq ($(filter debug,$(MAKECMDGOALS)),)" and "ifneq ($(filter prof,$(MAKECMDGOALS)),)" create command line equivalents to hard coded options listed in lines 13, 14, and 15.  The developer can now type "make debug" or "make debug check" to generate debug libraries or unit tests respectively.  The goal is to reduce the number of times a Makefile that is set for debug build is accidentally checked into git.
+
+The original Makefile from Google had an independent rule for every executable test program and tool program.  New static dependency rules now cover most of the executables.  Comments added to the Makefile discuss the various details of how the executables now build.  The executables db_bench, db_bench_sqlite3, and db_bench_tree_db still have custom rules.  They too might work with static dependency rules given more effort.
+
+The last 3 line of the Makefile load dependency .d files.  The $(DEPEND) variable holds a list of dependency file names.  Dependency files have the name of the related .cc file as their stem, then followed by .d instead of .cc.  Example:  db/db_impl.cc source file becomes db/db_impl.d dependency file.  The big magic is that the "-include" statement first looks to see if the .d file exists.  If not, it will attempt to build the .d file via the earlier rule "%.d: %.cc" and then load the result.
+
+### build_detect_platform
+
+A different pull request removed "so" as the default for the PLATFORM_SHARED_EXT variable.  The change helped the make process execute faster by disabling the shared library file's creation.  This Makefile now creates the shared library via the same object files that produce the static library.  The creation overhead is negligible.
+
+For Linux platforms only, use the static snappy library to build tool and test executables.  This makes the tool executables easier to deploy as part of Riak.
+
+### db/c_test.c
+
+Correcting a warning generated on OSX platform.
+
