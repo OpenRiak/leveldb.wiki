@@ -51,3 +51,7 @@ Correcting a warning generated on OSX platform.
 ### tools/perf_dump.cc and tools/sst_scan.cc
 
 The eleveldb compile environment adds the "-Wall" compiler flag to leveldb's build environment.  This flag caused warnings with the builds of perf_dump.cc and sst_scan.cc.  The unused variable removal and transition of "%ull" to "PRIu64" eliminates the warnings.
+
+### tools/sst_rewrite.cc
+
+The build of sst_rewrite.cc on Mac OSX had printf warnings.  Transitioned us of "%dl" to "PRIu64" in six places eliminated the warnings.
