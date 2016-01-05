@@ -26,4 +26,8 @@ The Makefile automatically generates new .d dependency files for any source file
 
 The "if ($PLATFORM),OS_LINUX)" line adjusts the linker flags to use static libraries when building on Linux.  The syntax used is not supported on OS X and no other non-Linux platforms received testing.  So the static library usage is therefore limited to Linux builds which comprise the majority of Riak distributions.  This change is only to facilitate easier use of Basho provided leveldb tools.  It is not essential to the use of leveldb itself.
 
-The "$(SHARED3)" recipe (construction rule) 
+The "$(SHARED3)" recipe (construction rule) is reorganized as presented by Richard Hull's pull request:
+
+   https://github.com/basho/leveldb/pull/148
+
+This fix reorganized the presentation of "new" objects versus "referenced libraries" on the command line in a manner that corrects how the linker records third-party libraries needed by this library.
