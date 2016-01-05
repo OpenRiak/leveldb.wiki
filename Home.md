@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [long overdue cleanup of Makefile](wiki/mv-make-makeover) - January 4, 2016
 *  [store compile parameters in leveldb/ldb_config.h](wiki/mv-ldb-config-h) - December 31, 2015
 *  [optimize skip list when sequentially loaded](wiki/pp-skiplist-sequential-insert) - August 28, 2015
 *  [slight optimization for light to medium workloads](wiki/mv-timed-grooming) - August 20, 2015
