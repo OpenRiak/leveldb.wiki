@@ -10,7 +10,7 @@ Basho initially intended to use leveldb purely as a third-party storage library.
 
 * Create full dependency files to simplify rebuilds during development
 * Add explicit "debug" and "prof" targets to eliminate need to edit the Makefile (and accidentally check the modifications into git)
-* Produce the shared and static libraries build from same object files to reduce make execution time
+* Produce the shared and static libraries from same object files to reduce make execution time
 * Build the test and tool executables build from libraries to reduce make execution time
 * Use static linking of snappy on Linux platforms for tools executables to simplify distribution of the tools with Riak
 
@@ -18,3 +18,12 @@ Basho initially intended to use leveldb purely as a third-party storage library.
 
 ### .gitignore
 
+Have git ignore .d dependency files that this branch now generates on all platforms.  Also have git ignore the .dSYM directories now generated on Mac IOS platforms.
+
+### Makefile
+
+The Makefile automatically generates new .d dependency files for any source file or any of a source file's include files change.  The build_detect_platform script contains a recent change that creates an ldb_config.h file.  The ldb_config.h is a dependency of almost every source file.  The Makefile previously executed the build_detect_platform script upon every execution.  build_detect_platform would therefore create a new db_config.h upon every execution.  The new db_config.h would cause every file in the system to rebuild upon every execution.  The "ifeq ($(wildcard build_config.mk),)" line makes the execution of build_detect_platform conditional.  The script only executes if its prime output, build_config.mk, does not exists.  This ends the continual rebuild loop.
+
+The "if ($PLATFORM),OS_LINUX)" line adjusts the linker flags to use static libraries when building on Linux.  The syntax used is not supported on OS X and no other non-Linux platforms received testing.  So the static library usage is therefore limited to Linux builds which comprise the majority of Riak distributions.  This change is only to facilitate easier use of Basho provided leveldb tools.  It is not essential to the use of leveldb itself.
+
+The "$(SHARED3)" recipe (construction rule) 
