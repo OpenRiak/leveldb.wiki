@@ -48,3 +48,6 @@ For Linux platforms only, use the static snappy library to build tool and test e
 
 Correcting a warning generated on OSX platform.
 
+### tools/perf_dump.cc and tools/sst_scan.cc
+
+The eleveldb compile environment adds the "-Wall" compiler flag to leveldb's build environment.  This flag caused warnings with the builds of perf_dump.cc and sst_scan.cc.  The unused variable removal and transition of "%ull" to "PRIu64" eliminates the warnings.
