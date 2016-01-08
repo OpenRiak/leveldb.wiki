@@ -16,4 +16,6 @@ The original flexcache feature did not need to worry about secondary threads int
 
 ### db/db_impl.cc
 
-The DBImpl::DBImpl constructor now adds itself to the global list of all DBImpl objects only after initialization completes.  This still leaves the opportunity for future segfault type failures should someone derive an object from DBImpl.  That opportunity is not currently supported, so not defended against.
+The DBImpl::DBImpl constructor now adds itself to the global list of all DBImpl objects only after initialization completes.  
+
+This still leaves the opportunity for future segfault type failures should someone derive an object from DBImpl.  That opportunity is not currently supported, so not defended against.  The likely fix would be to add the DBImpl object to the global list as part of the DB::Open() routine, after the "new DBImpl" call.
