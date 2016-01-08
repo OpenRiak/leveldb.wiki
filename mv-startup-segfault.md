@@ -8,8 +8,12 @@
 
 A customer reported random eleveldb.so segfaults during Riak startups with the newly released Riak 2.1.3.  There was no new code in the function where the segfault occurred, VersionSet::PickCompaction().  Analysis of the code paths that can reach PickCompaction() lead to the observation that a new DBImpl object could be used by a background thread before its construction completed.
 
-This behavior is the interaction of two features created years apart.  The flexcache feature (automated cache sizing) added a global list to track all DBImpl objects created.  The point of tracking the objects was to allow background code to initiate cache size changes within each object.  Recent compaction selection code also used DBImpl objects global list to initiate grooming compactions based upon time and/or grooming completion of a different DBImpl object.
+This behavior is the interaction of two features created years apart.  The flexcache feature (automated cache sizing) added a global list to track all DBImpl objects created.  The point of tracking the objects was to allow code to dynamically adjust cache sizes each object as DBImpl objects were created and released.  Recent compaction selection code also used DBImpl objects global list to initiate grooming compactions based upon time and/or grooming completion of a different DBImpl object.
+
+The original flexcache feature did not need to worry about secondary threads interacting with DBImpl object during its creation.  The program call to add the new DBImpl to the global list was haphazardly thrown into the object creation routine.  The new DBImpl was added to the global list before it was fully initialized.  But the moment it becomes part of the list, it could be used.  And the new grooming code was using it.  The uninitialized components of the DBImpl object lead to segfaults.
 
 ## Branch Description
 
 ### db/db_impl.cc
+
+The DBImpl::DBImpl constructor now adds itself to the global list of all DBImpl objects only after initialization completes.  This still leaves the opportunity for future segfault type failures should someone derive an object from DBImpl.  That opportunity is not currently supported, so not defended against.
