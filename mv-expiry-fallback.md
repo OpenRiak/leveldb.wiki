@@ -29,3 +29,22 @@ The changes to InternalKey constructor calls in db/db_impl.cc add zero, "0", as 
 FindNextUserEntry() treats the two key encodings, kTypeValueWriteTime and kTypeValueExplicitExpiry, as equivalents to kTypeValue for processing.  No, this will not be true with the true expiry features in the future.  But it will be appropriate in a rollback scenario.
 
 As explained in db/db_impl.cc, the ParsedInteralKey constructor has a new fourth member for expiry.  It is not functional at this time.  The change merely highlights code that might be impacted by the expiry change and/or rollback.
+
+### db/db_test.cc
+
+Only changes to InternalKey constructor as previously discussed.  No new tests.
+
+### db/dbformat.cc and db/dbformat.h
+
+These two files contain the core of the expiry encoding changes.
+
+db/dbformat.h contains the additions to the enum ValueType.  The two new values are descriptive, but lack descriptive comments.  This is because the actual implementation and usage will not be open source initially.  Therefore design details are not part of this open source file.
+
+The kValueTypeForSeek has implementation comments.  The comments are valid for this release due to the changes in db/dbformat.cc's InteralKeyComparator::Compare() routine.  The comments may or may not be valid once full expiry functionality arrives.
+
+ExtractValueType() now uses DecodeLeastFixed64() routine from util/coding.h.  The new Decode "knows" the keys are in little endian order and extracts only the byte needed for the ValueType.  Previously it decode the entire 64 byte value then performed logical AND to get last byte.
+
+KeySuffixSize() is a new routine.  Google's code is hard coded in may places to "know" that the stored key has an 8 byte suffix containing non-key metadata.  The expiry feature will extend that size to 16 bytes if an expiry key.  The new routine defines the appropriate suffix size per key type.
+
+
+
