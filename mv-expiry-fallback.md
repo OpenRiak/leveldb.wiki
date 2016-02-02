@@ -16,6 +16,8 @@ Once this branch is established in a stable customer release, then Basho will be
 
 ## Branch Description
 
+Three areas of Google's leveldb need rollback protection:  key operations/comparisons, MANIFEST file, and recovery log files.  The code changes below address those areas.
+
 ### db/db_impl.cc
 
 The InternalKey constructor with db/dbformat.h was intentionally changed to have four parameters from three.  The new fourth parameter is "expiry".  The change was NOT necessary for this branch.  However making the changed forced attention to all places that use the InternalKey object.  So the change was a proxy for verifying implied impact of expiry's future change throughout the code base.
