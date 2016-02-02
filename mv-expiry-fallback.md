@@ -66,4 +66,36 @@ DecodeFrom() supports a new MANIFEST "record type" of kNewFile2 (i.e. second ver
 
 The three expiry fields in FileMetaData are not needed for this release.  They are added now to enable easy unit test cases.
 
+### db/version_edit_test.cc
 
+The new EncodeDecodeExpiry test is a duplicate of the existing EncodeDecode test, but uses kTypeValueExplicitExpiry instead of kTypeValue.  The helper function TestEncodeDecode now supports both tests via the new "bool format2" switch.
+
+### db/version_set.cc
+
+Contains changes for InternalKey constructor's change in parameters.  Also simplifies SaveValue() routine to assume all key types except kTypeDeletion are valid.  This is true for the rollback scenario, not true once expiry feature exists.
+
+### db/version_set_test.cc
+
+Updates for constructor parameter counts, no new code.
+
+### db/write_batch.cc and include/leveldb/write_batch.h
+
+The WriteBatch format is used within the leveldb recovery log.  The recovery log is used both as a crash protection and as a simplified method of rapid shutdown.  It is normal for the recovery log to exist and have needed key/values upon database open.  
+
+The concern is that a user that downgrades might have valid data in the recovery log that is expiry enhanced.  Therefore the write batch is adjusted in this branch to enable successful data recovery within older leveldb.
+
+WriteBatch::Iterate() identifies kTypeValueWriteTime and kTypeValueExplicitExpiry keys, then translates them into normal kTypeValue Put() calls.
+
+The new PutWriteTime() and PutExplicitExpiry() calls are not required for this fallback release.  They exist for unit testing.
+
+### db/write_batch_test.cc
+
+New test case MultipleExpiry copies the previous test, but uses PutExplicitExpiry() instead of Put().  The test is designed to verify batches will automatically adjust back to simple Put() calls when reprocessed.
+
+### table/table_test.cc
+
+Update ParsedInteralKey constructor for added parameter.
+
+### util/coding.h
+
+Add simple function to grab ValueType byte out of sequence number.
