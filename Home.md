@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [establish release capable of processing expiry encoded keys](wiki/mv-expiry-fallback) - February 2, 2016
 *  [correct race condition that leads to segfault](wiki/mv-startup-segfault) - January 7, 2016
 *  [long overdue cleanup of Makefile](wiki/mv-make-makeover) - January 4, 2016
 *  [store compile parameters in leveldb/ldb_config.h](wiki/mv-ldb-config-h) - December 31, 2015
