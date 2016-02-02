@@ -46,5 +46,24 @@ ExtractValueType() now uses DecodeLeastFixed64() routine from util/coding.h.  Th
 
 KeySuffixSize() is a new routine.  Google's code is hard coded in may places to "know" that the stored key has an 8 byte suffix containing non-key metadata.  The expiry feature will extend that size to 16 bytes if an expiry key.  The new routine defines the appropriate suffix size per key type.
 
+### db/dbformat.cc
+
+Updates to constructors for new expiry parameter.  No new code.
+
+### db/memtable.cc
+
+Simple updates for changes in db/dbformat.h&.cc.  No new code.
+
+### db/version_edit.cc
+
+db/version_edit.cc reads and writes leveldb's MANIFEST file.  This file is essential to leveldb's operation.  It must be compatible between revisions.
+
+EncodeTo() is updated to support a new, expiry enabled .sst file description.  The code is not necessary in this branch for rollback.  It is present to enable proper unit tests of DecodeFrom(), which is essential to rollback.  EncodeTo() will produce either legacy MANIFEST file entries if its new second parameter is false (the default).  It will create expiry enhanced file entries if its second parameter is true.
+
+DecodeFrom() supports a new MANIFEST "record type" of kNewFile2 (i.e. second version of kNewFile).  This code is a copy/paste of the kNewFile case, then read of three additional fields anticipated for the expiry feature.  Again the intended usage of expiry1, expiry2, and expiry3 are left for the non-open source code.
+
+### db/version_edit.h
+
+The three expiry fields in FileMetaData are not needed for this release.  They are added now to enable easy unit test cases.
 
 
