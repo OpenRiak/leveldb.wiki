@@ -18,3 +18,14 @@ Once this branch is established in a stable customer release, then Basho will be
 
 ### db/db_impl.cc
 
+The InternalKey constructor with db/dbformat.h was intentionally changed to have four parameters from three.  The new fourth parameter is "expiry".  The change was NOT necessary for this branch.  However making the changed forced attention to all places that use the InternalKey object.  So the change was a proxy for verifying implied impact of expiry's future change throughout the code base.
+
+The ParsedInternalKey constructor has the same change, for the same reason.  It does not appear in db/db_impl.cc.
+
+The changes to InternalKey constructor calls in db/db_impl.cc add zero, "0", as their second parameter and have no other impact.
+
+### db/db_iter.cc
+
+FindNextUserEntry() treats the two key encodings, kTypeValueWriteTime and kTypeValueExplicitExpiry, as equivalents to kTypeValue for processing.  No, this will not be true with the true expiry features in the future.  But it will be appropriate in a rollback scenario.
+
+As explained in db/db_impl.cc, the ParsedInteralKey constructor has a new fourth member for expiry.  It is not functional at this time.  The change merely highlights code that might be impacted by the expiry change and/or rollback.
