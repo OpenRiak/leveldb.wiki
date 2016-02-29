@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [correct data loss scenario with tiered storage feature](wiki/mv-tiered-recovery-log) - February 29, 2016
 *  [establish release capable of processing expiry encoded keys](wiki/mv-expiry-fallback) - February 2, 2016
 *  [correct race condition that leads to segfault](wiki/mv-startup-segfault) - January 7, 2016
 *  [long overdue cleanup of Makefile](wiki/mv-make-makeover) - January 4, 2016
