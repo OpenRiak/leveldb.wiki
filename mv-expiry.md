@@ -27,11 +27,11 @@ Expiry is a modular component to leveldb.  This is to allow Basho to provide dif
 <table>
 <tr><th>Option</th><th>Usage</th></tr>
 <tr><td>m_ExpiryEnabled</td>
-<td>**true**:  enable expiry features, <br>**false**:  disable expiry (which will cause expired keys that leveldb has not physically removed via compaction to appear again)</td></tr>
+<td><b>true</b>:  enable expiry features, <br><b>false</b>:  disable expiry (which will cause expired keys that leveldb has not physically removed via compaction to appear again)</td></tr>
 <tr><td>m_ExpiryMinutes</td>
-<td>**zero**:  no expiry based upon key age<br>**_number_**: minutes after a key is last written that it expires (logically deletes)</td></tr>
-<tr><td>m_WholeFileExpiry</td><td>**false**:  expired keys only removed via normal leveldb compaction _(keys existing prior to m_ExpiryMinutes being set are not removed)_<br>
-**true**:  entire .sst table files deleted without key by key scan _(keys existing prior to m_ExpiryMinutes being set assumed to be expired)_
+<td><b>zero</b>:  no expiry based upon key age<br><b>number</b>: minutes after a key is last written that it expires (logically deletes)</td></tr>
+<tr><td>m_WholeFileExpiry</td><td><b>false</b>:  expired keys only removed via normal leveldb compaction <i>(keys existing prior to m_ExpiryMinutes being set are not removed)</i><br>
+<b>true</b>:  entire .sst table files deleted without key by key scan <i>(keys existing prior to m_ExpiryMinutes being set assumed to be expired)</i>
 </table>
 
 
