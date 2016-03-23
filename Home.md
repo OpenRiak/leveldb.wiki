@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [basic expiry](wiki/mv-expiry) - March 23, 2016
 *  [correct data loss scenario with tiered storage feature](wiki/mv-tiered-recovery-log) - February 29, 2016
 *  [establish release capable of processing expiry encoded keys](wiki/mv-expiry-fallback) - February 2, 2016
 *  [correct race condition that leads to segfault](wiki/mv-startup-segfault) - January 7, 2016
