@@ -8,17 +8,17 @@
 
 Customers and Basho product marketing have requested automated, background expiry of leveldb data.  These feature requests divide into two distinct categories:  defining object expiry and managing the expired data.  The two feature categories are independent, and different customers have requested a different mix of the two.
 
-This branch contains only the most basic feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
+This branch contains only the most basic expiry feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
 
 At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all expiry code currently in two repositories will end up within the single, basho/leveldb open source repository.
 
 ### Branch features
 
-Global expiry, a.k.a. Time To Live (TTL) expiry:  leveldb tracks the last write/update of a key.  This last write date is then compared to the m_ExpiryMinutes option setting.  If the key's last write time is older than m_ExpiryMinutes, leveldb will treat the key as if deleted.  leveldb's delete treatment is immediate for user requests for the key.  leveldb's physical removal of the key and value from the .sst table files will occur some time later as part of leveldb's normal compaction processing.
+Global expiry, a.k.a. Time To Live (TTL) expiry:  leveldb tracks the last write/update of a key.  This last write date is then compared to the m_ExpiryMinutes option setting.  If the key's last write time is older than m_ExpiryMinutes, leveldb will treat the key as if deleted.  leveldb's delete treatment is immediate for user requests for the key.  leveldb's physical removal of the key and its value from the .sst table files will occur some time later as part of leveldb's normal compaction processing.
 
-Explicit expiry:  leveldb tracks an explicit expiry timestamp provide by the user.  leveldb treats the key as deleted once the timestamp is current.  Again, leveldb physically removes the key and its value some time later during normal compaction processing.  _Note:_  The explicit expiry feature is only active if the m_ExpiryMinutes is not zero _(this is bad, likely going to create independent control flag m_ExpiryEnabled)_
+Explicit expiry:  leveldb tracks an explicit expiry timestamp provide by the user.  leveldb treats the key as deleted once the timestamp is current.  Again, leveldb physically removes the key and its value some time later during normal compaction processing.
 
-Whole file expiry:  The setting m_WholeFiles _(likely rename to m_WholeFileExpiry)_ enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  Data that exists prior to expiry being enabled is assumed to be as old as the oldest tracked expiry key in the file.  If no key in a file contains an expiry time, the oldest tracked key in the database is used as a proxy for age of the file. 
+Whole file expiry:  The setting m_WholeFileExpiry enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  Data that exists prior to expiry being enabled is assumed to be as old as the oldest tracked expiry key in the file.  If no key in a file contains an expiry time, the oldest tracked key in the database is used as a proxy for age of the file. 
 
 ### Expiry usage
 
@@ -43,6 +43,7 @@ Also, one option within leveldb::Options overrules all expiry settings:
 </table>
 
 is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb databases that contain Riak's internal data.  Riak's internal databases must be independent of end user expiry settings.
+
 ## Branch Description
 
 ### db/db_impl.cc / db/db_impl.h
