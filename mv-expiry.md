@@ -27,7 +27,9 @@ Expiry is a modular component to leveldb.  This is to allow Basho to provide dif
 <table>
 <tr><th>Option</th><th>Usage</th></tr>
 <tr><td>m_ExpiryEnabled</td>
-<td>true:  enable expiry features, <br>false:  disable expiry (which will cause expired keys that leveldb has not physically removed yet via compaction to appear again)</td></tr>
+<td>true:  enable expiry features, <br>false:  disable expiry (which will cause expired keys that leveldb has not physically removed via compaction to appear again)</td></tr>
+<tr><td>m_ExpiryMinutes</td>
+<td>zero:  No expiry based upon key age<br>number: minutes after a key is last written that it expires (logically deletes)</td></tr>
 </table>
 
 
