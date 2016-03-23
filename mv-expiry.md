@@ -42,7 +42,7 @@ Also, one option within leveldb::Options overrules all expiry settings:
 <b>false:</b> expiry options function as described</td></tr>
 </table>
 
-is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb databases that contain Riak's internal data.  Riak's internal database must be independent of end user expiry settings.
+is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb databases that contain Riak's internal data.  Riak's internal databases must be independent of end user expiry settings.
 ## Branch Description
 
 ### db/db_impl.cc / db/db_impl.h
