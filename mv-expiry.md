@@ -18,6 +18,8 @@ Global expiry, a.k.a. Time To Live (TTL) expiry:  leveldb tracks the last write/
 
 Explicit expiry:  leveldb tracks an explicit expiry timestamp provide by the user.  leveldb treats the key as deleted once the timestamp is current.  Again, leveldb physically removes the key and its value some time later during normal compaction processing.  _Note:_  The explicit expiry feature is only active if the m_ExpiryMinutes is not zero _(this is bad, likely going to create independent control flag m_ExpiryEnabled)_
 
+Whole file expiry:  The setting m_WholeFiles _(likely rename to m_WholeFileExpiry)_ enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  Data that exists prior to expiry being enabled is assumed to be as old as the oldest tracked expiry key in the file.  If no key in a file contains an expiry time, the oldest tracked key in the database is used as a proxy for age of the file. 
+
 ## Branch Description
 
 ### db/db_impl.cc / db/db_impl.h
