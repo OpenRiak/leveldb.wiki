@@ -34,7 +34,15 @@ Expiry is a modular component to leveldb.  This is to allow Basho to provide dif
 <b>true</b>:  entire .sst table files deleted without key by key scan <i>(keys existing prior to m_ExpiryMinutes being set assumed to be expired)</i>
 </table>
 
+Also, one option within leveldb::Options overrules all expiry settings:
 
+<table>
+<tr><th>Option</th><th>Usage</th></tr>
+<tr><td>is_internal_db</td><td><b>true:</b> all expiry options disabled<br>
+<b>false:</b> expiry options function as described</td></tr>
+</table>
+
+is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb databases that contain Riak's internal data.  Riak's internal database must be independent of end user expiry settings.
 ## Branch Description
 
 ### db/db_impl.cc / db/db_impl.h
