@@ -25,11 +25,9 @@ Whole file expiry:  The setting m_WholeFiles _(likely rename to m_WholeFileExpir
 Expiry is a modular component to leveldb.  This is to allow Basho to provide different feature sets between its open source and enterprise edition products.  The leveldb::Options object contains pointer to the default leveldb::Expiry object.  The options controlling expiry are within the leveldb::Options->leveldb::Expiry object.  The options are:
 
 <table>
-<tr>
-<th>Option</th>
-<th>Usage</th>
-</tr>
-<tr><td>m_ExpiryEnabled</td><td>blah</td></tr>
+<tr><th>Option</th><th>Usage</th></tr>
+<tr><td>m_ExpiryEnabled</td>
+<td>true:  enable expiry features, <br>false:  disable expiry (which will cause expired keys that leveldb has not physically removed yet via compaction to appear again)</td></tr>
 </table>
 
 
