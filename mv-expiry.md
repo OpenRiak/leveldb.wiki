@@ -20,6 +20,19 @@ Explicit expiry:  leveldb tracks an explicit expiry timestamp provide by the use
 
 Whole file expiry:  The setting m_WholeFiles _(likely rename to m_WholeFileExpiry)_ enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  Data that exists prior to expiry being enabled is assumed to be as old as the oldest tracked expiry key in the file.  If no key in a file contains an expiry time, the oldest tracked key in the database is used as a proxy for age of the file. 
 
+### Expiry usage
+
+Expiry is a modular component to leveldb.  This is to allow Basho to provide different feature sets between its open source and enterprise edition products.  The leveldb::Options object contains pointer to the default leveldb::Expiry object.  The options controlling expiry are within the leveldb::Options->leveldb::Expiry object.  The options are:
+
+<table>
+<tr>
+<th>Option</th>
+<th>Usage</th>
+</tr>
+<tr><td>m_ExpiryEnabled</td><td>blah</td></tr>
+</table>
+
+
 ## Branch Description
 
 ### db/db_impl.cc / db/db_impl.h
