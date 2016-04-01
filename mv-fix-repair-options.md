@@ -16,4 +16,4 @@ Basho added the tiered storage feature to Google's original leveldb implementati
 
 ## Branch Description
 
-### db/db_impl.cc / db/db_impl.h
+### eleveldb repository:  c_src/eleveldb.cc
