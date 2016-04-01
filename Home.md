@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [leveldb repair options in eleveldb](wiki/mv-fix-repair-options) - April 1, 2016
 *  [basic expiry](wiki/mv-expiry) - March 23, 2016
 *  [correct data loss scenario with tiered storage feature](wiki/mv-tiered-recovery-log) - February 29, 2016
 *  [establish release capable of processing expiry encoded keys](wiki/mv-expiry-fallback) - February 2, 2016
