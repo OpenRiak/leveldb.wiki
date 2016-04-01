@@ -17,3 +17,5 @@ Basho added the tiered storage feature to Google's original leveldb implementati
 ## Branch Description
 
 ### eleveldb repository:  c_src/eleveldb.cc
+
+The eleveldb_repair() function is supposed to pass a populated leveldb::Options structure to leveldb's RepairDB function.  The Erlang layer already passes the values needed to populate leveldb::Options as argv[1].  The bug is that a fold() operation to convert argv[1] into Options values did not exist.  One line of code to call fold() for conversion of argv[1] to leveldb::Options now exists.
