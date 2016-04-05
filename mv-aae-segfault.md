@@ -34,6 +34,10 @@ MoveTask::DoWork() passes all iterator seek and move requests directly to leveld
 
 MoveTask::DoWork() did test whether or not the iterator had reached the end of key space before initiating a prefetch.  A deadlock condition occurred because necessary state flags were inconsistent with MoveTask::DoWork() not initiating a prefetch upon reaching the end of key space.  Setting the state flag m_PrefetchStarted to false avoids the deadlock.  This flag informs MoveTask::DoWork() that no prefetch operation is pending.
 
+### eleveldb repository:  test/iterators.erl
+
+This Eunit test now includes additional steps that will fail both of the previous problems, but succeed due to this branch.
+
 ### eleveldb repository:  c_src/build_deps.sh
 
 This change is unrelated to the iterator bug.  This is subtle script correction that allows the script operate properly on Solaris platforms.
