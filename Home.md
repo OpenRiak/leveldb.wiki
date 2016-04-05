@@ -5,6 +5,7 @@
 
 # Branches  
 
+*  [eleveldb prefetch iterator lock-up (segfault)](wiki/mv-aae-segfault) - April 2, 2016
 *  [leveldb repair options in eleveldb](wiki/mv-fix-repair-options) - April 1, 2016
 *  [basic expiry](wiki/mv-expiry) - March 23, 2016
 *  [correct data loss scenario with tiered storage feature](wiki/mv-tiered-recovery-log) - February 29, 2016
