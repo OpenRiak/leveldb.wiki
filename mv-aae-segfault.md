@@ -33,3 +33,7 @@ The third block previously retrieved the prefetch data, which might actually be 
 MoveTask::DoWork() passes all iterator seek and move requests directly to leveldb.  It executes on eleveldb worker threads.  Upon completion of the leveldb iterator calls, MoveTask::DoWork() uses atomic operations to negotiate the method of delivering data to Erlang scheduler threads.  If the worker thread has data before the Erlang scheduler thread requests the data, the worker thread does nothing in anticipation that the scheduler thread will later retrieve the data directly from the MoveTask object.  If the worker thread finishes after the Erlang scheduler thread, the worker thread must send the data to Erlang via Erlang's messaging protocol.  In this latter case, the worker thread will also initiate a prefetch of the next key.
 
 MoveTask::DoWork() did test whether or not the iterator had reached the end of key space before initiating a prefetch.  A deadlock condition occurred because necessary state flags were inconsistent with MoveTask::DoWork() not initiating a prefetch upon reaching the end of key space.  Setting the state flag m_PrefetchStarted to false avoids the deadlock.  This flag informs MoveTask::DoWork() that no prefetch operation is pending.
+
+### eleveldb repository:  c_src/build_deps.sh
+
+This change is unrelated to the iterator bug.  This is subtle script correction that allows the script operate properly on Solaris platforms.
