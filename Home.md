@@ -57,3 +57,5 @@
 *  [+S x:x in Riak for 20 to 80% increase](wiki/riak-tuning-1) - August 7, 2013 **Updated April 6, 2014 for Riak 2.0**
 *  [Repair notes](wiki/repair-notes) - July 23, 2013
 *  [perf_dump tool](wiki/perf_dump) - June 18, 2013
+
+_" ... breadcrumbs to memories lost in beer ..."_  April 9, 2016
