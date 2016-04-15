@@ -5,6 +5,8 @@
 
 # Branches  
 
+*  [2nd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-aae-iterator-hang) - April 15, 2016
+*  [timed grooming fix, then disabled](wiki/mv-timed-grooming2) - April 15, 2016
 *  [eleveldb prefetch iterator lock-up (segfault)](wiki/mv-aae-segfault) - April 2, 2016
 *  [leveldb repair options in eleveldb](wiki/mv-fix-repair-options) - April 1, 2016
 *  [basic expiry](wiki/mv-expiry) - March 23, 2016
