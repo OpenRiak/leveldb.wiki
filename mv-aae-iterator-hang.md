@@ -8,5 +8,7 @@
 
 _This is a discussion of changes made to eleveldb, Basho's Erlang to leveldb interface.  Tradition is to place changes to either in this wiki._
 
+This is a continuation of previous work here:  https://github.com/basho/leveldb/wiki/mv-aae-segfault
+
 
 ## Branch Description
