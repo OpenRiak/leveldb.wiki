@@ -1,7 +1,7 @@
 ## Status
 
 * merged to master - 
-* code complete - March 22, 2016
+* code complete - May 3, 2016
 * development started - February 8, 2016
 
 ## History / Context
@@ -10,7 +10,7 @@ Customers and Basho product marketing have requested automated, background expir
 
 This branch contains only the most basic expiry feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
 
-At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all expiry code currently in two repositories will end up within the single, basho/leveldb open source repository.
+At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all basic expiry code currently in two repositories will end up within the single, basho/leveldb open source repository.
 
 ### Branch features
 
@@ -43,6 +43,11 @@ Also, one option within leveldb::Options overrules all expiry settings:
 </table>
 
 is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb databases that contain Riak's internal data.  Riak's internal databases must be independent of end user expiry settings.
+
+### Design concept
+
+Basho's expiry feature is a subtle enhancement to Google's original delete mechanism within leveldb.  Therefore it is helpful to first detail how Google's original delete mechanism functions.
+
 
 ## Branch Description
 
