@@ -46,9 +46,9 @@ is_internal_db is a Riak specific option.  Riak sets it true to mark leveldb dat
 
 ### Design concept
 
-Basho's expiry feature is a subtle enhancement to Google's original delete mechanism within leveldb.  Therefore it is helpful to first detail how Google's original delete mechanism functions.
+Basho's expiry feature is a subtle enhancement to Google's original delete mechanism.  Therefore it is helpful to first detail how Google's original delete mechanism functions.
 
-The user passes leveldb a key and value for object for every object written into leveldb.  leveldb wraps the user's key with internal metadata, creating an "internal key".  leveldb formats the internal key as follows:
+The user passes leveldb a key and value for every object written into leveldb.  leveldb wraps the user's key with internal metadata, creating an "internal key".  leveldb formats the internal key as follows:
 
 * user's key
 * leveldb key sequence number
@@ -56,14 +56,14 @@ The user passes leveldb a key and value for object for every object written into
 
 leveldb combines the sequence number and type byte into one 8 byte value directly following the key.  This allows leveldb to only have to track the size of the entire internal key.  The size of the user's key is implied by simple math:  internal key size minus 8 bytes.
 
-Google's implementation only defines two types for the type byte:  Value and Delete.  An object that has a valid key and value is a Value type.  An object that the user deleted, has only the user's key and is a Delete type.  "Tombstone" is the common term used to describe a deleted object.
+Google's implementation only defines two types for the type byte:  Value and Delete.  An object that has a valid key and value is a Value type.  An object that the user deleted, has only the user's key and is a Delete type.  "Tombstone" is a common term used to describe a deleted object.
 
 leveldb writes every update to a given user's key into the database (a Riak vnode), whether the update be a Value or a Delete.  leveldb considers only the the most recent update to key when returning the key's value to the user via a Get operation or iterator operation.  leveldb's compaction cycles gradually remove older updates (versions) of the same key.  If the most recent update is a "tombstone", the tombstone stays in the database until it gradually reaches the highest level within leveldb's .sst table files.  Only then may leveldb remove the tombstone without concern for an older update becoming available to Get and iterate operations.
 
 Basho's expiry code makes the Value versus Delete distinction dynamic.  The type byte has two additional definitions:  WriteTime and ExplicitExpiry.  Get and iterator operations now look at the most recent update to a key and make the following decisions dynamically:
 
 <table>
-<tr><th>type byte</th><th>Get operation</th><th>iterator operation</th></tr>
+<tr><th>type byte</th><th>Get operation<br>returns</th><th>iterator operation<br>returns</th></tr>
 <tr><td>Value</td><td>object's value</td><td>object's value</td></tr>
 <tr><td>Delete</td><td>Not Found error</td><td>key skipped</td></tr>
 <tr><td>WriteTime</td>
