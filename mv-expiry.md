@@ -58,7 +58,14 @@ leveldb combines the sequence number and type byte into one 8 byte value directl
 
 Google's implementation only defines two types for the type byte:  Value and Delete.  An object that has a valid key and value is a Value type.  An object that the user deleted, has only the user's key and is a Delete type.  "Tombstone" is the common term used to describe a deleted object.
 
-leveldb writes every update to a given user's key into its database, whether the update be a Value or a Delete.  leveldb considers only the the most recent update to key when returning the key's value to the user via a Get operation or iterator operation.  leveldb's compaction cycles gradually remove older updates (versions) of the same key.  If the most recent update is a "tombstone", the tombstone stays in the database until it gradually reaches the highest level within leveldb's .sst table files.  Only then may leveldb remove the tombstone without concern for an older update becoming available to Get and iterate operations.
+leveldb writes every update to a given user's key into the database (a Riak vnode), whether the update be a Value or a Delete.  leveldb considers only the the most recent update to key when returning the key's value to the user via a Get operation or iterator operation.  leveldb's compaction cycles gradually remove older updates (versions) of the same key.  If the most recent update is a "tombstone", the tombstone stays in the database until it gradually reaches the highest level within leveldb's .sst table files.  Only then may leveldb remove the tombstone without concern for an older update becoming available to Get and iterate operations.
+
+Basho's expiry code makes the Value versus Delete distinction dynamic.  The type byte has two additional definitions:  WriteTime and ExplicitExpiry.  Get and iterator operations now look at the most recent update to a key and make the following decisions dynamically:
+
+<table>
+<tr><th>type byte</th><th>Get operation</th><th>iterator operation</th></tr>
+<tr><td>Value</td></tr>
+</table>
 
 ## Branch Description
 
