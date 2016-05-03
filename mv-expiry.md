@@ -74,10 +74,11 @@ Basho's expiry code makes the Value versus Delete distinction dynamic.  The type
       <td>now &lt; expiry date<br>object's value<br>else key skipped</td></tr>
 </table>
 
-Basho's expiry code therefore needs an expiry date as part of the key.
+Basho's expiry code therefore needs an expiry date value as part of the key.  The expiry date value is only present when the type byte is WriteTime or ExplicitExpiry.  The resulting leveldb internal key is therefore:
+
 * user's key
 * leveldb key sequence number
-* maybe an 8 byte expiry value
+* maybe an 8 byte expiry date value
 * leveldb key type byte
 
 ## Branch Description
