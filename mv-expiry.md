@@ -67,11 +67,11 @@ Basho's expiry code makes the Value versus Delete distinction dynamic.  The type
 <tr><td>Value</td><td>object's value</td><td>object's value</td></tr>
 <tr><td>Delete</td><td>Not Found error</td><td>key skipped</td></tr>
 <tr><td>WriteTime</td>
-      <td>now \%lt; (expiry date + expiry_minutes)<br>object's value<br>else Not Found error</td>
-      <td>now \< (expiry date + expiry_minutes)<br>object's value<br>else key skipped</td></tr>
+      <td>now &lt; (expiry date + expiry_minutes)<br>object's value<br>else Not Found error</td>
+      <td>now &lt; (expiry date + expiry_minutes)<br>object's value<br>else key skipped</td></tr>
 <tr><td>ExplicitExpiry</td>
-      <td>now \< expiry date<br>object's value<br>else Not Found error</td>
-      <td>now \< expiry date<br>object's value<br>else key skipped</td></tr>
+      <td>now &lt; expiry date<br>object's value<br>else Not Found error</td>
+      <td>now &lt; expiry date<br>object's value<br>else key skipped</td></tr>
 </table>
 
 Basho's expiry code therefore needs an expiry date as part of the key.
