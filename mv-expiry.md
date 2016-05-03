@@ -8,17 +8,17 @@
 
 Customers and Basho product marketing have requested automated, background expiry of leveldb data.  These feature requests divide into two distinct categories:  defining object expiry and managing the expired data.  The two feature categories are independent, and different customers have requested a different mix of the two.
 
-This branch contains only the most basic expiry feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
+This branch contains only the most basic expiry feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the future branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
 
-At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all basic expiry code currently in two repositories will end up within the single, basho/leveldb open source repository.
+At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all basic expiry code currently split across the leveldb and leveldb_ee repositories will end up within the single, basho/leveldb open source repository.
 
 ### Branch features
 
-Global expiry, a.k.a. Time To Live (TTL) expiry:  leveldb tracks the last write/update of a key.  This last write date is then compared to the m_ExpiryMinutes option setting.  If the key's last write time is older than m_ExpiryMinutes, leveldb will treat the key as if deleted.  leveldb's delete treatment is immediate for user requests for the key.  leveldb's physical removal of the key and its value from the .sst table files will occur some time later as part of leveldb's normal compaction processing.
+Global expiry, a.k.a. Time To Live (TTL) expiry:  leveldb tracks the last write/update of a key.  This last write date is then compared to the new "expiry_minutes" option setting.  If the key's last write time is older than expiry_minutes, leveldb will treat the key as if deleted.  leveldb's delete treatment is immediate for user requests for the key.  leveldb's physical removal of the key and its value from the .sst table files will occur some time later as part of leveldb's normal compaction processing.
 
 Explicit expiry:  leveldb tracks an explicit expiry timestamp provide by the user.  leveldb treats the key as deleted once the timestamp is current.  Again, leveldb physically removes the key and its value some time later during normal compaction processing.
 
-Whole file expiry:  The setting m_WholeFileExpiry enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  Data that exists prior to expiry being enabled is assumed to be as old as the oldest tracked expiry key in the file.  If no key in a file contains an expiry time, the oldest tracked key in the database is used as a proxy for age of the file. 
+Whole file expiry:  The setting "whole_file_expiry" enables leveldb to quickly erase entire .sst table files instead of executing a key by key compaction processing when all keys in the .sst table file expire.  _Note:_  All keys within the .sst table file must be expiry type keys.  Any single non-expiry key disables whole file expiry for that .sst table file. 
 
 ### Expiry usage
 
@@ -26,12 +26,12 @@ Expiry is a modular component to leveldb.  This is to allow Basho to provide dif
 
 <table>
 <tr><th>Option</th><th>Usage</th></tr>
-<tr><td>m_ExpiryEnabled</td>
-<td><b>true</b>:  enable expiry features, <br><b>false</b>:  disable expiry (which will cause expired keys that leveldb has not physically removed via compaction to appear again)</td></tr>
-<tr><td>m_ExpiryMinutes</td>
-<td><b>zero</b>:  no expiry based upon key age<br><b>number</b>: minutes after a key is last written that it expires (logically deletes)</td></tr>
-<tr><td>m_WholeFileExpiry</td><td><b>false</b>:  expired keys only removed via normal leveldb compaction <i>(keys existing prior to m_ExpiryMinutes being set are not removed)</i><br>
-<b>true</b>:  entire .sst table files deleted without key by key scan <i>(keys existing prior to m_ExpiryMinutes being set assumed to be expired)</i>
+<tr><td>expiry_enabled</td>
+<td><b>true</b>:  enable expiry features, <br><b>false</b>:  disable expiry (expired keys that leveldb has not physically removed will reappear)</td></tr>
+<tr><td>expiry_minutes</td>
+<td><b>zero</b>: write time not added to keys written, existing write time keys do not expire,<br><b>number</b>: minutes after a key is last written that it expires (logically deletes)</td></tr>
+<tr><td>whole_file_expiry</td><td><b>false</b>:  expired keys only removed via normal leveldb compaction<br>
+<b>true</b>:  entire .sst table files deleted without key by key scan</tr>
 </table>
 
 Also, one option within leveldb::Options overrules all expiry settings:
