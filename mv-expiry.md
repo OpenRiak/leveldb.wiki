@@ -137,3 +137,15 @@ IsExpiryKey() and ExtractExpiry() are two new accessor routines for identifying 
 
 The LookupKey object is used by the Get() API call.  It passes the desired key for retrieval to the various functions that search the write buffers and .sst table files.  It now will also pass an optional KeyMetaData that the search functions can populate with a key's expiry metadata.  The LookupKey object is traditionally passed to the search routines as a "const" object.  Therefore the metadata object must be marked mutable to allow it to be set while the rest of the object is protected.
 
+### db/memtable.cc and db/memtable.h
+
+The memtable files govern the write buffers that initially store incoming objects from Put and Write operations.  This code contains updates to support populating KeyMetaData information during Get and iterate operations.  It also supports dynamic deletion of expiry enabled objects via the MemTableCallback() API from the expiry module.
+
+### db/repair.cc
+
+Repair contains updates to various calls previously discussed.  Its key new function is to populate the expiry metadata values of the FileMetaData object (used by leveldb's internal and saved manifest).  The .sst table file's counters section holds the needed expiry metadata values.
+
+### db/version_edit.cc
+
+The VersionEdit routines were modified previously to support the encoding and decoding of expiry metadata values between the file manifest and the runtime manifest.  The previous work created the possibility of rolling back an expiry enabled leveldb release to the previous release without data loss.  The changes in this branch simply switch the default actions from non-expiry enabled to expiry enabled.  The old AddFile() routine remains in the code as a reference for the next few releases.
+
