@@ -145,7 +145,16 @@ The memtable files govern the write buffers that initially store incoming object
 
 Repair contains updates to various calls previously discussed.  Its key new function is to populate the expiry metadata values of the FileMetaData object (used by leveldb's internal and saved manifest).  The .sst table file's counters section holds the needed expiry metadata values.
 
-### db/version_edit.cc
+### db/version_edit.cc and db/version_edit_test.cc
 
 The VersionEdit routines were modified previously to support the encoding and decoding of expiry metadata values between the file manifest and the runtime manifest.  The previous work created the possibility of rolling back an expiry enabled leveldb release to the previous release without data loss.  The changes in this branch simply switch the default actions from non-expiry enabled to expiry enabled.  The old AddFile() routine remains in the code as a reference for the next few releases.
 
+### db/version_set.cc
+
+The .sst table file search routines use the Saver structure to return the value of a key found during Get operations.  It now has the additional Option and LookupKey fields to support expiry features.  The Option structure provides access to the optional expiry module.  The LookupKey object carries the KeyMetaData object that can optionally return expiry metadata values as part of the Get response.
+
+The SaveValue() function performs the actual comparison of a potential key to the desired key.  If the keys match, SaveValue() then evaluates the key's type.  The code includes a call to the expiry module's KeyRetirementCallback() routine to dynamically evaluate the delete status of an expiry enabled key.
+
+VersionSet::NeighborCompactionQuiet() previously assumed it would never be called against the highest level (config::kNumLevels - 1).  That is no longer true due to a change in VersionSet::Finalize().  This change handles the new exception.
+
+VersionSet::Finalize() previously analyzed levels 0 through config::kNumLevels -2 (0 to 5).  It was looking for source levels that would compact to the next level, level+1.  The highest level, level 6, was never a source.  With whole file expiry, the highest level could be the source of a compaction (actually a file delete, not a compaction).
