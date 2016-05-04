@@ -173,4 +173,12 @@ A WriteBatch is an alternative to a single object Put operation.  A WriteBatch a
 
 WriteBatch's internal class WriteBatch::Handler requires a value type (Value, WriteTime, ExplicitExpiry) and expiry date value.  This supports moving expiry enabled keys from the batch into the write buffer (see meltable.cc).  WriteBatch::Put() contains updates to build memtable keys that contain expiry metadata.
 
-### expiry_ee.cc (currently in leveldb_ee repository)
+### expiry_ee.cc (currently in private leveldb_ee repository)
+
+The ExpiryModuleEE class implements the six virtual functions declared in the open source include/leveldb/expiry.h file.  The callbacks exist to support dynamic delete decisions of single keys and entire files.
+
+MemTableInserterCallback() will modify a plain Write operation into an expiry enabled WriteTime key when the proper expiry options are set.  This allows the user to establish WriteTime expiry completely via settings.  No API calls need to be upgraded.
+
+KeyRetirementCallback() is the backbone of the dynamic delete logic.  It evaluates the current options, key type, and time of day to decide if a key is valid or deleted.
+
+TableBuilderCallback()
