@@ -131,3 +131,9 @@ KeyRetirement's new dropped and expired counters are for LOG and performance cou
 
 ### db/dbformat.h
 
+This file is essential to the expiry changes.  Its changes create an intended seamless integration of traditional Value and Delete keys with the new WriteTime and ExplicitExpiry keys.  The ValueType enum is therefore now exposed for API usage via the leveldb/options.h header file, i.e. moved from this internal header file to the public header file.
+
+IsExpiryKey() and ExtractExpiry() are two new accessor routines for identifying expiry enabled keys and extracting their expiry value.
+
+The LookupKey object is used by the Get() API call.  It passes the desired key for retrieval to the various functions that search the write buffers and .sst table files.  It now will also pass an optional KeyMetaData that the search functions can populate with a key's expiry metadata.  The LookupKey object is traditionally passed to the search routines as a "const" object.  Therefore the metadata object must be marked mutable to allow it to be set while the rest of the object is protected.
+
