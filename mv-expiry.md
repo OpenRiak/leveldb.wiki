@@ -107,6 +107,27 @@ WriteLevel0Table() uses the new VersionEdit function AddFile2() instead of the o
 
 BackgroundCall2() now supports routing the worker thread to either normal compaction or full file delete expiry.
 
-(Other changes following BackgroundCall2() are of the same nature as previously discussed so not repeated here.)
+_(Other changes following BackgroundCall2() are of the same nature as previously discussed so not repeated here.)_
 
 DBImpl::Get() and DBImpl::Put() operation now support a new, optional KeyMetaData structure.  This structure allows user routines to pass non-default expiry information (such as explicit expiry dates or write time values from previous vnodes during migrations) to and from leveldb.
+
+class DBImpl previously used "private:" to prevent access to its internal routines.  This practice lead to the creation of many TEST_ routines.  The internal routines now have "protected:" status.  This allows a derived class to access the internal routines for the purposes of unit tests.
+
+### db/db_iter.cc and db/db_iter.h
+
+The database iterator object needs access to any expiry module to properly filter expired objects during an iteration.  Therefore NewDbIterator() has a new parameter for the expiry object.
+
+When DBIter has an expiry object, it will call expiry's KeyRetirementCallback() to dynamically delete any potentially expired objects.
+
+### db/db_test.cc
+
+Various API calls of db_test were updated in support of expiry changes.  However there are no new tests related to expiry.
+
+### db/dbformat.cc
+
+The KeyRetirement object is now expiry aware.  If an expiry module exists, it is called as part of the key retirement logic.  KeyRetirement is part of building level 0 files and all compaction operations.  The added call to expiry's KeyRetirementCallback() enables the dynamic deletion of expiry keys when appropriate.
+
+KeyRetirement's new dropped and expired counters are for LOG and performance counter uses.
+
+### db/dbformat.h
+
