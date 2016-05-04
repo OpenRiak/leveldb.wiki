@@ -149,7 +149,7 @@ Repair contains updates to various calls previously discussed.  Its key new func
 
 The VersionEdit routines were modified previously to support the encoding and decoding of expiry metadata values between the file manifest and the runtime manifest.  The previous work created the possibility of rolling back an expiry enabled leveldb release to the previous release without data loss.  The changes in this branch simply switch the default actions from non-expiry enabled to expiry enabled.  The old AddFile() routine remains in the code as a reference for the next few releases.
 
-### db/version_set.cc
+### db/version_set.cc and db/version_set.h
 
 The .sst table file search routines use the Saver structure to return the value of a key found during Get operations.  It now has the additional Option and LookupKey fields to support expiry features.  The Option structure provides access to the optional expiry module.  The LookupKey object carries the KeyMetaData object that can optionally return expiry metadata values as part of the Get response.
 
@@ -162,4 +162,8 @@ VersionSet::Finalize() previously analyzed levels 0 through config::kNumLevels -
 Finalize now has sets a "no_move" parameter if it selects an aggressive delete compaction.  This fixes a semi-unrelated bug.  Aggressive delete compactions need to actually run a full key-by-key compaction to potential remove delete keys and free disk space.  The recent enabling of whole file move compactions bypassed the key-by-key work making aggressive delete useless.  This new flag makes sure an aggressive delete compaction is processed key-by-key.  There is a side benefit to expiry.  A key-by-key compaction counts expired keys that must remain in the file as tombstones as "deletes".  Therefore setting up a potential aggressive delete compaction to move the keys one level closer to full removal.
 
 Finalize will also call the expiry module when no regular or aggressive delete compactions exist for a level.  The expiry module may spot whole files that leveldb can delete entirely without a key-by-key compaction scan.
+
+VersionSet::PickCompaction() now supports two types of compaction actions:  key-by-key and whole file delete.  The existing code path is mildly adjusted as needed.
+
+VersionSet::IsTrivialMove() contains the important fix to disable move operations when the intended compaction is due to aggressive delete specifically needing a key-by-key compaction.
 
