@@ -157,4 +157,9 @@ The SaveValue() function performs the actual comparison of a potential key to th
 
 VersionSet::NeighborCompactionQuiet() previously assumed it would never be called against the highest level (config::kNumLevels - 1).  That is no longer true due to a change in VersionSet::Finalize().  This change handles the new exception.
 
-VersionSet::Finalize() previously analyzed levels 0 through config::kNumLevels -2 (0 to 5).  It was looking for source levels that would compact to the next level, level+1.  The highest level, level 6, was never a source.  With whole file expiry, the highest level could be the source of a compaction (actually a file delete, not a compaction).
+VersionSet::Finalize() previously analyzed levels 0 through config::kNumLevels -2 (0 to 5).  It was looking for source levels that would compact to the next level, level+1.  The highest level, level 6, was never a source.  With whole file expiry, the highest level could be the source of a compaction (actually a file delete, not a compaction).  The main loop is adjusted according.  There are other key changes in Finalize().
+
+Finalize now has sets a "no_move" parameter if it selects an aggressive delete compaction.  This fixes a semi-unrelated bug.  Aggressive delete compactions need to actually run a full key-by-key compaction to potential remove delete keys and free disk space.  The recent enabling of whole file move compactions bypassed the key-by-key work making aggressive delete useless.  This new flag makes sure an aggressive delete compaction is processed key-by-key.  There is a side benefit to expiry.  A key-by-key compaction counts expired keys that must remain in the file as tombstones as "deletes".  Therefore setting up a potential aggressive delete compaction to move the keys one level closer to full removal.
+
+Finalize will also call the expiry module when no regular or aggressive delete compactions exist for a level.  The expiry module may spot whole files that leveldb can delete entirely without a key-by-key compaction scan.
+
