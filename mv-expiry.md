@@ -167,3 +167,10 @@ VersionSet::PickCompaction() now supports two types of compaction actions:  key-
 
 VersionSet::IsTrivialMove() contains the important fix to disable move operations when the intended compaction is due to aggressive delete specifically needing a key-by-key compaction.
 
+### db/write_batch.cc, db/write_batch_internal.h, db/write_batch_test.cc, and include/leveldb/write_batch.h
+
+A WriteBatch is an alternative to a single object Put operation.  A WriteBatch allows the user to group one or more Write and Delete operations into a single operation, similar to a relational database's transaction commit.  The WriteBatch class contains some expiry looking functions from a previous release.  Those functions were prototype in nature and never live.  The new Put interface utilizes the KeyMetaData as an optional mechanism for supplying explicit expiry metadata values.
+
+WriteBatch's internal class WriteBatch::Handler requires a value type (Value, WriteTime, ExplicitExpiry) and expiry date value.  This supports moving expiry enabled keys from the batch into the write buffer (see meltable.cc).  WriteBatch::Put() contains updates to build memtable keys that contain expiry metadata.
+
+### expiry_ee.cc (currently in leveldb_ee repository)
