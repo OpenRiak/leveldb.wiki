@@ -181,4 +181,11 @@ MemTableInserterCallback() will modify a plain Write operation into an expiry en
 
 KeyRetirementCallback() is the backbone of the dynamic delete logic.  It evaluates the current options, key type, and time of day to decide if a key is valid or deleted.
 
-TableBuilderCallback()
+TableBuilderCallback() watches the stream of keys during a compaction to properly create expiry metadata that becomes part of the .sst table file's counter section.  The eSstCountDeleteKey counter is the only one of these used at runtime.  The other three exist solely to allow repair to quickly rebuild the manifest entries for this file.
+
+MemTableCallback() is a wrapper to KeyRetirementCallback().  It simply reformats the supplied key.
+
+CompactionFinalizeCallback() is concerned with whole file deletes.  It is called from two places.  When called from VersionSet::Finalize(), it responds with whether or not there is at least one file on the given level that is eligible for full file delete.  When called from DBImpl::BackgroundExpiry, it responds with every file on a level that is eligible for full file delete.
+
+DBImpl::BackgroundExpiry() this routine takes a list of files from CompactionFinalizeCallback() then manages of applying the list to manifest.  It also requests a delete of those files if they are not in use.
+
