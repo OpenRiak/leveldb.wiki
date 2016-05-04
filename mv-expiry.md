@@ -83,4 +83,30 @@ Basho's expiry code therefore needs an expiry date value as part of the key.  Th
 
 ## Branch Description
 
-### db/db_impl.cc / db/db_impl.h
+Note:  As of this writing, the final decision to make the branch fully open source has not occurred.  Therefore three metadata values appear throughout the discussion below as "opaque values":  expiry1, expiry2, and expiry3.  Their names will change to something useful if/when open sourced.
+
+### db/builder.cc
+
+Minor changes to keep up with expiry extension.  BuildTable()'s KeyRetirement object now needs a third parameter in its initializer.  The Options object contains the Expiry object that KeyRetirement's routines may or may not reference.  BuildTable() now sets the new expiry1, expiry2, and expiry3 data within FileMetaData object for newly built table.
+
+### db/c.cc and db/c_test.c
+
+The C language interface, db/c.cc, is updated to support the optional KeyMetaData parameter for Put, Get, and iterate operations.  Likewise the test program for the C interface db/c_test.c now supports and verifies the C usage of KeyMetaData.
+
+### db/db_impl.cc and db/db_impl.h
+
+The CompactionState object has new member objects for tracking expiry metavalues (expiry1, expiry2, and expiry3).  CompactionState now has a constructor to ensure the expiry values are in a useful state since there is no guarantee any particular compaction will set some or all of the values.
+
+SanitizeOptions() provides a defense against expiry getting accidentally applied to Riak's metadata databases.  The metadata databases have the Option flag "is_internal_db" set.  SanitizeOptions() removes any expiry setting when that flag is seen set.
+
+There was a dead parameter bg_compaction_scheduled_ discovered during the expiry work.  It is now removed.  Its removal has no material value to the expiry changes.  Just house cleaning.
+
+In DBImpl::RecoverLogFile(), the call to WriteBatchInternal::InsertInto() has an Options object as a new third parameter.  This gives InsertInto() the opportunity to perform expiry related work as needed.
+
+WriteLevel0Table() uses the new VersionEdit function AddFile2() instead of the original AddFile().  AddFile2() supports the new expiry metadata values.
+
+BackgroundCall2() now supports routing the worker thread to either normal compaction or full file delete expiry.
+
+(Other changes following BackgroundCall2() are of the same nature as previously discussed so not repeated here.)
+
+DBImpl::Get() and DBImpl::Put() operation now support a new, optional KeyMetaData structure.  This structure allows user routines to pass non-default expiry information (such as explicit expiry dates or write time values from previous vnodes during migrations) to and from leveldb.
