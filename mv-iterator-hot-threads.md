@@ -12,3 +12,6 @@ eleveldb's iterator objects, MoveItems, are reusable.  MoveItems communicate th
 
 Prior to merging eleveldb's hot threads with leveldb's hot threads, only eleveldb's code supported the resubmit() property.  The support required an extra five lines of code within the thread loop routine.  Unfortunately, leveldb had two thread loop routines.  Only one of the two received the extra five lines during the merge.  This branch adds the five lines supporting the resubmit() property to leveldb's second thread loop.
 
+## Branch Description
+
+### db/version_set.cc
