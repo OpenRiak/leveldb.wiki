@@ -14,4 +14,10 @@ Prior to merging eleveldb's hot threads with leveldb's hot threads, only eleveld
 
 ## Branch Description
 
-### db/version_set.cc
+### util/hot_threads.cc
+
+Five code lines from HotThread::ThreadRoutine() now also exist in QueueThread::QueueThreadRoutine().  The block of code begins with "if (submission->resubmit())".
+
+The long term problem is that these two thread routines exist in parallel to address a race condition.  Proper defensive code would eliminate the need for such parallel routines.  Item #2 in leveldb's github issue #181 addresses replacement logic that will possibly remove the need for the QueueThreadRoutine():
+
+   [leveldb issue #181](https://github.com/basho/leveldb/issues/181)
