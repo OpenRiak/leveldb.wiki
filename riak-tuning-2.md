@@ -6,5 +6,6 @@ leveldb added thread naming when running Linux.  This allowed direct viewing of 
 
 The obvious solution was to use Erlang's "+sbwt" parameter to lower the busy wait spin time.  Performance results with both "+sbwt none" and "+sbwt very_small" tended to actually reduce overall throughput. Some workload and/or disk arrays benefitted from "+sbwt", but not in a consistent manner to generically recommend using "+sbwt".
 
-The "+S" parameter was consistently equal or better compared defaults.  Recommendation is reduce "+S x:x" by one for every six logic CPUs in the server, e.g.  24 logical CPUs use "+S 20:20", 12 logical CPUs use "+S 10:10", etc.
+The "+S" parameter was consistently equal or better compared to Erlang defaults.  The recommendation is reduce "+S x:x" by one for every six logic CPUs in the server, e.g. 24 logical CPUs use "+S 20:20", 12 logical CPUs use "+S 10:10", etc.  Throughputs could increase as much as 25%. Often latencies in the 95% and worst case scenarios decreased 10 to 50%.
 
+The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to control its latencies.  But that the entire CPU infrastructure does not need to be dedicated to Erlang.  Implicitly reserving CPU resources via "+S" for threads and process that are independent of Erlang's schedulers can increase total system throughput.
