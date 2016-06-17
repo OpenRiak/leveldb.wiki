@@ -1,4 +1,4 @@
-## Summary
+## "+S" to counter Erlang "busy wait"
 
 leveldb added thread naming when running on Linux operating systems.  This allowed direct viewing of thread activity via the command line tool "top", e.g. "top -H -p $(pgrep beam)".  The shock was that leveldb and its Erlang interface eleveldb used very little CPU time.  Erlang scheduler threads ran a constant 75 to 95% of each CPU's time (Erlang release R16B02).  A quick review with linux's "perf top" tool showed that 10 to 30% of the total server time was spent in the Erlang routine "scheduler_wait".
 
