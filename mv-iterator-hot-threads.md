@@ -6,7 +6,7 @@
 
 ## History / Context
 
-This fix is independent of recent other iterator hang corrections.  This fix deals with an iterator specific code within Basho's hot threads feature.  The iterator specific code was only partial ported when the eleveldb hot threads code and leveldb hot threads code merged.
+This fix is independent of recent other iterator hang corrections.  This fix deals with iterator specific code within Basho's hot threads feature.  The iterator specific code was only partial ported when the eleveldb hot threads code and leveldb hot threads code merged.
 
 eleveldb's iterator objects, MoveItems, are reusable.  MoveItems communicate the reuse desire to the hot threads logic via the resubmit() property.  When resubmit() returns true, hot threads executes the same task again immediately.  This is how eleveldb's iterators implement prefetch iterations (read of next iterator key/value in background while Erlang processes the current key/value).
 
