@@ -6,6 +6,11 @@ The performance tests mentioned below were duplicate in 2016 and resulted in the
 
 The short answer is NUMA has very little to do with performance variances below.  It is Erlang's busy wait logic.  "+S" adjustment is still the best generic solution ("+sbwt" only works here and there).  Recommendation is reduce "+S x:x" by one for every six logic CPUs in the server, e.g.  24 logical CPUs use "+S 20:20", 12 logical CPUs use "+S 10:10", etc.
 
+Original conclusions disputed because:
+- yes "+S 12:12" faster than default "+S 24:24"
+- but "+S 20:20" even faster than "+S 12:12"
+
+NUMA may have an impact, but the Erlang busy wait appears to be the critical factor in these tests.
 
 ## Summary:
 
