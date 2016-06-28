@@ -93,7 +93,7 @@ The original development of leveldb expiry had code in both leveldb_ee and level
 
 ### db/builder.cc
 
-Minor changes to keep up with expiry extension.  BuildTable()'s KeyRetirement object now needs a third parameter in its initializer.  The Options object contains the Expiry object that KeyRetirement's routines may or may not reference.  BuildTable() now sets the new expiry1, expiry2, and expiry3 data within FileMetaData object for newly built table.
+Minor changes to keep up with expiry extension.  BuildTable()'s KeyRetirement object now needs a third parameter in its initializer.  The Options object contains the Expiry object that KeyRetirement's routines may or may not reference.  BuildTable() now sets the new exp_write_low, exp_write_high, and exp_explicit_high data within FileMetaData object for newly built table.
 
 ### db/c.cc and db/c_test.c
 
@@ -101,7 +101,7 @@ The C language interface, db/c.cc, is updated to support the optional KeyMetaDat
 
 ### db/db_impl.cc and db/db_impl.h
 
-The CompactionState object has new member objects for tracking expiry metavalues (expiry1, expiry2, and expiry3).  CompactionState now has a constructor to ensure the expiry values are in a useful state since there is no guarantee any particular compaction will set some or all of the values.
+The CompactionState object has new member objects for tracking expiry metavalues (exp_write_low, exp_write_high, and exp_explicit_high).  CompactionState now has a constructor to ensure the expiry values are in a useful state since there is no guarantee any particular compaction will set some or all of the values.
 
 SanitizeOptions() provides a defense against expiry getting accidentally applied to Riak's metadata databases.  The metadata databases have the Option flag "is_internal_db" set.  SanitizeOptions() removes any expiry setting when that flag is seen set.
 
