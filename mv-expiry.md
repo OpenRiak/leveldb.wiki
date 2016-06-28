@@ -83,6 +83,10 @@ Basho's expiry code therefore needs a timestamp as part of the key.  The expiry 
 
 The timestamp is the time the key/value pair was written for WriteTime expiry.  The timestamp is the exact time to expire the key/value pair for ExplicitExpiry.
 
+### Open Source versus Enterprise Edition build maintenance
+
+The leveldb's build_detect_platform script now contains logic to detect if the Enterprise Edition directory leveldb_ee exists, i.e. leveldb/leveldb_ee.  leveldb_ee is a **private git submodule** that only exists in the build tree when creating an Enterprise Edition build.  The source files of leveldb_ee become part of the build_detect_platform's output file (build_config.mk) when the subdirectory/submodule exists.  build_detect_platform substitutes the stubs directory in place of leveldb_ee when building the open source version.  Only one directory's files, leveldb_ee or stubs, are used in any build.
+
 ## Branch Description
 
 Note:  As of this writing, the final decision to make the branch fully open source has not occurred.  Therefore three metadata values appear throughout the discussion below as "opaque values":  expiry1, expiry2, and expiry3.  Their names will change to something useful if/when open sourced.
