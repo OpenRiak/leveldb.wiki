@@ -10,7 +10,7 @@ Customers and Basho product marketing have requested automated, background expir
 
 This branch contains only the most basic expiry feature infrastructure.  Future branches will contain the more Riak centric features based upon the requests.  Not all of the future branches will be open sourced.  The non-open source branches, or portions of branches, will exist in the private basho/leveldb_ee repository ("ee" for enterprise edition).
 
-At the time of this writing, portions of the basic infrastructure are not open sourced.  That is likely to change.  So the discussion here assumes all basic expiry code currently split across the leveldb and leveldb_ee repositories will end up within the single, basho/leveldb open source repository.
+The discussion here presents the basic expiry code that is within the basho/leveldb open source repository.
 
 ### Branch features
 
