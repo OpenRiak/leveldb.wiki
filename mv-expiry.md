@@ -85,13 +85,11 @@ The timestamp is the time the key/value pair was written for WriteTime expiry.  
 
 ### Open Source versus Enterprise Edition build maintenance
 
-The leveldb's build_detect_platform script now contains logic to detect if the Enterprise Edition directory leveldb_ee exists, i.e. leveldb/leveldb_ee.  leveldb_ee is a **private git submodule** that only exists in the build tree when creating an Enterprise Edition build.  The source files of leveldb_ee become part of the build_detect_platform's output file (build_config.mk) when the subdirectory/submodule exists.  build_detect_platform substitutes the stubs directory in place of leveldb_ee when building the open source version.  Only one directory's files, leveldb_ee or stubs, are used in any build.
+The leveldb's build_detect_platform script now contains logic to detect if the Enterprise Edition directory leveldb_ee exists, i.e. leveldb/leveldb_ee.  leveldb_ee is a **private git submodule** that only exists in the build tree when creating an Enterprise Edition build.  The source files of leveldb_ee become part of the build_detect_platform's output file (build_config.mk) when the subdirectory/submodule exists.  build_detect_platform substitutes the leveldb_os directory in place of leveldb_ee when building the open source version.  Only one directory's files, leveldb_ee or leveldb_os, are used in any build.
 
-The original development of leveldb expiry had code in both leveldb_ee and stubs.  Hence the above paragraph was important.  By the time the code merged to the develop branch, the decision was to have basic expiry (as presented here) be an open source feature.  The split between leveldb_ee and stubs will likely return for Riak's bucket based expiry.
+The original development of leveldb expiry had code in both leveldb_ee and leveldb_os.  Hence the above paragraph was important.  By the time the code merged to the develop branch, the decision was to have basic expiry (as presented here) be an open source feature.  The split between leveldb_ee and stubs will likely return for Riak's bucket based expiry.
 
 ## Branch Description
-
-Note:  As of this writing, the final decision to make the branch fully open source has not occurred.  Therefore three metadata values appear throughout the discussion below as "opaque values":  expiry1, expiry2, and expiry3.  Their names will change to something useful if/when open sourced.
 
 ### db/builder.cc
 
