@@ -67,19 +67,21 @@ Basho's expiry code makes the Value versus Delete distinction dynamic.  The type
 <tr><td>Value</td><td>object's value</td><td>object's value</td></tr>
 <tr><td>Delete</td><td>Not Found error</td><td>key skipped</td></tr>
 <tr><td>WriteTime</td>
-      <td>now &lt; (expiry date + expiry_minutes)<br>object's value<br>else Not Found error</td>
-      <td>now &lt; (expiry date + expiry_minutes)<br>object's value<br>else key skipped</td></tr>
+      <td>now &lt; (write date + expiry_minutes)<br>object's value<br>else Not Found error</td>
+      <td>now &lt; (write date + expiry_minutes)<br>object's value<br>else key skipped</td></tr>
 <tr><td>ExplicitExpiry</td>
       <td>now &lt; expiry date<br>object's value<br>else Not Found error</td>
       <td>now &lt; expiry date<br>object's value<br>else key skipped</td></tr>
 </table>
 
-Basho's expiry code therefore needs an expiry date value as part of the key.  The expiry date value is only present when the type byte is WriteTime or ExplicitExpiry.  The resulting leveldb internal key is therefore:
+Basho's expiry code therefore needs a timestamp as part of the key.  The expiry date value is only present when the type byte is WriteTime or ExplicitExpiry.  The resulting leveldb internal key is therefore:
 
 * user's key
 * leveldb key sequence number
-* maybe an 8 byte expiry date value
+* maybe an 8 byte timestamp
 * leveldb key type byte
+
+The timestamp is the time the key/value pair was written for WriteTime expiry.  The timestamp is the exact time to expire the key/value pair for ExplicitExpiry.
 
 ## Branch Description
 
@@ -171,7 +173,7 @@ VersionSet::IsTrivialMove() contains the important fix to disable move operation
 
 A WriteBatch is an alternative to a single object Put operation.  A WriteBatch allows the user to group one or more Write and Delete operations into a single operation, similar to a relational database's transaction commit.  The WriteBatch class contains some expiry looking functions from a previous release.  Those functions were prototype in nature and never live.  The new Put interface utilizes the KeyMetaData as an optional mechanism for supplying explicit expiry metadata values.
 
-WriteBatch's internal class WriteBatch::Handler requires a value type (Value, WriteTime, ExplicitExpiry) and expiry date value.  This supports moving expiry enabled keys from the batch into the write buffer (see meltable.cc).  WriteBatch::Put() contains updates to build memtable keys that contain expiry metadata.
+WriteBatch's internal class WriteBatch::Handler requires a value type (Value, WriteTime, ExplicitExpiry) and expiry date value.  This supports moving expiry enabled keys from the batch into the write buffer (see memtable.cc).  WriteBatch::Put() contains updates to build memtable keys that contain expiry metadata.
 
 ### expiry_ee.cc (currently in private leveldb_ee repository)
 
