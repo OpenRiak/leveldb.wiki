@@ -20,10 +20,6 @@ Features:
 
 - leveldb API support for non-Riak applications to set and read both write-time expiry and explicit timestamp expiry information
 
-- Riak specific:  the expiry options apply to all leveldb instances in a multi-backend configuration
-
-- Riak specific:  key/value objects transferred via handoff, multi-datacenter replication, or rebuilt by read repair/AAE have their write-time expiry restarted.
-
 ## Future Features
 
 - Riak specific:  selection of expiry options based upon Riak Buckets and Bucket Types
@@ -37,6 +33,12 @@ Features:
 ## Known Bugs / Limitations
 
 - Google's original block cache code does not actively release cached file blocks for closed or deleted .sst table files.  This behavior makes leveldb appear to have a memory leak as files quietly expire but memory footprint increases to its configured maximum (configured in leveldb::Options).
+
+- Riak specific:  key/value objects transferred via handoff, multi-datacenter replication, or rebuilt by read repair/AAE have their write-time expiry restarted.
+
+- Riak specific:  the expiry options apply to all leveldb instances in a multi-backend configuration
+
+- Riak TS specific:  the prepared eleveldb.so patch files do **NOT** work with Riak TS
 
 ## Example configurations
 
