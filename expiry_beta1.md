@@ -10,6 +10,8 @@
 
 This beta release contains the most basic, most rudimentary set of object expiry features.  The release is for **not for production**.  There exists the possibility that this new code could unintentionally delete data records that need to not be deleted.  Basho is making this code available for experimental work and preproduction feedback.
 
+The leveldb expiry beta 1 applies the expiry metadata to all newly written data objects.  There are no Riak level options to enable / disable expiry by object.  The C/C++ API does allow specification of non-expiry, write-time expiry, and explicit timestamp expiry during object write operations.
+
 Features:
 
 - global leveldb expiry of key/value objects based upon the last update of the object (write-time expiry)
@@ -135,7 +137,6 @@ When the patch is installed, the LevelDB LOG files will report that version expi
 <pre>
     2016/07/05-18:42:50.544293 7ffaaf3b1700             Version: expiry_beta1
 </pre>
-
 
 
 
