@@ -20,6 +20,9 @@ Features:
 
 - leveldb API support for non-Riak applications to set and read both write-time expiry and explicit timestamp expiry information
 
+[Detailed design notes are found here.](https://github.com/basho/leveldb/wiki/mv-expiry)
+
+
 ## Future Features
 
 - Riak specific:  selection of expiry options based upon Riak Buckets and Bucket Types
@@ -70,10 +73,6 @@ Features:
         ]}
     ].
 </pre>
-
-## Other resources
-
-- Design notes:  https://github.com/basho/leveldb/wiki/mv-expiry
 
 ## Prebuilt patches for Riak eleveldb.so
 
