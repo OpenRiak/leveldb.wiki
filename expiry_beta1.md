@@ -68,6 +68,76 @@ Features:
         ]}
     ].
 </pre>
+
 ## Other resources
 
 - Design notes:  https://github.com/basho/leveldb/wiki/mv-expiry
+
+## Prebuilt patches for Riak:
+
+## Patch eleveldb.so
+
+If a package upgrade is not possible in your environment, the LevelDB shared library can be patched.
+
+Do *not* apply the eleveldb.so patch to Riak TS, it will prevent it functioning correctly.
+
+* [Debian 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_debian6.tar.gz)
+* [Debian 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_debian7.tar.gz)
+* [Fedora 19](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_fedora19.tar.gz)
+* [FreeBSD 9](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_freebsd9.2.tar.gz)
+* [OS X 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_osx10.8.tar.gz)
+* [RHEL 5](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel5.tar.gz)
+* [RHEL 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel6.tar.gz)
+* [RHEL 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel7.tar.gz)
+* [SLES 11](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_sles11.tar.gz)
+* [SmartOS 1.8](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_smartos1.8.tar.gz)
+* [SmartOS 13.1](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_smartos13.1.tar.gz)
+* [Solaris 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_solaris10.tar.gz)
+* [Ubuntu Lucid](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuLucid.tar.gz)
+* [Ubuntu Precise](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuPrecise.tar.gz)
+* [Ubuntu Trusty](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuTrusty.tar.gz)
+
+
+### Installation and Removal Instructions
+
+This patch contains natively compiled code. The `eleveldb.so` file must be installed to the eleveldb priv directory and cannot be added to basho-patches.
+
+By default, this directory is in the following locations per OS:
+
+* RHEL/CentOS - `/usr/lib64/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`,
+* Debian/Ubuntu - `/usr/lib/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`,
+* Solaris - `/opt/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`,
+* SmartOS - `/opt/local/lib/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`,
+* FreeBSD - `/usr/local/lib/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`,
+* On other platforms it may be `/usr/lib/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`.
+
+
+#### To install this patch, on each node in the cluster you must:
+
+1.   Stop the node: `riak stop`.
+2.   Change to the eleveldb priv directory (similar to `/usr/lib64/riak/lib/eleveldb-2.1.10-0-g0537ca9/priv/`)
+3.   Rename the original leveldb library ( `eleveldb.so`) to `eleveldb.so.orig`.
+4.   Copy the provided `eleveldb.so` to the directory and verify correct permissions.
+5.   If possible, verify that the md5 sum of the `eleveldb.so` located in the eleveldb priv directory is correct.
+6.   Start the node: `riak start`.
+
+
+#### To back out of this patch, on each node in the cluster you must:
+
+1.   Stop the node: `riak stop`.
+2.   Remove the patched `eleveldb.so` file from the eleveldb priv directory.
+3.   Rename `eleveldb.so.orig` to `eleveldb.so`.
+4.   Start the node: `riak start`.
+
+
+### Verifying the Patch Installation
+
+When the patch is installed, the LevelDB LOG files will report that version expiry_beta1 is installed. The LOG files for each running vnode will have a log line similar to the following:
+
+<pre>
+    2016/07/05-18:42:50.544293 7ffaaf3b1700             Version: expiry_beta1
+</pre>
+
+
+
+
