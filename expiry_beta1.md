@@ -20,6 +20,10 @@ Features:
 
 - leveldb API support for non-Riak applications to set and read both write-time expiry and explicit timestamp expiry information
 
+- Riak specific:  the expiry options apply to all leveldb instances in a multi-backend configuration
+
+- Riak specific:  key/value objects transferred via handoff, multi-datacenter replication, or rebuilt by read repair/AAE have their write-time expiry restarted.
+
 ## Future Features
 
 - Riak specific:  selection of expiry options based upon Riak Buckets and Bucket Types
@@ -27,6 +31,8 @@ Features:
 - Riak specific:  Riak client access to write time and explicit timestamp metadata supporting expiry
 
 - Riak specific:  logging and/or archiving of expired objects and/or whole files expired
+
+- Riak specific:  write time and explicit expiry metadata propagated by handoff, replication, and repair operations
 
 ## Known Bugs / Limitations
 
@@ -50,8 +56,17 @@ Features:
 
     opts.expiry_module.assign(expiry);
 
-- Riak users:
+- Riak users' advanced.config:
+  **Note:**  for beta, advanced.config contains the expiry options.  Future releases will have the options within riak.conf like other eleveldb/leveldb options.
 
-
+    [
+        {eleveldb, [
+           {expiry_enabled, true},
+           {expiry_minutes, 21},
+           {whole_file_expiry, true}
+        ]}
+    ].
 
 ## Other resources
+
+- Design notes:  
