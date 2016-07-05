@@ -41,7 +41,7 @@ Features:
 ## Example configurations
 
 - leveldb C/C++ API users:
-
+<pre>
     #include "leveldb/options.h"
     #include "leveldb_os/expiry_os.h"
 
@@ -55,10 +55,11 @@ Features:
     expiry->whole_file_expiry=true;
 
     opts.expiry_module.assign(expiry);
+</pre>
 
 - Riak users' advanced.config:
   **Note:**  for beta, advanced.config contains the expiry options.  Future releases will have the options within riak.conf like other eleveldb/leveldb options.
-
+<pre>
     [
         {eleveldb, [
            {expiry_enabled, true},
@@ -66,7 +67,7 @@ Features:
            {whole_file_expiry, true}
         ]}
     ].
-
+</pre>
 ## Other resources
 
-- Design notes:  
+- Design notes:  https://github.com/basho/leveldb/wiki/mv-expiry
