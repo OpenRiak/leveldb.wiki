@@ -73,9 +73,7 @@ Features:
 
 - Design notes:  https://github.com/basho/leveldb/wiki/mv-expiry
 
-## Prebuilt patches for Riak:
-
-## Patch eleveldb.so
+## Prebuilt patches for Riak eleveldb.so
 
 If a package upgrade is not possible in your environment, the LevelDB shared library can be patched.
 
@@ -128,7 +126,6 @@ By default, this directory is in the following locations per OS:
 2.   Remove the patched `eleveldb.so` file from the eleveldb priv directory.
 3.   Rename `eleveldb.so.orig` to `eleveldb.so`.
 4.   Start the node: `riak start`.
-
 
 ### Verifying the Patch Installation
 
