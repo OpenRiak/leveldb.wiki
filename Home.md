@@ -11,6 +11,7 @@
 
 # Branches  
 
+*  [hot backup](wiki/mv-hot-backup) - July 7, 2016
 *  [3rd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-iterator-hot-threads) - June 16, 2016
 *  [2nd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-aae-iterator-hang) - April 15, 2016
 *  [timed grooming fix, then disabled](wiki/mv-timed-grooming2) - April 15, 2016
