@@ -26,6 +26,8 @@ The external trigger is the creation of the file /etc/riak/backup_now.  leveldb 
 
 The user has a choice once /etc/riak/backup_now disappears:  either leave the backup in place, or copy the backup elsewhere and remove the copy from the production system.  
 
+Restated:  the /etc/riak/backup_now file is a one-shot trigger.  The user creates it.  leveldb performs one backup of all open databases.  leveldb erases the file.  Nothing happens again until the user creates the file again.
+
 ### Backup actions
 
 Basho's leveldb hot backup manages up to six backup images.  The hot backup creates a series of directories within each leveldb database (Riak vnode):  backup, backup.0, backup.1, backup.2, backup.3, backup.4, and backup.5.  Each new backup request renames the existing directories to next higher number, deleting the old backup.5, and placing the new backup in directory "backup".  Tiered storage configurations have the same directories on both the fast and slow tier.
