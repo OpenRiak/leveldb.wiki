@@ -22,34 +22,35 @@ The semaphore based correction to the race condition was an expedient solution. 
 The following code is from leveldb's util/hot_threads.cc (release tag 2.0.22), routine HotThreadPool::Submit():
 
 <pre>
-      else if (OkToQueue)                                                                                                       
-        {                                                                                                                         
-            item->m_QueueStart=Env::Default()->NowMicros();                                                                       
-                                                                                                                                  
-            // no waiting threads, put on backlog queue                                                                           
-            {                                                                                                                     
-                SpinLock lock(&m_QueueLock);                                                                                      
-                inc_and_fetch(&m_WorkQueueAtomic);                                                                                
-                m_WorkQueue.push_back(item);                                                                                      
-            }                                                                                                                     
-                                                                                                                                  
-            // to address race condition, thread might be waiting now                                                             
-            FindWaitingThread(NULL, true);                                                                                        
-                                                                                                                                  
-            // to address second race condition, send in QueueThread                                                              
-            //   (thread not likely good on OSX)                                                                                  
-            if (m_QueueThread.m_ThreadGood)                                                                                       
-            {                                                                                                                     
-                ret_val=sem_post(m_QueueThread.m_SemaphorePtr);                                                                   
-                if (0!=ret_val)                                                                                                   
-                {                                                                                                                 
-                    syslog(LOG_ERR, "sem_post failed in HotThreadPool::Submit [%d, %m]",                                          
-                           errno);                                                                                                
-                    gPerfCounters->Inc(ePerfThreadError);                                                                         
-                }   // if                                                                                                         
-            }   // if                                                                                                             
-                                                                                                                                  
-            IncWorkQueued();                                                                                                      
-            ret_flag=true;                                                                                                        
-        }   // else if                                       
+        else if (OkToQueue)
+        {
+            item->m_QueueStart=Env::Default()->NowMicros();
+
+            // no waiting threads, put on backlog queue
+            {
+                SpinLock lock(&m_QueueLock);
+                inc_and_fetch(&m_WorkQueueAtomic);
+                m_WorkQueue.push_back(item);
+            }
+
+            // to address race condition, thread might be waiting now
+            FindWaitingThread(NULL, true);
+
+            // to address second race condition, send in QueueThread
+            //   (thread not likely good on OSX)
+            if (m_QueueThread.m_ThreadGood)
+            {
+                ret_val=sem_post(m_QueueThread.m_SemaphorePtr);
+                if (0!=ret_val)
+                {
+                    syslog(LOG_ERR, "sem_post failed in HotThreadPool::Submit [%d, %m]",
+                           errno);
+                    gPerfCounters->Inc(ePerfThreadError);
+                }   // if
+            }   // if
+
+            IncWorkQueued();
+            ret_flag=true;
+        }   // else if
+
 </pre>
