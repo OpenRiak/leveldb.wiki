@@ -27,22 +27,23 @@ The following code is from leveldb's util/hot_threads.cc (release tag 2.0.22), r
         {
             // Execution here means no worker thread is available
             //  and work task should be queued for first available
+            { 
+                /** NOTE: proposed fix goes here **/
 
-            /** NOTE: proposed fix goes here **/
+                item->m_QueueStart=Env::Default()->NowMicros();
 
-            item->m_QueueStart=Env::Default()->NowMicros();
-
-            // no waiting threads, put on backlog queue
-            {
-                SpinLock lock(&m_QueueLock);
-                inc_and_fetch(&m_WorkQueueAtomic);
-                m_WorkQueue.push_back(item);
+                // no waiting threads, put on backlog queue
+                {
+                    SpinLock lock(&m_QueueLock);
+                    inc_and_fetch(&m_WorkQueueAtomic);
+                    m_WorkQueue.push_back(item);
+                }
             }
-
-            /** NOTE:  code from here down eliminated by proposed fix **/
 
             // to address race condition, thread might be waiting now
             FindWaitingThread(NULL, true);
+
+            /** NOTE:  code from here down eliminated by proposed fix **/
 
             // to address second race condition, send in QueueThread
             //   (thread not likely good on OSX)
