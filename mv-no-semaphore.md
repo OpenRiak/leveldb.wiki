@@ -25,6 +25,8 @@ The following code is from leveldb's util/hot_threads.cc (release tag 2.0.22), r
         /** NOTE: this code executes on the Erlang scheduler threads **/
         else if (OkToQueue) 
         {
+            /** NOTE: proposed fix goes here **/
+
             // Execution here means no worker thread is available
             //  and work task should be queued for first available
             item->m_QueueStart=Env::Default()->NowMicros();
@@ -54,7 +56,7 @@ And its race partner in HotThread::ThreadRoutine() within the same source file:
         //  (but retest queue before sleep due to race condition)
         else
         {
-            MutexLock lock(&m_Mutex);
+            MutexLock lock(&m_Mutex); // each worker has an independent m_Mutex
 
             m_DirectWork=NULL; // safety
 
@@ -78,4 +80,6 @@ The previous fix has the independent QueueThread, which is semaphore based, be a
 ### Proposed new fix
 
 * eliminate all code related to the QueueThread
-* 
+* in the Submit() routine (first code block), lock the thread specific mutex of only the first worker thread
+
+The first worker thread now replaces the QueueThread.  The race condition still exists between the Erlang thread and all but the first worker thread.  The Erlang thread and first worker thread can only access the work queue in a synchronized fashion.  This guarantees that the at least one thread, the first worker thread, will eventually see the work item when it finishes its current task.  Yes, there might be another worker thread that could process the task sooner.  But synchronizing only one thread is far more efficient than synchronizing all threads to cover this possible, but unlikely race condition.
