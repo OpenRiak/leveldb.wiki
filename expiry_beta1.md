@@ -86,7 +86,7 @@ Do *not* apply the eleveldb.so patch to Riak TS.  This patch will prevent Riak T
 
 * [Debian 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian6.tar.gz)
 * [Debian 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian7.tar.gz)
-* [Fedora 19]()https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_fedora19.tar.gz
+* [Fedora 19](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_fedora19.tar.gz)
 * [FreeBSD 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_freebsd10.tar.gz)
 * [FreeBSD 9](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_freebsd9.2.tar.gz)
 * [OS X 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_osx10.8.tar.gz)
