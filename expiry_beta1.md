@@ -37,6 +37,8 @@ Features:
 
 ## Known Bugs / Limitations
 
+**WARNING:**  This code changes the format of keys within the .sst table files and the .sst table file meta data within leveldb's MANIFEST file.  Only recent releases of leveldb prior to this beta release are capable of safely reading the new format (specifically eleveldb and leveldb tags 2.0.22).  If you use this expiry release and then desire to fallback to a prior release, you need 2.0.22 if you are want to retain test data from expiry_beta1.
+
 - Google's original block cache code does not actively release cached file blocks for closed or deleted .sst table files.  This behavior makes leveldb appear to have a memory leak as files quietly expire but memory footprint increases to its configured maximum (configured in leveldb::Options).
 
 - Riak specific:  key/value objects transferred via handoff, multi-datacenter replication, or rebuilt by read repair/AAE have their write-time expiry restarted.
@@ -149,6 +151,5 @@ Source code is available from both the basho/eleveldb and basho/leveldb reposito
 ## Feedback
 
 Please send all feedback to riak-users@lists.basho.com (or matthewv@basho.com if necessary).
-
 
 
