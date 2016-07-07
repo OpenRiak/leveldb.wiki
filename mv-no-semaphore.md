@@ -22,8 +22,11 @@ The semaphore based correction to the race condition was an expedient solution. 
 The following code is from leveldb's util/hot_threads.cc (release tag 2.0.22), routine HotThreadPool::Submit():
 
 <pre>
-        else if (OkToQueue)
+        /** NOTE: this code executes on the Erlang scheduler threads **/
+        else if (OkToQueue) 
         {
+            // Execution here means no worker thread is available
+            //  and work task should be queued for first available
             item->m_QueueStart=Env::Default()->NowMicros();
 
             // no waiting threads, put on backlog queue
@@ -40,17 +43,39 @@ The following code is from leveldb's util/hot_threads.cc (release tag 2.0.22), r
             //   (thread not likely good on OSX)
             if (m_QueueThread.m_ThreadGood)
             {
-                ret_val=sem_post(m_QueueThread.m_SemaphorePtr);
-                if (0!=ret_val)
-                {
-                    syslog(LOG_ERR, "sem_post failed in HotThreadPool::Submit [%d, %m]",
-                           errno);
-                    gPerfCounters->Inc(ePerfThreadError);
-                }   // if
+                 ....
             }   // if
-
-            IncWorkQueued();
-            ret_flag=true;
-        }   // else if
-
 </pre>
+
+And its race partner in HotThread::ThreadRoutine() within the same source file:
+<pre>
+        /** NOTE:  this code executes on the independent worker threads **/
+        // no work found, attempt to go into wait state
+        //  (but retest queue before sleep due to race condition)
+        else
+        {
+            MutexLock lock(&m_Mutex);
+
+            m_DirectWork=NULL; // safety
+
+            // only wait if we are really sure no work pending
+            if (0==m_Pool.m_WorkQueueAtomic)
+            {
+                // yes, thread going to wait. set available now.
+                m_Available=1;
+                m_Condition.Wait();
+            }    // if
+</pre>
+
+It is conceivable, and possible to simulate via adding sleep() statements, that:
+
+* an Erlang thread executing the first block of code begins the "else if (OkToQueue)" section because no worker threads were available
+* before the Erlang thread reaches the line "inc_and_fetch(&m_WorkQueueAtomic);", all worker threads complete their current task and reach the "m_Condition.Wait()" in the second block of code.
+* the worker threads have no stimulus to pick up the queued work task.  The work task is only picked up after a subsequent task enters the hot threads and completes.  The worker thread's completion actions will then notice something on the work queue and execute it.
+
+The previous fix has the independent QueueThread, which is semaphore based, be also notified of something added to the work queue.  
+
+### Proposed new fix
+
+* eliminate all code related to the QueueThread
+* 
