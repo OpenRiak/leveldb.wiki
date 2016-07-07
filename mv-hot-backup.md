@@ -32,15 +32,14 @@ Basho's leveldb hot backup manages up to six backup images.  The hot backup crea
 
 hot backup then creates a parallel directory structure for the sst_? directories within the "backup" directory.  This completes the setup phase.
 
-Next hot backup:
+hot backup then:
 
 * momentarily pauses Write operations to ensure the secondary write buffer completely flushes to disk (if it exists),
-* requests current write buffer disk flush, notes leveldb's sequence number at this point, and releases Write lock,
+* requests current write buffer disk flush, notes leveldb's sequence number at this point, and enables Write operations,
 * requests a leveldb snapshot (after write buffer flushes), and updates the snapshot based upon the saved sequence number,
 * creates a MANIFEST file and CURRENT file in the backup directory based upon the snapshot,
-* creates hard links in backup directory's sst_? to needed .sst files in live sst_? directories,
-* and copies LOG and LOG.old file as is to backup directory (LOG may contain events beyond backup time frame).
-
+* creates hard links in backup directory's sst_? directories to needed .sst files in live sst_? directories,
+* and copies LOG and LOG.old file "as is" to backup directory (LOG may contain events beyond backup initiated time).
 
 ### Limitations
 
