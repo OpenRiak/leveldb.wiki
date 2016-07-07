@@ -80,7 +80,7 @@ Features:
 
 If a package upgrade is not possible in your environment, the LevelDB shared library can be patched.
 
-Do *not* apply the eleveldb.so patch to Riak TS, it will prevent it functioning correctly.
+Do *not* apply the eleveldb.so patch to Riak TS.  This patch will prevent Riak TS from functioning.
 
 * [Debian 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian6.tar.gz)
 * [Debian 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian7.tar.gz)
@@ -138,5 +138,12 @@ When the patch is installed, the LevelDB LOG files will report that version expi
 <pre>
     2016/07/05-18:42:50.544293 7ffaaf3b1700             Version: expiry_beta1
 </pre>
+
+## Source code
+
+Source code is available from both the basho/eleveldb and basho/leveldb repositories at github.com.  The tag expiry_beta1 is set within both repositories to mark the source code related to this beta test.  Explicit links for tar.gz download are:
+
+[basho/leveldb](https://github.com/basho/leveldb/archive/expiry_beta1.tar.gz)
+[basho/eleveldb](https://github.com/basho/eleveldb/archive/expiry_beta1.tar.gz)
 
 
