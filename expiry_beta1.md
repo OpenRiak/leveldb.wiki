@@ -143,7 +143,7 @@ When the patch is installed, the LevelDB LOG files will report that version expi
 
 Source code is available from both the basho/eleveldb and basho/leveldb repositories at github.com.  The tag expiry_beta1 is set within both repositories to mark the source code related to this beta test.  Explicit links for tar.gz download are:
 
-[basho/leveldb](https://github.com/basho/leveldb/archive/expiry_beta1.tar.gz)
-[basho/eleveldb](https://github.com/basho/eleveldb/archive/expiry_beta1.tar.gz)
+* [basho/leveldb](https://github.com/basho/leveldb/archive/expiry_beta1.tar.gz)
+* [basho/eleveldb](https://github.com/basho/eleveldb/archive/expiry_beta1.tar.gz)
 
 
