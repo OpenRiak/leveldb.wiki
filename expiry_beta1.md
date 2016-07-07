@@ -146,4 +146,9 @@ Source code is available from both the basho/eleveldb and basho/leveldb reposito
 * [basho/leveldb](https://github.com/basho/leveldb/archive/expiry_beta1.tar.gz)
 * [basho/eleveldb](https://github.com/basho/eleveldb/archive/expiry_beta1.tar.gz)
 
+## Feedback
+
+Please send all feedback to riak-users@lists.basho.com (or matthewv@basho.com if necessary).
+
+
 
