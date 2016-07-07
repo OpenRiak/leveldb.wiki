@@ -3,7 +3,7 @@
 ## Status
 
 * beta period ended - 
-* announced and available - 
+* announced and available - July 7, 2016
 * preparation - July 5, 2016
 
 ## Feature Set
@@ -82,21 +82,22 @@ If a package upgrade is not possible in your environment, the LevelDB shared lib
 
 Do *not* apply the eleveldb.so patch to Riak TS, it will prevent it functioning correctly.
 
-* [Debian 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_debian6.tar.gz)
-* [Debian 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_debian7.tar.gz)
-* [Fedora 19](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_fedora19.tar.gz)
-* [FreeBSD 9](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_freebsd9.2.tar.gz)
-* [OS X 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_osx10.8.tar.gz)
-* [RHEL 5](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel5.tar.gz)
-* [RHEL 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel6.tar.gz)
-* [RHEL 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_rhel7.tar.gz)
-* [SLES 11](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_sles11.tar.gz)
-* [SmartOS 1.8](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_smartos1.8.tar.gz)
-* [SmartOS 13.1](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_smartos13.1.tar.gz)
-* [Solaris 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_solaris10.tar.gz)
-* [Ubuntu Lucid](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuLucid.tar.gz)
-* [Ubuntu Precise](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuPrecise.tar.gz)
-* [Ubuntu Trusty](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/2.0.17/eleveldb_2.0.17_ubuntuTrusty.tar.gz)
+* [Debian 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian6.tar.gz)
+* [Debian 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_debian7.tar.gz)
+* [Fedora 19]()https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_fedora19.tar.gz
+* [FreeBSD 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_freebsd10.tar.gz)
+* [FreeBSD 9](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_freebsd9.2.tar.gz)
+* [OS X 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_osx10.8.tar.gz)
+* [RHEL 5](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_rhel5.tar.gz)
+* [RHEL 6](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_rhel6.tar.gz)
+* [RHEL 7](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_rhel7.tar.gz)
+* [SLES 11](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_sles11.tar.gz)
+* [SmartOS 1.8](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_smartos1.8.tar.gz)
+* [SmartOS 13.1](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_smartos13.1.tar.gz)
+* [Solaris 10](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_solaris10.tar.gz)
+* [Ubuntu Lucid](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_ubuntuLucid.tar.gz)
+* [Ubuntu Precise](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta/eleveldb_expiry_beta1_ubuntuPrecise.tar.gz)
+* [Ubuntu Trusty](https://s3.amazonaws.com/downloads.basho.com/patches/eleveldb/expiry_beta1/eleveldb_expiry_beta1_ubuntuTrusty.tar.gz)
 
 
 ### Installation and Removal Instructions
@@ -137,6 +138,5 @@ When the patch is installed, the LevelDB LOG files will report that version expi
 <pre>
     2016/07/05-18:42:50.544293 7ffaaf3b1700             Version: expiry_beta1
 </pre>
-
 
 
