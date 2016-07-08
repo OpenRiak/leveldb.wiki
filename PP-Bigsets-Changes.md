@@ -1,6 +1,6 @@
 # Overview
 
-The following changes have been made to leveldb and eleveldb to support the CRDT bigsets prototype. See Russell's [design document](https://github.com/basho-bin/bigsets/blob/master/doc/bigsets-design.md) for more information about CRDT bigsets.
+The following changes have been made to branches of leveldb and eleveldb to support the CRDT bigsets prototype. See Russell's [design document](https://github.com/basho-bin/bigsets/blob/master/doc/bigsets-design.md) for more information about CRDT bigsets.
 
 ## leveldb:
 
