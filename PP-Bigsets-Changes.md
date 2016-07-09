@@ -22,7 +22,9 @@ The following changes have been made to branches of leveldb and eleveldb to supp
 
         Note also that a particular bigset element may consist of multiple associated records in leveldb. That is why the `RangeScanTask::operator()` method adds each record from leveldb to the accumulator until the accumulator reports that the last record for a particular element has been processed. When `BigsetAccumulator::RecordReady()` returns `true`, `RangeScanTask::operator()` gets the final version of the bigset element from the accumulator and adds it to the buffer of records returned to the client.
 * **Additions in c_src:**
-    * BigsetAccumulator.h and BigsetAccumulator.cc: 
+    * **BigsetAccumulator.h** and **BigsetAccumulator.cc**: The `BigsetAccumulator` class provides methods for processing bigset records stored in leveldb. Since a bigset element is comprised of one or more records in leveldb, the records read from leveldb must be accumulated until all the records for a given bigset element have been read and can be aggregated into a single bigset element record. When `BigsetAccumulator::RecordReady()` returns `true`, the caller must then call `BigsetAccumulator::GetCurrentElement()` to retrieve the current bigset record. The different record types that `BigsetAccumulator` can process are defined in the `BigsetKey` class.  
+
+        The `BigsetAccumulator` class provides some additional methods to support range queries. This is necessary since the streaming fold code in the `RangeScanTask::operator()` method must first read the clock for the bigset, then it must advance the leveldb iterator to the first record of the range. Additionally, the range query may stop before reading the end-key for the bigset, requiring logic in the `RangeScanTask::operator()` method to ensure that the last bigset element in the range is properly accumulated and added to the output buffer returned to the client.
     * BigsetClock.h and BigsetClock.cc
     * BigsetKey.h and BigsetKey.cc
 * **New stuff:**
