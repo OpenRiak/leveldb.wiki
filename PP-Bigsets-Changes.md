@@ -16,7 +16,7 @@ The following changes have been made to branches of leveldb and eleveldb to supp
 
 * **Branch:** pp-bigset-streaming-fold-per-elem-ctx (based on the streaming fold code introduced by Engel and used by Riak TS)
 * **Updates to existing code in c_src:**
-    * **workitems.h** and **workitems.cc**: Most of the _real_ eleveldb work for bigsets is done in the `RangeScanTask::operator()` method, which is the method called by a worker thread in the eleveldb thread pool to perform a task (in this case, a streaming fold). If the client sets the "this is a bigset" option, the `RangeScanTask` constructor allocates a `BigsetAccumulator` object. In the `RangeScanTask::operator()` method, each record read from leveldb is added to the accumulator by calling the `BigsetAccumulator::AddRecord()` method.  
+    * **workitems.h** and **workitems.cc**: Most of the _real_ eleveldb work for bigsets is done in the `RangeScanTask::operator()` method, which is the method called by a worker thread in the eleveldb thread pool to perform a client task (in this case, a streaming fold). If the client sets the "this is a bigset" option, the `RangeScanTask` constructor allocates a `BigsetAccumulator` object. In the `RangeScanTask::operator()` method, each record read from leveldb is added to the accumulator by calling the `BigsetAccumulator::AddRecord()` method.  
 
         Note that elements for a bigset set are guaranteed to be contiguous in leveldb, due to the way the custom comparator sorts bigset elements. This means that when the streaming fold hits the end-key for a bigset, or if it encounters a bigset with a different set name, then the current streaming fold is done.  
 
