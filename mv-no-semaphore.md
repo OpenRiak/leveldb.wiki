@@ -2,7 +2,7 @@
 
 * merged to master - 
 * code complete - July 12, 2016
-* development started - 
+* development started - July 8, 2016
 * concept RFC circulated - July 7, 2016
 
 ## History / Context
@@ -87,3 +87,11 @@ The previous fix has the independent QueueThread, which is semaphore based, be a
 * in the Submit() routine (first code block), lock the thread specific mutex of only the first worker thread
 
 The first worker thread now replaces the QueueThread.  The race condition still exists between the Erlang thread and all but the first worker thread.  The Erlang thread and first worker thread can only access the work queue in a synchronized fashion.  This guarantees that the at least one thread, the first worker thread, will eventually see the work item when it finishes its current task.  Yes, there might be another worker thread that could process the task sooner.  But synchronizing only one thread is far more efficient than synchronizing all threads to cover this possible, but unlikely race condition.
+
+## Branch Description
+
+### util/hot_threads.h & .cc
+
+All declarations and code related to the QueueThread class is deleted.  There was a conditional block within HotThreadsPool::Submit() that used the QueueThreads class member.  That condition block (started with "if (m_QueueThread.m_ThreadGood)") is now gone.
+
+Instead of the QueueThread block in HotThreadsPool::Submit(), the code now synchronizes with only the first thread in the pool by holding its mutex lock: "MutexLock lock(&m_Threads[0]->m_Mutex);".  This lock forces the two threads into one of two states upon release of the lock, eliminating the unmanaged race condition.
