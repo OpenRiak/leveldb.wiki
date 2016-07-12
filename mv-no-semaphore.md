@@ -1,6 +1,6 @@
 ## Status
 
-* merged to master - 
+* merged to master - July 12, 2016
 * code complete - July 12, 2016
 * development started - July 8, 2016
 * concept RFC circulated - July 7, 2016
