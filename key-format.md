@@ -1,4 +1,4 @@
-## Key terminology
+## Terminology
 
 * user key:  the key passed from user code to leveldb as part of a write, delete, or get operation
 * internal key:  leveldb's internal represent of the user key and includes additional leveldb metadata
