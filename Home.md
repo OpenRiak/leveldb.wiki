@@ -65,6 +65,7 @@
 
 # Tech Notes
 
+*  [leveldb key format](wiki/key-format) - July 18, 2016
 *  [+S x:x to counter Erlang busy wait](wiki/riak-tuning-2) - June 16, 2016
 *  [+S x:x in Riak for 20 to 80% increase](wiki/riak-tuning-1) - August 7, 2013 **Conclusions disputed June 16, 2016**
 *  [Repair notes](wiki/repair-notes) - July 23, 2013
