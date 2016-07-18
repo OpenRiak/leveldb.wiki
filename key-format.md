@@ -39,4 +39,4 @@ Specifically, keys using one of the two new type codes have the following compon
 
 Key that contain the new type codes and their expiry receive special handling during Get, Iterate, and compaction processes.  Usage details are here:
 
-    [Basic Expiry](https://github.com/basho/leveldb/wiki/mv-expiry)
+    https://github.com/basho/leveldb/wiki/mv-expiry
