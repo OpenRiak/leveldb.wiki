@@ -33,7 +33,10 @@ Specifically, keys using one of the two new type codes have the following compon
 
 - total internal key size
 - user's binary key
-- 8 byte expiry timestamp (millisecond based)
+- 8 byte expiry timestamp (milliseconds since epoch, UTC based)
 - 7 byte sequence number
 - 1 byte type code
 
+Key that contain the new type codes and their expiry receive special handling during Get, Iterate, and compaction processes.  Usage details are here:
+
+    [Basic Expiry](https://github.com/basho/leveldb/wiki/mv-expiry)
