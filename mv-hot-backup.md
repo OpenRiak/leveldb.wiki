@@ -74,4 +74,4 @@ There are three state management components:
 
 2. HotBackup::m_JobsPending:  This variable counts the number of incomplete actions within the currently executing hot backup.  It is zero when hot backup is inactive (is complete).  It has a count of one that represents the entire hot backup process, plus an additional count for every open leveldb database that has not complete its hot backup.  This variable prevents overlapping hot backup requests.  Its control function, HotBackup::HotBackupFinished(), is responsible for erasing the trigger file /etc/riak/hot_backup once all databases complete their hot backup (when count reaches one).
 
- 
+3. DBImpl::hotbackup_pending_:  This flag exists within each open leveldb database.  Its purpose is to delay a database close operation until the hot backup completes.  The flag is set within the DBImpl::HotBackup() routine before it creates the HotBackupTask.  The flag is reset by DBImpl::HotBackupComplete() which also signals the database's general condition variable, potentially releasing a waiting close operation.
