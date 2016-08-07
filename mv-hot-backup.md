@@ -16,7 +16,7 @@ The leveldb repair operation addressed both problems.  But the repair could take
 
 This branch addresses both problems.  It creates "ready to run" backup images.
 
-The user has the choice of removing a backup image, or leaving it in place.  Images left in place use Unix hard links to tie the same physical .sst table file to one or more backup directories.  This reduces the total backup disk usage for databases that contain large amounts of static data.
+The user has the choice of removing a backup image or leaving it in place after each hot backup.  Images left in place use Unix hard links to tie the same physical .sst table file to one or more backup directories.  This reduces the total backup disk usage for databases that contain large amounts of static data.
 
 ## Usage
 
@@ -24,9 +24,9 @@ The user has the choice of removing a backup image, or leaving it in place.  Ima
 
 The initial open source release of this branch uses an external trigger to initiate a hot backup.  The expectation is that later a riak-admin command will be able to initiate the process across all Riak nodes.  The external trigger is sufficient for non-Riak users and Riak users willing to initiate backups via cron job or similar operations methodology.
 
-The external trigger is the creation of the file /etc/riak/hot_backup.  leveldb has an independent thread that cycles every 60 seconds.  It will detect the file upon its next cycle and initiate the backup.  leveldb erases the file /etc/riak/hot_backup upon completing the backup of all open databases (vnodes).  For Riak, this implies all user vnodes, AAE vnodes, and management vnodes such as cluster data.
+The external trigger is the creation of the file /etc/riak/hot_backup.  leveldb has an independent thread that cycles every 60 seconds.  It will detect the presence of the file upon its next cycle and initiate the backup.  leveldb erases the file /etc/riak/hot_backup upon completing the hot backup of all open databases (vnodes).  For Riak, this implies all user vnodes, AAE vnodes, and management vnodes such as cluster data.
 
-The user has a choice once /etc/riak/hot_backup disappears:  either leave the backup in place, or copy the backup elsewhere and remove the copy from the production system.  
+The user has a choice once /etc/riak/hot_backup disappears:  either leave the backup in place, or copy the backup elsewhere and erase the backup directory from the production system.  
 
 Restated:  the /etc/riak/hot_backup file is a one-shot trigger.  The user creates it.  leveldb performs one backup of all open databases.  leveldb erases the file.  Nothing happens again until the user creates the file again.
 
@@ -39,7 +39,7 @@ hot backup then creates a parallel directory structure for the sst_? directories
 hot backup then:
 
 * momentarily pauses Write operations to ensure the current write buffer completely flushes to disk,
-* notes leveldb's sequence number at this point, grabs the current Version object (a snapshot), and enables Write operations,
+* notes leveldb's current sequence and file numbers, grabs the current Version object (a snapshot), and enables Write operations,
 * creates a MANIFEST file and CURRENT file in the backup directory based upon the snapshot,
 * creates hard links in backup directory's sst_? directories to needed .sst files in live sst_? directories,
 * and copies LOG file "as is" to backup directory (LOG may contain events beyond backup initiated time).
