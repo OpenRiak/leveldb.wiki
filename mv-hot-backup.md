@@ -49,3 +49,29 @@ hot backup then:
 * This backup method does **NOT** guarantee consistency across Riak vnodes and/or Riak AAE data.  The vnodes and their AAE data are _close_ in time.  But standard Riak AAE and read repair logic will create reasonable consistency.  The only backup that guarantees full consistency across all vnodes and AAE data requires Riak shutdown and a backup of the static files.
 
 * Riak handoff and other vnode move operations do **NOT** move backup data.  This is intentional.  Similarly, the backup data is **NOT** deleted from the source node during Riak handoff or other vnode move operation.  Again, this is intentional.
+
+## Branch description
+
+Much of the hot backup code needs access to members of the DBImpl class.  The DBImpl class has gotten large over time.  Its main source file, db/db_impl.cc, is huge.  And hot backup would just be adding to its size, and the size of other class based source files such as util/thread_tasks.cc.  All essential code for the hot backup feature is within the util/hot_backup.cc / .h files.  This should help future maintenance.  util/hot_backup.cc is therefore a "feature" file instead of a "class" file.
+
+### Logic flow
+
+The code has to skip around in the beginning to fit within the current event and threading infrastructure:
+
+* There is an existing loop within util/throttle.cc that executes once every 60 seconds, ThrottleThread().  The loop now includes a call to CheckHotBackupTrigger() (util/hot_backup.cc).
+
+* CheckHotBackupTrigger() tests if a hot backup is already active.  If not, it then tests the trigger condition.  The current trigger is the existence of the file /etc/riak/hot_backup.  If the user has created this file, they are requesting a hot backup.  CheckHotBackupTrigger() walks every open leveldb database, user and Riak internal, and calls that database instance's DBImpl::HotBackup() routine (util/hot_backup.cc).
+
+* DBImpl::HotBackup() executes on the thread owned by ThrottleThread.  Its job is to verify no hot backup is currently running within that database.  The routine then creates a background task, HotBackupTask, for the hot backup and submits the task to the worker thread pool.  Once all databases execute this routine, the execution flow returns to the ThrottleThread() loop.
+
+* HotBackupTask::operator() performs the actual hot backup operations (util/hot_backup.cc).  It executes on a background thread.  Each database has an independent object that executes this routine.  The executing threads are part of the general compaction thread pool.  This routine executes the steps discussed in "Backup actions" section above.
+
+### State management
+
+There are three state management components:
+
+1. /etc/riak/hot_backup:  This file's existence is an external state flag.  The user creates the file to request a hot backup.  leveldb erases this file to communicate that the hot backup is complete.  The server's system log (often /var/log/syslog) receives confirm state messages relating to the hot backup as a whole.
+
+2. HotBackup::m_JobsPending:  This variable counts the number of incomplete actions within the currently executing hot backup.  It is zero when hot backup is inactive (is complete).  It has a count of one that represents the entire hot backup process, plus an additional count for every open leveldb database that has not complete its hot backup.  This variable prevents overlapping hot backup requests.  Its control function, HotBackup::HotBackupFinished(), is responsible for erasing the trigger file /etc/riak/hot_backup once all databases complete their hot backup (when count reaches one).
+
+ 
