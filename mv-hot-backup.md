@@ -52,7 +52,7 @@ hot backup then:
 
 ## Branch description
 
-Much of the hot backup code needs access to members of the DBImpl class.  The DBImpl class has gotten large over time.  Its main source file, db/db_impl.cc, is huge.  And hot backup would just be adding to its size, and the size of other class based source files such as util/thread_tasks.cc.  All essential code for the hot backup feature is within the util/hot_backup.cc / .h files.  This should help future maintenance.  util/hot_backup.cc is therefore a "feature" file instead of a "class" file.
+Much of the hot backup code needs access to members of the DBImpl class.  The DBImpl class has gotten large over time.  Its main source file, db/db_impl.cc, is huge.  And hot backup would just be adding to its size, and the size of other class based source files such as util/thread_tasks.cc.  Instead of scattering hot backup code across many files, all essential code for the hot backup feature is within the util/hot_backup.cc / .h files.  This should help future maintenance.  util/hot_backup.cc is therefore a "feature" file instead of a "class" file.
 
 ### Logic flow
 
@@ -64,14 +64,16 @@ The code has to skip around in the beginning to fit within the current event and
 
 * DBImpl::HotBackup() executes on the thread owned by ThrottleThread.  Its job is to verify no hot backup is currently running within that database.  The routine then creates a background task, HotBackupTask, for the hot backup and submits the task to the worker thread pool.  Once all databases execute this routine, the execution flow returns to the ThrottleThread() loop.
 
-* HotBackupTask::operator() performs the actual hot backup operations (util/hot_backup.cc).  It executes on a background thread.  Each database has an independent object that executes this routine.  The executing threads are part of the general compaction thread pool.  This routine executes the steps discussed in "Backup actions" section above.
+* HotBackupTask::operator() performs the actual hot backup operations (util/hot_backup.cc).  It executes on a background thread.  Each database has an independent task object that executes this routine.  The executing threads are part of the general compaction thread pool.  This routine executes the steps discussed in "Backup actions" section above.
 
 ### State management
 
 There are three state management components:
 
-1. /etc/riak/hot_backup:  This file's existence is an external state flag.  The user creates the file to request a hot backup.  leveldb erases this file to communicate that the hot backup is complete.  The server's system log (often /var/log/syslog) receives confirm state messages relating to the hot backup as a whole.
+1. /etc/riak/hot_backup:  This file's existence is an external state flag.  The user creates the file to request a hot backup.  leveldb erases this file to communicate that the hot backup is complete.  The server's system log (often /var/log/syslog) receives confirming state messages relating to the hot backup as a whole.
 
 2. HotBackup::m_JobsPending:  This variable counts the number of incomplete actions within the currently executing hot backup.  It is zero when hot backup is inactive (is complete).  It has a count of one that represents the entire hot backup process, plus an additional count for every open leveldb database that has not complete its hot backup.  This variable prevents overlapping hot backup requests.  Its control function, HotBackup::HotBackupFinished(), is responsible for erasing the trigger file /etc/riak/hot_backup once all databases complete their hot backup (when count reaches one).
 
-3. DBImpl::hotbackup_pending_:  This flag exists within each open leveldb database.  Its purpose is to delay a database close operation until the hot backup completes.  The flag is set within the DBImpl::HotBackup() routine before it creates the HotBackupTask.  The flag is reset by DBImpl::HotBackupComplete() which also signals the database's general condition variable, potentially releasing a waiting close operation.
+3. DBImpl::hotbackup_pending_:  This flag exists within each open leveldb database.  Its purpose is to delay any potential database close operation until the hot backup completes.  The flag is set within the DBImpl::HotBackup() routine before it creates the HotBackupTask.  The flag is reset by DBImpl::HotBackupComplete() which also signals the database's general condition variable, potentially releasing a waiting close operation.
+
+Each database will write hot backup status messages to its LOG file.
