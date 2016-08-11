@@ -8,7 +8,7 @@ The obvious solution was to use Erlang's "+sbwt" parameter to lower the busy wai
 
 The "+S" parameter was consistently equal or better compared to Erlang defaults.  _The recommendation is reduce "+S x:x" by one for every six logic CPUs in the server,_ e.g. 24 logical CPUs use "+S 20:20", 12 logical CPUs use "+S 10:10", etc.  Throughputs could increase as much as 25%. Often latencies in the 95% and worst case measurements decreased 10 to 50%.
 
-The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to control its latencies.  But that the entire CPU infrastructure does not need to be dedicated to Erlang.  Implicitly reserving CPU resources via "+S" for threads and process that are independent of Erlang's schedulers can increase total system throughput.
+The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to control its latencies.  But that the entire CPU infrastructure does not need to be dedicated to Erlang.  Implicitly reserving CPU resources via "+S" for threads and processes that are independent of Erlang's schedulers can increase total system throughput.
 
 ## Example Riak advanced.config setting
 
