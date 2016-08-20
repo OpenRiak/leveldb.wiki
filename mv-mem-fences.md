@@ -10,7 +10,18 @@ There has been a bug in the eleveldb code that was first seen in the fourth quar
 
 The bug is manifested within eleveldb's c_src/refobjects.cc routine ErlRefObject::RefDec().  The last block of that routine contains an assert().  The assert() was left by mistake.  It was originally used to help debug the interaction of multiple objects containing references to an iterator object that was closing.  leveldb's Makefile contains the necessary build commands to disable assert() in production builds.  eleveldb's build process, controlled by rebar tool, does not have the same disable commands.  Therefore this assert() in refobjects.cc is live in production.  This assert() is what triggered both in 2014 and recently with Riak 2.2 testing.
 
+There is no verification test at the time of this writing.  The believed bug cause is a few lines above the assert.  The original code was:
 
+<pre>
+    if (flag)
+        RefObject::RefDec();
+    else
+        cur_count=0;
+</pre>
+
+RefObject::RefDec() has the potential to delete the current object if its decrement brings the reference count to zero.  And the code block below this one could also delete the current object.  The symptoms suggest that the delete in the RefObject::RefDec() is occurring, thus the assert() is firing because the heap has been reused before reaching the assert.  The correction employs a new function RefObject::RefDecNoDelete() which will never delete the current object.
+
+The above code interaction was difficult to define.
 
 ## Branch description
 
