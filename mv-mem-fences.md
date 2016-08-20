@@ -21,7 +21,7 @@ There is no verification test at the time of this writing.  The believed bug cau
 
 RefObject::RefDec() has the potential to delete the current object if its decrement brings the reference count to zero.  And the code block below this one could also delete the current object.  The symptoms suggest that the delete in the RefObject::RefDec() is occurring, thus the assert() is firing because the heap has been reused before reaching the assert.  The correction employs a new function RefObject::RefDecNoDelete() which will never delete the current object.
 
-The above code interaction was difficult to define.
+The above thread sequencing was difficult to define.  The first approach to this bug was to begin adding better memory fencing for the ErlRefObject and RefObject reference counting.  Paul Place previously noted that the code was highly dependent upon how compiler optimizations respected the "volatile" attribute of the m_RefCount variable.  Therefore this branch contains changes to the RefObject class and its use to properly use atomic operations that are documented as providing memory fencing.
 
 ## Branch description
 
