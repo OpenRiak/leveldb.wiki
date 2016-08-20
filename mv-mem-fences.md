@@ -38,3 +38,12 @@ The remaining changes in this file are all conversions from accessing the m_Clos
 ### eleveldb/c_src/refobjects.cc & refobjects.h
 
 The m_CloseRequested variable was previously available for "public" access.  This branch changes it to "protected" access and forces external objects to use a variable accessor.  The variable accessor, GetCloseRequested() is contains memory fencing code.
+
+ErlRefObject::InitiateCloseRequest() now uses memory fenced accessors for overall reference count and m_CloseRequested read operations.  It does **not** contain memory fenced operations for the m_CloseRequested writes.  The nature of the current bug suggests that is not a possible error source.  The write fencing is therefore left for a future branch when release time is not critical.
+
+Two code lines use the new RefObject::RefDecNoDelete().  The first line changed solely to establish a consistent usage pattern.  The second line change is the actual fix to address the double delete bug.
+
+### eleveldb/test/cacheleak.erl
+
+Parameters updated to reduce memory footprint of the test.
+
