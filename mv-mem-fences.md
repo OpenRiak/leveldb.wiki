@@ -47,3 +47,7 @@ Two code lines use the new RefObject::RefDecNoDelete().  The first line changed 
 
 Parameters updated to reduce memory footprint of the test.
 
+### eleveldb/test/eleveldb_schema_test.erl
+
+This change originated in branch mv-expiry-schema.  This branch needed it copied here to match leveldb version.
+
