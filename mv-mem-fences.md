@@ -32,3 +32,9 @@ And finally the branch also contains couple of compiler warning and a user commu
 parse_init_options() function now lowers the worker thread count when the limited_developer_mem option is set.  Each thread includes a 2Mbyte to 8Mbyte stack.  Reducing the default count of 71 to 7 will likely impact performance but reduce the total memory foot print.  Programmers set the limited_developer_mem option when running multiple Riak instances on a single server for development and testing purposes.  The performance impact is therefor not a concern.
 
 async_write() function now includes a "delete batch" line within the subsequent error path.  A later error path does not need the same line because the WriteTask object owns the write batch object and will clean it up.
+
+The remaining changes in this file are all conversions from accessing the m_CloseRequested volatile object directly versus using a new memory fenced GetCloseRequested() function.
+
+### eleveldb/c_src/refobjects.cc & refobjects.h
+
+The m_CloseRequested variable was previously available for "public" access.  This branch changes it to "protected" access and forces external objects to use a variable accessor.  The variable accessor, GetCloseRequested() is contains memory fencing code.
