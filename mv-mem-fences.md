@@ -27,4 +27,8 @@ And finally the branch also contains couple of compiler warning and a user commu
 
 ## Branch description
 
-### db/db_impl.cc
+### eleveldb/c_src/eleveldb.cc
+
+parse_init_options() function now lowers the worker thread count when the limited_developer_mem option is set.  Each thread includes a 2Mbyte to 8Mbyte stack.  Reducing the default count of 71 to 7 will likely impact performance but reduce the total memory foot print.  Programmers set the limited_developer_mem option when running multiple Riak instances on a single server for development and testing purposes.  The performance impact is therefor not a concern.
+
+async_write() function now includes a "delete batch" line within the subsequent error path.  A later error path does not need the same line because the WriteTask object owns the write batch object and will clean it up.
