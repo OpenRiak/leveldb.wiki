@@ -51,3 +51,30 @@ Parameters updated to reduce memory footprint of the test.
 
 This change originated in branch mv-expiry-schema.  This branch needed it copied here to match leveldb version.
 
+### leveldb/db/db_iter.cc
+
+Address compiler warning.
+
+### leveldb/db/version_set.cc
+
+Address compiler warnings.
+
+### leveldb/leveldb_os/expiry_os.cc
+
+Address compiler warning.
+
+### leveldb/tools/perf_dump.cc
+
+Address compiler warning.
+
+### leveldb/util/flexcache.cc
+
+Address compiler warning.
+
+### leveldb/util/hot_threads.cc
+
+Address compiler warning.
+
+### leveldb/util/ref_objects.h
+
+Eleveldb's ErlRefObject code was directly accessing m_RefCount.  This member variable is now a "private" member to force all code to use accessors to get and change the reference count.  This forces all get operations to use a new memory fenced GetRefCount() function.  The new RefDecNoDelete() allows derived classes to use the accessor functions for decrement operations without concern for the side effect of the object self deleting.
