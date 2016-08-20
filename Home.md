@@ -11,8 +11,8 @@
 
 # Branches  
 
-*  [iterator close double delete fix](wiki/mv-mem-fences) - August 15, 2016
 *  [expiry iterator bug](wiki/mv-exiry-iter-bug) - August 19, 2016
+*  [iterator close double delete fix](wiki/mv-mem-fences) - August 15, 2016
 *  [hot backup](wiki/mv-hot-backup) - July 7, 2016
 *  [better race condition fix (no semaphore)](wiki/mv-no-semaphore) - July 7, 2016
 *  [3rd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-iterator-hot-threads) - June 16, 2016
