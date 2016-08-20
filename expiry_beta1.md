@@ -1,4 +1,5 @@
 # Expiry Beta 1 - Fundamental Features
+## updated August 19, 2016 (see known limitations)
 
 ## Status
 
@@ -46,6 +47,8 @@ Features:
 - Riak specific:  the expiry options apply to all leveldb instances in a multi-backend configuration
 
 - Riak TS specific:  the prepared eleveldb.so patch files do **NOT** work with Riak TS
+
+- Bug report August 19, 2016:  The expiry code is not operational for iterator operations via DB::NewIterator() interface.  Fix is contained in branch mv-expiry-iter-bug.  Likely on branch develop by end of day August 20th.
 
 ## Example configurations
 
