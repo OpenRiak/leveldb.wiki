@@ -23,6 +23,8 @@ RefObject::RefDec() has the potential to delete the current object if its decrem
 
 The above thread sequencing was difficult to define.  The first approach to this bug was to begin adding better memory fencing for the ErlRefObject and RefObject reference counting.  Paul Place previously noted that the code was highly dependent upon how compiler optimizations respected the "volatile" attribute of the m_RefCount variable.  Therefore this branch contains changes to the RefObject class and its use to properly use atomic operations that are documented as providing memory fencing.
 
+And finally the branch also contains couple of compiler warning and a user community reported memory leak fixes.
+
 ## Branch description
 
 ### db/db_impl.cc
