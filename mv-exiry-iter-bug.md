@@ -1,6 +1,6 @@
 ## Status
 
-* merged to master - 
+* merged to master - August 21, 2016
 * code complete - August 19, 2016
 * development started - August 18, 2016
 
@@ -30,5 +30,8 @@ This source file is using the Google supplied test harness for leveldb.  The new
 * validates all 5 records exist via the Get and Iterator interfaces,
 * shifts the clock forward 10 minutes,
 * validates all 5 records do NOT exist via Get and Iterator interfaces,
+* forces a compaction that should physically remove records (clock still forward 10 minutes),
+* shift clock back to original time (so original records would be valid if physically available),
+* validate all 5 records do NOT exist via Get and Iterator interfaces.
 
 Both after shift tests of the Iterator interface failed prior to this bug fix.
