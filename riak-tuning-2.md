@@ -16,3 +16,8 @@ The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to cont
         {vm_args, [{"+S", "20:20"}]}
     ].
 
+## Test execution data:
+
+Below is a link to the summary of several Riak test scenarios.  It contains percentages instead of raw numbers (counts or times).  100% on a line represents the highest performing setting.  The lower percentages to the left and right show how much worse the alternate settings performed.  All tests execute with Riak's anti_entropy set to active (AAE).  The 8 vnode tests executed on r2s06 in the Boston colo.  The 64 vnode tests executed on r2s09.  All tests were single server.  The 2i tests use n_val of 3.  All other tests are n_val of 1.
+
+[+S settings comparisons](https://github.com/basho/leveldb/wiki/SchedulerSettings.pdf)
