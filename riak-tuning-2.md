@@ -10,7 +10,12 @@ The "+S" parameter was consistently equal or better compared to Erlang defaults.
 
 The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to control its latencies.  But that the entire CPU infrastructure does not need to be dedicated to Erlang.  Implicitly reserving CPU resources via "+S" for threads and processes that are independent of Erlang's schedulers can increase total system throughput.
 
-## Example Riak advanced.config setting
+## Example Riak riak.conf setting for 16 logical CPUs
+
+erlang.schedulers.total = 14
+erlang.schedulers.online = 14
+
+## Example Riak advanced.config setting for 24 logical CPUs
 
     [
         {vm_args, [{"+S", "20:20"}]}
