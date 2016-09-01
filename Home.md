@@ -1,6 +1,5 @@
 # Current Betas
 
-*  [Rudimentary object expiry - Beta 1](wiki/expiry_beta1) - July 5, 2016
 
 # Overview
 
@@ -15,6 +14,7 @@
 *  [iterator close double delete fix](wiki/mv-mem-fences) - August 15, 2016
 *  [hot backup](wiki/mv-hot-backup) - July 7, 2016
 *  [better race condition fix (no semaphore)](wiki/mv-no-semaphore) - July 7, 2016
+*  [Rudimentary object expiry - Beta 1](wiki/expiry_beta1) - July 5, 2016
 *  [3rd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-iterator-hot-threads) - June 16, 2016
 *  [2nd eleveldb prefetch iterator lock-up (no segfault)](wiki/mv-aae-iterator-hang) - April 15, 2016
 *  [timed grooming fix, then disabled](wiki/mv-timed-grooming2) - April 15, 2016
