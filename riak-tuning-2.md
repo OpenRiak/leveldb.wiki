@@ -12,8 +12,8 @@ The conclusion is that Erlang R16B02 is heavily dependent upon busy wait to cont
 
 ## Example Riak riak.conf setting for 16 logical CPUs
 
-erlang.schedulers.total = 14
-erlang.schedulers.online = 14
+    erlang.schedulers.total = 14
+    erlang.schedulers.online = 14
 
 ## Example Riak advanced.config setting for 24 logical CPUs
 
