@@ -1,9 +1,9 @@
 # Expiry Beta 1 - Fundamental Features
-## updated August 19, 2016 (see known limitations)
+## Beta period over.  See eleveldb/leveldb tags 2.0.27 for implementation with iterator bug fix
 
 ## Status
 
-* beta period ended - 
+* beta period ended - August 22, 2016
 * announced and available - July 7, 2016
 * preparation - July 5, 2016
 
