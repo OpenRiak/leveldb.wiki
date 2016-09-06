@@ -76,4 +76,4 @@ There are three state management components:
 
 3. DBImpl::hotbackup_pending_:  This flag exists within each open leveldb database.  Its purpose is to delay any potential database close operation until the hot backup completes.  The flag is set within the DBImpl::HotBackup() routine before it creates the HotBackupTask.  The flag is reset by DBImpl::HotBackupComplete() which also signals the database's general condition variable, potentially releasing a waiting close operation.
 
-Each database will write hot backup status messages to its LOG file.
+Each database writes hot backup status messages to its LOG file.
