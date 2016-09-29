@@ -4,6 +4,13 @@ The perf_dump utility was released with leveldb in Riak 1.3.  The utility access
 
 **Note:**  the counters represent server level statistics, not database / vnode statistics.
 
+## IMPORTANT: Enabling perf counters
+
+A change to perf_counters occurred on June 15, 2015.  There is now a switch to enable or disable the performance counters.  The default is **disabled**.  Performance counters must be enabled by creating an empty file /etc/riak/perf_counters.  Here are example commands executed as root user:
+
+   mkdir /etc/riak
+   touch /etc/riak/perf_counters
+
 ## Building perf_dump
 
 You must have Riak's leveldb source code.  The source code is available via the github.com basho/leveldb repository (if not already included in your Riak installation).
