@@ -8,8 +8,10 @@ The perf_dump utility was released with leveldb in Riak 1.3.  The utility access
 
 A change to perf_counters occurred on June 15, 2015.  There is now a switch to enable or disable the performance counters.  The default is **disabled**.  Performance counters must be enabled by creating an empty file /etc/riak/perf_counters.  Here are example commands executed as root user:
 
+<pre>
    mkdir /etc/riak
    touch /etc/riak/perf_counters
+</pre>
 
 ## Building perf_dump
 
