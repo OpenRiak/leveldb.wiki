@@ -24,4 +24,9 @@ The optimization acknowledges that the bloom filter can reach 600K bytes in size
 
 The exception to the above optimization is that .sst files that open on a background compaction thread **do** load their bloom filter.  This is because there is no latency to a user request to perform this operation on the background thread. 
 
+Testing of the above optimization demonstrated a 2x performance increase on random read operations with a 4 terabyte dataset across 64 vnodes (leveldb databases).  The server booted with only 8 gigabytes of RAM.
+
+The write throttle problem became obvious during the creation of the 4 terabyte dataset.  This was completely independent of the new branch.
+  
+
 ## Branch description
