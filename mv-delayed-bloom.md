@@ -26,7 +26,9 @@ The exception to the above optimization is that newly created .sst files that op
 
 Testing of the above optimization demonstrated a 2x performance increase on random read operations with a 4 terabyte dataset across 64 vnodes (leveldb databases).  The server booted with only 8 gigabytes of RAM.
 
-The write throttle problem became obvious during the creation of the 4 terabyte dataset.  This was completely independent of the new branch.  Two functions within db/version_set.cc were not tuned together and therefore created extremely heavy throttling by effectively fighting each other.  The two routines are VersionSet::Finalize() and VersionSet::UpdatePenalty().
+The write throttle problem became obvious during the creation of the 4 terabyte dataset.  This was completely independent of the new branch.  Two functions within db/version_set.cc were not tuned together and therefore created extremely heavy throttling by effectively fighting each other.  The two routines are VersionSet::Finalize() and VersionSet::UpdatePenalty().  The key issue was with Finalize()'s treatment of level 1 versus level 2.  Finalize() would not schedule a level 1 compaction until level 2's disk usage dropped below a designated threshold.  UpdatePenalty() did not acknowledge this decision in its throttle penalty computation.  UpdatePenalty started assigning non-linear penalty (throttle multiplier) once level 1 exceed 8 files needing compaction.  Testing demonstrated level 1 reaching 30 and more pending files.  The penalty computed by UpdatePenalty() effectively blocked the write channel.
   
+The primary correction was to have VersionSet::Finalize() only delay level 1 compactions if its file count at level 1 was below the trigger count UpdatePenalty() uses to begin penalty assignment.  UpdatePenalty() also received minor adjustments to the penalty computation constant.  But the adjustments are not the primary algorithmic correction.  The fix is the change to Finalize() to match UpdatePenalty().
+
 
 ## Branch description
