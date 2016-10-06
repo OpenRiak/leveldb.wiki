@@ -6,7 +6,22 @@
 
 ## History / Context
 
-This branch began as a single purpose branch to address a random read performance opportunity that became obvious during the [dynamic block size](http://duh) work.  Then the testing of this random read change uncovered a problem with the write throttle during heavy loads.  Both issues are addressed within this branch.
+This branch began as a single purpose branch to address a random read performance opportunity that became obvious during the [dynamic block size](https://github.com/basho/leveldb/wiki/mv-dynamic-block-size) work.  Then the testing of this random read change uncovered a problem with the write throttle during heavy loads.  Both issues are addressed within this branch.
 
+The random read performance improvement only impacts random reads / random iterators when the size of the dataset is large and the available RAM is small in comparison.  This is the condition where it is highly likely that the desired .sst table file is **not** present in the leveldb file cache.  The read operation therefore forces leveldb to open an .sst table file.  The open operation requires:
+
+ * read of the file footer (at end of file)
+ * read file index block
+ * decompress file index block
+ * read bloom filter
+ * decompress bloom filter
+ * read file statistics table
+ * decompress file statistics table
+
+Then, the read operation uses the bloom filter and file index to determine if desired key is present and potentially read one data block that might contain the key (data block read, data block decompress).
+
+The optimization acknowledges that the bloom filter can reach 600K bytes in size while the typical data block is only 4K in size.  Reading 600K to prevent a 4K read is not necessarily the correct action if this .sst file might only be open for a single read.  Similarly, iterators never reference the bloom filter.  Random iterators would begin faster if their .sst files did not read the bloom filter upon file open.  The code now delays loading the bloom filter until the second random read operation.
+
+The exception to the above optimization is that .sst files that open on a background compaction thread **do** load their bloom filter.  This is because there is no latency to a user request to perform this operation on the background thread. 
 
 ## Branch description
