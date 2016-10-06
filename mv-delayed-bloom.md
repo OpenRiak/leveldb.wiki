@@ -22,11 +22,11 @@ Then, the read operation uses the bloom filter and file index to determine if de
 
 The optimization acknowledges that the bloom filter can reach 600K bytes in size while the typical data block is only 4K in size.  Reading 600K to prevent a 4K read is not necessarily the correct action if this .sst file might only be open for a single read.  Similarly, iterators never reference the bloom filter.  Random iterators would begin faster if their .sst files did not read the bloom filter upon file open.  The code now delays loading the bloom filter until the second random read operation.
 
-The exception to the above optimization is that .sst files that open on a background compaction thread **do** load their bloom filter.  This is because there is no latency to a user request to perform this operation on the background thread. 
+The exception to the above optimization is that newly created .sst files that open on a background compaction thread **do** load their bloom filter, i.e. the output files of a compaction.  This is because there is no latency to a user request to perform this operation on the background thread.  The input files used on background compaction **do not** load their bloom filter.
 
 Testing of the above optimization demonstrated a 2x performance increase on random read operations with a 4 terabyte dataset across 64 vnodes (leveldb databases).  The server booted with only 8 gigabytes of RAM.
 
-The write throttle problem became obvious during the creation of the 4 terabyte dataset.  This was completely independent of the new branch.
+The write throttle problem became obvious during the creation of the 4 terabyte dataset.  This was completely independent of the new branch.  Two functions within db/version_set.cc were not tuned together and therefore created extremely heavy throttling by effectively fighting each other.  The two routines are VersionSet::Finalize() and VersionSet::UpdatePenalty().
   
 
 ## Branch description
