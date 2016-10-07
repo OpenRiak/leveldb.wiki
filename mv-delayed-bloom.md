@@ -65,3 +65,26 @@ VersionSet::Finalize() previously withheld compactions on level 1 (top overlappe
 
 VersionSet::Finalize() will now ignore the previous optimization whenever the number of level 1 files exceeds config::kL0_CompactionTrigger (today, 6 files).
 
+VersionSet::UpdatePenalty() received a couple of parameter tunings.  The penalty for overlapped layers is now only considered if the number of files is greater than config::kL0_SlowdownWritesTrigger.  Previously it was config::kL0_CompactionTrigger (a smaller number).  This change is to allows Finalize() to wait until kL0_CompactionTrigger files to submit a compaction without UpdatePenalty() setting a penalty at the same time.
+
+Other constants within UpdatePenalty() changed to make the penalty less dramatic for overlapped files.
+
+### table/table.cc && include/leveldb/table.h
+
+The Table class supports a new routine, ReadFilter().  This routine encapsulates the necessary steps to load a bloom filter.  Previously the same steps were executed as part of the OpenTable() routine.
+
+Table::ReadMeta() no longer reads the bloom filter.  It saves the information needed for a later operation within the filter_handle and filter_policy variables which are new to the Rep class.
+
+Table::ReadFilter() contains the code previously within ReadMeta() to actually retrieve the bloom filter from disk.
+
+### tools/sst_scan.cc
+
+sst_scan needs to perform the ReadFilter() call to force .sst data to include statistics about the bloom filter.
+
+### util/hot_backup.cc
+
+Unrelated edit to clear a warning.
+
+### util/throttle.cc
+
+Restore old adjustment to throttle that divided by the number of compaction threads.  Without this, the updated code in VersionSet::UpdatePenalties() was over throttling write operations.
