@@ -35,7 +35,33 @@ The primary correction was to have VersionSet::Finalize() only delay level 1 com
 
 ### db/builder.cc
 
-The BuildTable() routine already performed a test open operation of a new created .sst table file by calling TableCache::NewIterator().  The NewIterator() call now includes the optional fourth parameter that receives a pointer to the Table object related to the .sst table file.  The Table object point is then used to force a read of the bloom filter if this table file is part of an overlapped level.  The assumption is that overlapped levels get heavy access and therefore should have the bloom filter ready once activated.
+BuildTable() routine converts the "imm_" write buffer into a level 0 table file.
+
+The BuildTable() routine already performed a test open operation of a newly created .sst table file by calling TableCache::NewIterator().  The NewIterator() call now includes the optional fourth parameter that receives a pointer to the Table object related to the .sst table file.  The Table object point is then used to force a read of the bloom filter if this table file is part of an overlapped level.  The assumption is that overlapped levels get heavy access and therefore should have the bloom filter ready once activated.
 
 The Table object is "owned" by the iterator.  The pointer is only valid for as long as variable "it" is valid.
+
+### db/c_test.c
+
+Corrected unrelated typo:  "(null" -> "(null)"
+
+### db/db_impl.cc
+
+Exactly like BuildTable() discussed previously, the DBImpl::FinishCompactionOutputFile() function performs a test of a newly created .sst table file by calling TableCache::NewIterator().  Again the call now includes the optional fourth parameter that receives a pointer to the related Table object.  The function loads the bloom filter for this new .sst file  if the file will reside in an overlap level.
+
+### db/table_cache.cc & .h
+
+Previously the TableAndFile object existed within only one entry within the file cache.  The delayed bloom filter logic creates a situation where the same TableAndFile object can exist in two file cache entries:  the old file cache entry that tracks the memory usage without the bloom filter and a new file cache entry that tracks the memory usage including the size of the bloom filter.  There is no guarantee that older Get or Iterate operations will release their file cache handles synchronously with the delayed load of the bloom filter.  Therefore, DeleteEntry has to track how many file cache entries are using the TableAndFile object.  The TableAndFile object only deletes once all file cache entries delete, no matter what order.
+
+The TableAndFile object now contains a volatile variable user_count.  It is maintained via atomic operations and controls when TableAndFile truly deletes within DeleteEntry().
+
+TableCache::FindTable() function now has a sixth parameter.  This parameter is a bool that allows the caller to indicate whether or not the requested table is intended for use with an iterator.  The flag lets the function decide whether or not to read the bloom filter when the table already exists in the file cache (which implies this is not its first use).  Iterators do not use the bloom filter.
+
+### db/version_set.cc
+
+The changes in db/version_set.cc relate only to the write throttle bug.
+
+VersionSet::Finalize() previously withheld compactions on level 1 (top overlapped level) while level 2 (landing level) still exceeded its "desired size".  The goal was to minimize the total number of bytes that could potentially participate in a compaction of level 1 and level 2 files.  This goal was counter to the penalty calculation in VersionSet::UpdatePenalty().  The result was that a extremely high penalty could result due to Finalize() intentionally not scheduling needed compactions for level 1 when the number of files on level 1 exceeded config::kL0_CompactionTrigger.  The penalty could be large enough to effectively block all writes.
+
+VersionSet::Finalize() will now ignore the previous optimization whenever the number of level 1 files exceeds config::kL0_CompactionTrigger (today, 6 files).
 
