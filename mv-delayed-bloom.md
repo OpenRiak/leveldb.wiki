@@ -22,7 +22,7 @@ Then, the read operation uses the bloom filter and file index to determine if de
 
 The optimization acknowledges that the bloom filter can reach 600K bytes in size while the typical data block is only 4K in size.  Reading 600K to prevent a 4K read is not necessarily the correct action if this .sst file might only be open for a single read.  Similarly, iterators never reference the bloom filter.  Random iterators would begin faster if their .sst files did not read the bloom filter upon file open.  The code now delays loading the bloom filter until the second random read operation.
 
-The exception to the above optimization is that newly created .sst files that open on a background compaction thread **do** load their bloom filter, i.e. the output files of a compaction.  This is because there is no latency to a user request to perform this operation on the background thread.  The input files used on background compaction **do not** load their bloom filter.
+The exception to the above optimization is that newly created .sst files within the overlap levels (level 0 and level 1) that open on a background compaction thread **do** load their bloom filter, i.e. the output files of a compaction.  This is because there is no latency to a user request to perform this operation on the background thread.  Newly opened input files used on background compaction **do not** load their bloom filter.
 
 Testing of the above optimization demonstrated a 2x performance increase on random read operations with a 4 terabyte dataset across 64 vnodes (leveldb databases).  The server booted with only 8 gigabytes of RAM.
 
@@ -32,3 +32,10 @@ The primary correction was to have VersionSet::Finalize() only delay level 1 com
 
 
 ## Branch description
+
+### db/builder.cc
+
+The BuildTable() routine already performed a test open operation of a new created .sst table file by calling TableCache::NewIterator().  The NewIterator() call now includes the optional fourth parameter that receives a pointer to the Table object related to the .sst table file.  The Table object point is then used to force a read of the bloom filter if this table file is part of an overlapped level.  The assumption is that overlapped levels get heavy access and therefore should have the bloom filter ready once activated.
+
+The Table object is "owned" by the iterator.  The pointer is only valid for as long as variable "it" is valid.
+
