@@ -10,6 +10,7 @@
 
 # Branches  
 
+*  [dynamic thread swap or not for Erlang writes](wiki/mv-nonblocking-write2) - October 14, 2016
 *  [random read performance gain, write throttle correction](wiki/mv-delayed-bloom) - October 6, 2016
 *  [expiry iterator bug](wiki/mv-exiry-iter-bug) - August 19, 2016
 *  [iterator close double delete fix](wiki/mv-mem-fences) - August 15, 2016
