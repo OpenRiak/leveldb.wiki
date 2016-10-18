@@ -32,3 +32,9 @@ The functions write(), async_write(), and async_put() are updated to process ret
 The DBImpl object carries two new member variables: non_blocking_tickets_ and last_penalty_.  non_blocking_tickets_ tracks how many calls RequestNonBlockTicket() received a "true" return and must clear before blocking may continue within DBImpl::Write().  last_penalty_ tracks the most recent penalty decision within VersionSet::PickCompaction().  The penalty is most likely the value that would apply to the next write operation.  The value is cached within DBImpl to be available for RequestNonBlockTicket().
 
 DBImpl::Write() checks the non_blocking_tickets_ variable to decide when potential blocking action should or should not take place.  The WriteOptions.non_blocking flag is currently ignored in the decision.  First because a user could unknowingly set the non_blocking flag without calling RequestNonBlockTicket() and mess up internal logic.  Second because any incoming write that did not have the flag set could potential block and thereby implicitly block a subsequent write that thinks non-blocking is set.  WriteOptions.non_blocking is used when logic decides whether or not to decrease non_blocking_tickets_.
+
+DBImpl::ReqestNonBlockTicket() is a new leveldb API.  eleveldb calls it to determine whether a thread swap is necessary.  It returns "true" when it is safe to not swap threads.  It returns "false" when a write operation might block and therefore a thread swap is warranted.
+
+DBImpl::MakeRoomForWrite() previously used an unterminated "while" loop to process write buffer states.  The loop will now terminate if a non-blocking request is granted to an upcoming write operation.
+
+### leveldb/db/version_set.cc & .h
