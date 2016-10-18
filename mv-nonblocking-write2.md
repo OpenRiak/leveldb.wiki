@@ -38,3 +38,23 @@ DBImpl::ReqestNonBlockTicket() is a new leveldb API.  eleveldb calls it to deter
 DBImpl::MakeRoomForWrite() previously used an unterminated "while" loop to process write buffer states.  The loop will now terminate if a non-blocking request is granted to an upcoming write operation.
 
 ### leveldb/db/version_set.cc & .h
+
+VersionSet::PickCompaction() now copies the recently computed write_penalty_ to the DBImpl structure.  This allows RequestNonBlockTicket() easy access to that value.
+
+WriteThrottleUsec() had a legacy parameter, active_compaction, that it no longer uses.  The parameter is now gone.  The change is unrelated to this branch.  Just a code cleanup.
+
+### leveldb/include/leveldb/db.h
+
+Add API declaration for new RequestNonBlockTicket().
+
+### leveldb/include/leveldb/options.h
+
+Add non_blocking flag to WriteOptions structure.
+
+### leveldb/util/arena.cc & .h
+
+Arena::MemoryUsage() is needed within skip list's ApproximateMemoryUsage().  Previously the two functions were only used within the protection of the database-wide mutex.  ApproximateMemoryUsage() is now used within RequestNonBlockTicket(), which does not hold the database-wide mutex.  Arena::MemoryUsage() is therefore upgraded to operate safely without a mutex.
+
+### leveldb/util/throttle.cc & .h
+
+Misc. updates to use memory fence operations to update globals that have visibility outside the throttle functions.
