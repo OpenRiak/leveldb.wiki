@@ -55,6 +55,8 @@ Add non_blocking flag to WriteOptions structure.
 
 Arena::MemoryUsage() is needed within skip list's ApproximateMemoryUsage().  Previously the two functions were only used within the protection of the database-wide mutex.  ApproximateMemoryUsage() is now used within RequestNonBlockTicket(), which does not hold the database-wide mutex.  Arena::MemoryUsage() is therefore upgraded to operate safely without a mutex.
 
+MemoryUsage() ignores blocks_.capacity() in the rewrite since it is factored into blocks_memory_ within Arena::AllocateNewBlock() instead.  This later function is thread safe where used.
+
 ### leveldb/util/throttle.cc & .h
 
 Misc. updates to use memory fence operations to update globals that have visibility outside the throttle functions.
