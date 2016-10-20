@@ -15,7 +15,7 @@ There is an mv-nonblocking-write2 branch in both the eleveldb repository and the
 
 ## Branch description
 
-The basic concept is that each write operation within eleveldb starts with a call to the new leveldb API RequestNonBlockingTicket().  RequestNonBlockingTicket looks at the state of the write throttle and the write buffer.  If the throttle is inactive and the write buffer is not "too close to full", the function increments a counter and returns "true".  It returns "false" if the both conditions are not met.  The counter prevents the underlying code from applying the write throttle and/or rotating the write buffer until all "ticketed" write calls occur.  The write calls carry the ticket within the WriteOptions structure member non_blocking.  
+The basic concept is that each write operation within eleveldb now starts with a call to the new leveldb API RequestNonBlockingTicket().  RequestNonBlockingTicket looks at the state of the write throttle and the write buffer.  If the throttle is inactive and the write buffer is not "too close to full", the function increments a counter and returns "true".  It returns "false" if both conditions are not met.  The counter prevents the underlying code from applying the write throttle and/or rotating the write buffer until all "ticketed" write calls occur.  The write calls carry the ticket within the WriteOptions structure member non_blocking.  
 
 ### eleveldb/c_src/eleveldb.cc
 
@@ -29,7 +29,7 @@ The functions write(), async_write(), and async_put() are updated to process ret
 
 ### leveldb/db/db_impl.cc / .h
 
-The DBImpl object carries two new member variables: non_blocking_tickets_ and last_penalty_.  non_blocking_tickets_ tracks how many calls RequestNonBlockTicket() received a "true" return and must clear before blocking may continue within DBImpl::Write().  last_penalty_ tracks the most recent penalty decision within VersionSet::PickCompaction().  The penalty is most likely the value that would apply to the next write operation.  The value is cached within DBImpl to be available for RequestNonBlockTicket().
+The DBImpl object carries three new member variables: non_blocking_tickets_, last_penalty_, and est_mem_usage_.  non_blocking_tickets_ tracks how many calls RequestNonBlockTicket() received a "true" return and must clear before blocking may continue within DBImpl::Write().  last_penalty_ tracks the most recent penalty decision within VersionSet::PickCompaction().  The penalty is most likely the value that would apply to the next write operation.  The value is cached within DBImpl to be available for RequestNonBlockTicket() without a mutex.  Similarly, est_mem_usage_ holds the most recent size of the active write buffer.  Again, this variable is a cache to prevent using a mutex.
 
 DBImpl::Write() checks the non_blocking_tickets_ variable to decide when potential blocking action should or should not take place.  The WriteOptions.non_blocking flag is currently ignored in the decision.  First because a user could unknowingly set the non_blocking flag without calling RequestNonBlockTicket() and mess up internal logic.  Second because any incoming write that did not have the flag set could potential block and thereby implicitly block a subsequent write that thinks non-blocking is set.  WriteOptions.non_blocking is used when logic decides whether or not to decrease non_blocking_tickets_.
 
@@ -50,12 +50,6 @@ Add API declaration for new RequestNonBlockTicket().
 ### leveldb/include/leveldb/options.h
 
 Add non_blocking flag to WriteOptions structure.
-
-### leveldb/util/arena.cc & .h
-
-Arena::MemoryUsage() is needed within skip list's ApproximateMemoryUsage().  Previously the two functions were only used within the protection of the database-wide mutex.  ApproximateMemoryUsage() is now used within RequestNonBlockTicket(), which does not hold the database-wide mutex.  Arena::MemoryUsage() is therefore upgraded to operate safely without a mutex.
-
-MemoryUsage() ignores blocks_.capacity() in the rewrite since it is factored into blocks_memory_ within Arena::AllocateNewBlock() instead.  This later function is thread safe where used.
 
 ### leveldb/util/throttle.cc & .h
 
