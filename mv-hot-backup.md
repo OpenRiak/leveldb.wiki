@@ -50,6 +50,18 @@ hot backup then:
 
 * Riak handoff and other vnode move operations do **NOT** move backup data.  This is intentional.  Similarly, the backup data is **NOT** deleted from the source node during Riak handoff or other vnode move operation.  Again, this is intentional.
 
+### Example crontab configuration
+
+Create the directory for trigger file.  Execute the following commands as user root:
+
+* mkdir /etc/basho
+* chown riak.riak /etc/basho
+* chmod 0774 /etc/basho
+
+Add this line to /etc/crontab to initiate a backup once a week as user riak (command executed as user root):
+
+* echo "40 4 * * 7 riak touch /etc/basho/leveldb_hot_backup" >>/etc/crontab
+
 ## Branch description
 
 Much of the hot backup code needs access to members of the DBImpl class.  The DBImpl class has gotten large over time.  Its main source file, db/db_impl.cc, is huge.  And hot backup would just be adding to its size, and the size of other class based source files such as util/thread_tasks.cc.  Instead of scattering hot backup code across many files, all essential code for the hot backup feature is within the util/hot_backup.cc / .h files.  This should help future maintenance.  util/hot_backup.cc is therefore a "feature" file instead of a "class" file.
