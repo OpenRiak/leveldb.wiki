@@ -22,4 +22,8 @@ The function CompileOptionsString() is a simple tool for identifying compile tim
 
 ### leveldb_os/expiry_os.cc
 
-MemTableInserterCallback() contains logic to convert a simple key into an expiry key.   
+MemTableInserterCallback() contains logic to convert a simple key into an expiry key.   The "logic" is a simple "if" condition.  That condition now includes a hard coded test for Riak's metadata key.
+
+### leveldb_os/expiry_os_test.cc
+
+The new ExpiryDBTester::MetaDataKey test inserts exact replicas of a live metadata key and a live Riak bucket key.  The test verifies that each of the keys gets appropriate treatment upon insert:  metadata key is not converted for expiry and bucket is converted.
