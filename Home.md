@@ -10,6 +10,7 @@
 
 # Branches  
 
+*  [exclude Riak metadata keys from expiry](wiki/mv-no-md-expiry) - October 26, 2016
 *  [dynamic thread swap or not for Erlang writes](wiki/mv-nonblocking-write2) - October 14, 2016
 *  [random read performance gain, write throttle correction](wiki/mv-delayed-bloom) - October 6, 2016
 *  [expiry iterator bug](wiki/mv-exiry-iter-bug) - August 19, 2016
