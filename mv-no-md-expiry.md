@@ -20,6 +20,8 @@ The function KeyTypeString() is a debug tool.  It returns a pointer to a constan
 
 The function CompileOptionsString() is a simple tool for identifying compile time options within leveldb's LOG file.  The initial implementation is a literal string.
 
+This string is in response to a request from product management / client services.
+
 ### leveldb_os/expiry_os.cc
 
 MemTableInserterCallback() contains logic to convert a simple key into an expiry key.   The "logic" is a simple "if" condition.  That condition now includes a hard coded test for Riak's metadata key.
