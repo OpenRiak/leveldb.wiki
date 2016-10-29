@@ -24,4 +24,10 @@ Previous size based penalties used either the max file size for that level or th
 
 The new functions VersionSet::DesiredBytesForLevel() and MaxBytesForLevel() are simple accessors for unit tests.
 
-Three critical Logging for data analysis are intentionally remaining in the code though commented out.  This is in anticipation of future modeling runs.
+Three critical Logging statements for data analysis are intentionally remaining in the code though commented out.  This is in anticipation of future modeling runs.
+
+### util/throttle.cc
+
+A recent change to the throttle calculation adjusted the "new_throttle" by the number of compaction threads.  This was inappropriate.  The number of compaction threads present is implied by "tot_compact" value.  tot_compact contains the number of compactions that completed, by all threads, during the measurement period.
+
+One critical Logging statement for data analysis is intentionally remaining in the code though commented out.  This is in anticipation of future modeling runs.
