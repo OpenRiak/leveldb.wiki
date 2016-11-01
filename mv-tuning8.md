@@ -1,6 +1,6 @@
 ## Status
 
-* merged to master - 
+* merged to master - November 1, 2016
 * code complete - October 29, 2016
 * development started - October 22, 2016
 
