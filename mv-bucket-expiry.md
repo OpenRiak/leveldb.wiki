@@ -10,7 +10,7 @@ This branch is a partial implementation of Basho's expiry by bucket types for us
 
 The complete feature is intended for Basho's enterprise edition products, not open source.  Enterprise edition products required paid support.  Therefore a substantial portion of this feature is isolated within the private leveldb_ee repository.  Portions of the feature are also within Basho's eleveldb open source repository.  A successful build requires the mv-bucket-expiry branch from all three repositories:  basho/eleveldb, basho/leveldb, and basho/leveldb_ee.  The term "this branch" refers to the collective set of code changes within all three repositories.
 
-The key feature of this branch is to derive the expiry "write time" from data within a Riak Object that is being written to leveldb.  There are two write time sources:  Riak Object's LastModTime field and an optional customer X-Riak-Meta-Expiry-Base-Seconds field.  The priorities for write time sources are:
+The key feature of this branch is to derive the expiry "write time" from data within a Riak Object that is being written to leveldb.  The branch adds two write time sources:  Riak Object's LastModTime field and an optional customer X-Riak-Meta-Expiry-Base-Seconds field.  The priorities for write time sources are:
 
 <table>
   <tr>  
@@ -27,6 +27,9 @@ The key feature of this branch is to derive the expiry "write time" from data wi
   </tr>
 </table>
     
+The "write time" is used in conjunction with a user specified expiry minutes.  leveldb considers an object expired (logically deleted) once the current time is past the "write time" plus the expiry minute setting.
+
+X-Riak-Meta-Expiry-Base-Seconds is property that the user can set when the data being loaded needs to be "back dated" for the purpose of expiry.  Example:  loading 12 months of previous data to facilitate computations against new live data, but desire rolling 12 month expiry.  The previous data needs this explicit property to facilitate properly timed expiry.
 
 ## Branch description
 
