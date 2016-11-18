@@ -10,6 +10,7 @@
 
 # Branches  
 
+*  [bucket level expiry for Riak - part 1](wiki/mv-bucket-expiry) - November 18, 2016
 *  [exclude Riak metadata keys from expiry](wiki/mv-no-md-expiry) - October 26, 2016
 *  [adjust rules for non-penalty backlog compactions](wiki/mv-tuning8) - October 22, 2016
 *  [dynamic thread swap or not for Erlang writes](wiki/mv-nonblocking-write2) - October 14, 2016
