@@ -70,3 +70,19 @@ A prior branch added this file.  It was not properly validated on all 16 open so
 ### leveldb: include/leveldb/expiry.h
 
 Changed the constructor to protected status.  Added the copy constructor and assignment operator as private status.  This is an incomplete attempt to force usage of reference pointers instead of direct creation.  The unit tests require changes before full protection of all ExpiryModule derived classes.  Those changes will be in a future branch.
+
+### leveldb: leveldb_os/expiry_os_stub.cc
+
+Everything in the leveldb_os directory compiles only if there are no files in the leveldb_ee directory.  The leveldb_ee directory only contains files if the private leveldb_ee repository is added via "git submodule".
+
+This stub file contains ExpiryModule::CreateExpiryModule().  This is an object factory.  It creates an open source object only when the open source directory is compiled.  There is a similar object factory in leveldb_ee for create enterprise edition expiry modules.
+
+### leveldb: tools/sst_scan.cc
+
+This is not a production tool.  It is used during development to check information within individual leveldb .sst table files.  This branch adds the "v" option which creates a hex dump of the data values.  There are two new blocks of code that are currently within #if 0/#endif sections.  The two blocks are stubs that need clean / correction during a future expiry branch.
+
+### leveldb: util/expiry_os.cc/.h  (was leveldb_os/expiry_os.cc/.h)
+
+MemTableInserterCallback() previously called GetTimeMinutes() directly.  Now it calls a virtual function GenerateWriteTime().  GenerateWriteTime() differs between open source and enterprise edition.  The open source version simply makes the GetTimeMinutes() call previously called directly by MemTableInserterCallback().  The enterprise edition version attempts to retrieve the "write time" from within the Riak Object.
+
+
