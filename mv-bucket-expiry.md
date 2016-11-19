@@ -40,6 +40,23 @@ The "current minute" uses the current system clock, but is only updated roughly 
 
 The distinction between enterprise edition and open source expiry was unclear prior to this branch.  The open source files (leveldb_os/expiry_os.cc, leveldb_os/expiry_os.h, leveldb_os/expiry_os_test.cc) were directly copied into the enterprise edition repository with only the file names changed (leveldb_ee/expiry_ee.cc, leveldb_ee/expiry_ee.h, leveldb_ee/expiry_ee_test.cc).  This branch moves the open source files to the utils directory.  Then the enterprise edition derives is class (ExpiryModuleEE) from the open source class (ExpiryModuleOS).  The new organization eliminates having the same code in two places.
 
- 
+leveldb's enterprise edition requires the following command to retrieve the leveldb_ee repository:
 
-### db/dbformat.cc & .h
+    **git submodule update --init**
+
+then:
+    **make clean**
+    **make**
+
+eleveldb automates the above based upon setting the BASHO_EE environment variable to 1 (important:  no spaces between BASHO_EE, the equal sign, and the number 1):
+
+    **export BASHO_EE=1**
+
+then:
+    **make clean**
+    **make**
+
+
+### eleveldb: c_src/eleveldb.cc
+
+parse_open_options() now uses a factory function to create the ExpiryModule object.  leveldb::ExpiryModule::CreateExpiryModule() compiles from different leveldb source files depending upon whether leveldb is built for  
