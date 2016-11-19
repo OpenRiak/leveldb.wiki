@@ -31,8 +31,8 @@ The "write time" is used in conjunction with a user specified expiry minutes.  l
 
 X-Riak-Meta-Expiry-Base-Seconds is property that the user can set when the data being loaded needs to be "back dated" for the purpose of expiry.  Example:  loading 12 months of previous data to facilitate computations against new live data, but desire rolling 12 month expiry.  The previous data needs this explicit property to facilitate properly timed expiry.  The value of this property is seconds since "epoch", Jan 1, 1970.  The valid range of dates is Jan 1, 1980 to Jan 1, 2080.  Examples:
 
-    **X-Riak-Meta-Expiry-Base-Seconds: 1245494500** is June 9, 2009 at 7am 
-    **X-Riak-Meta-Expiry-Base-Seconds: 1478342700** is November 5, 2016 at 6:45am
+    X-Riak-Meta-Expiry-Base-Seconds: 1245494500 is June 9, 2009 at 7am 
+    X-Riak-Meta-Expiry-Base-Seconds: 1478342700 is November 5, 2016 at 6:45am
 
 The "current minute" uses the current system clock, but is only updated roughly every 60 seconds.  The expiry clock is not intended to be precise and overall throughput improves using the imprecise clock.
 
@@ -42,19 +42,21 @@ The distinction between enterprise edition and open source expiry was unclear pr
 
 leveldb's enterprise edition requires the following command to retrieve the leveldb_ee repository:
 
-    **git submodule update --init**
+    git submodule update --init
 
 then:
-    **make clean**
-    **make**
+
+    make clean
+    make
 
 eleveldb automates the above based upon setting the BASHO_EE environment variable to 1 (important:  no spaces between BASHO_EE, the equal sign, and the number 1):
 
-    **export BASHO_EE=1**
+    export BASHO_EE=1
 
 then:
-    **make clean**
-    **make**
+
+    make clean
+    make
 
 
 ### eleveldb: c_src/eleveldb.cc
