@@ -2,7 +2,7 @@
 
 * merged to master - 
 * code complete - November 18, 2016
-* development started - 11, 2016
+* development started - November 11, 2016
 
 ## History / Context
 
@@ -85,4 +85,11 @@ This is not a production tool.  It is used during development to check informati
 
 MemTableInserterCallback() previously called GetTimeMinutes() directly.  Now it calls a virtual function GenerateWriteTime().  GenerateWriteTime() differs between open source and enterprise edition.  The open source version simply makes the GetTimeMinutes() call previously called directly by MemTableInserterCallback().  The enterprise edition version attempts to retrieve the "write time" from within the Riak Object.
 
+### leveldb_ee: expiry_ee.cc/.h
+
+These source filew were previously a straight duplicates of expiry_os.cc and expiry_os.h.  This branch removes all the duplicate functions and instead inherits the functions via deriving from the open source ExpiryModuleOS.  There are only three unique functions for enterprise edition:
+
+    ExpiryModule::CreateExpiryModule():  object factory that returns a new ExpiryModuleEE object
+    ExpiryModuleEE::Dump():  LOG data dump
+    ExpiryModuleEE::GenerateWriteTime():  enterprise edition virtual function that reads Riak Object for write time
 
