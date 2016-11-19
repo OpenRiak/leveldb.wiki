@@ -93,3 +93,10 @@ These source filew were previously a straight duplicates of expiry_os.cc and exp
     ExpiryModuleEE::Dump():  LOG data dump
     ExpiryModuleEE::GenerateWriteTime():  enterprise edition virtual function that reads Riak Object for write time
 
+### leveldb_ee: riak_object.cc/.h
+
+These are new source files.  They provide two functions:  KeyGetBucket() and ValueGetLastModTime().  Only the latter function is used in this branch.  KeyGetBucket() will be integral to the next bucket expiry branch.
+
+ValueGetLastModTime() and its supporting routines decode the Riak Object to the limited degree necessary for extracting the LastModTime value and potentially the "X-Riak-Meta-Expiry-Base-Seconds" property.
+
+Information on the Erlang term encoding is found here:  http://erlang.org/doc/apps/erts/erl_ext_dist.html
