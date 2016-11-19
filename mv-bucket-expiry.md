@@ -38,4 +38,8 @@ The "current minute" uses the current system clock, but is only updated roughly 
 
 ## Branch description
 
+The distinction between enterprise edition and open source expiry was unclear prior to this branch.  The open source files (leveldb_os/expiry_os.cc, leveldb_os/expiry_os.h, leveldb_os/expiry_os_test.cc) were directly copied into the enterprise edition repository with only the file names changed (leveldb_ee/expiry_ee.cc, leveldb_ee/expiry_ee.h, leveldb_ee/expiry_ee_test.cc).  This branch moves the open source files to the utils directory.  Then the enterprise edition derives is class (ExpiryModuleEE) from the open source class (ExpiryModuleOS).  The new organization eliminates having the same code in two places.
+
+ 
+
 ### db/dbformat.cc & .h
