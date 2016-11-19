@@ -66,3 +66,7 @@ parse_open_options() now uses a factory function to create the ExpiryModule obje
 ### leveldb: db/penalty_test.cc
 
 A prior branch added this file.  It was not properly validated on all 16 open source platforms.  Its compile failed on five of the sixteen.  The older compilers did not acknowledge an integer constant as a valid comparison to a function returning a volatile integer within Google's test harness.  All comparisons of this nature are now direct comparisons with test for true/false condition afterward.
+
+### leveldb: include/leveldb/expiry.h
+
+Changed the constructor to protected status.  Added the copy constructor and assignment operator as private status.  This is an incomplete attempt to force usage of reference pointers instead of direct creation.  The unit tests require changes before full protection of all ExpiryModule derived classes.  Those changes will be in a future branch.
