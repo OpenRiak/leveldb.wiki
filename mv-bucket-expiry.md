@@ -29,10 +29,10 @@ The key feature of this branch is to derive the expiry "write time" from data wi
     
 The "write time" is used in conjunction with a user specified expiry minutes.  leveldb considers an object expired (logically deleted) once the current time is past the "write time" plus the expiry minute setting.
 
-X-Riak-Meta-Expiry-Base-Seconds is property that the user can set when the data being loaded needs to be "back dated" for the purpose of expiry.  Example:  loading 12 months of previous data to facilitate computations against new live data, but desire rolling 12 month expiry.  The previous data needs this explicit property to facilitate properly timed expiry.  The value of this property is seconds since "epoch", Jan 1, 1970.  The valid range of dates is Jan 1, 1980 to Jan 1, 2080.  Example:
+X-Riak-Meta-Expiry-Base-Seconds is property that the user can set when the data being loaded needs to be "back dated" for the purpose of expiry.  Example:  loading 12 months of previous data to facilitate computations against new live data, but desire rolling 12 month expiry.  The previous data needs this explicit property to facilitate properly timed expiry.  The value of this property is seconds since "epoch", Jan 1, 1970.  The valid range of dates is Jan 1, 1980 to Jan 1, 2080.  Examples:
 
-**X-Riak-Meta-Expiry-Base-Seconds: 1245494500** is June 9, 2009 at 7am
-**X-Riak-Meta-Expiry-Base-Seconds: 1478342700** is November 5, 2016 at 6:45am
+    **X-Riak-Meta-Expiry-Base-Seconds: 1245494500** is June 9, 2009 at 7am <br>
+    **X-Riak-Meta-Expiry-Base-Seconds: 1478342700** is November 5, 2016 at 6:45am
 
 The "current minute" uses the current system clock, but is only updated roughly every 60 seconds.  The expiry clock is not intended to be precise and overall throughput improves using the imprecise clock.
 
