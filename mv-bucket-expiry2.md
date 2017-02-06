@@ -20,3 +20,39 @@ Bucket expiry is an extension of Basho's global expiry.  Global expiry has three
 **Note:**  The leveldb.expiration property within riak.conf is a "master switch".  It must be "on" to enable any bucket specific properties.  leveldb ignores all bucket specific expiry settings if leveldb.expiration is set to "off" within riak.conf.
 
 This branch allows each bucket to also have one or more of the above properties, customized for that bucket.  Any properties omitted at the bucket level assume the property value within riak.conf, or the default if not set directly within riak.conf.
+
+## Branch description
+
+leveldb's enterprise edition requires the following command to retrieve the leveldb_ee repository:
+
+    cd leveldb
+    git submodule update --init
+
+then:
+
+    make clean
+    make
+
+eleveldb automates the above based upon setting the BASHO_EE environment variable to 1 (important:  no spaces between BASHO_EE, the equal sign, and the number 1):
+
+    cd eleveldb
+    export BASHO_EE=1
+
+then:
+
+    make clean
+    make
+
+
+### leveldb_ee: cache_warm.cc
+
+Cleared a signed versus unsigned comparison warning.
+
+### leveldb_ee: expiry_ee.cc
+
+gUserExpirySample is a local static variable that holds a pointer to a user created ExpiryModuleEE object.  The pointer used is a reference counted pointer.  The user object is automatically freed upon destruction of its last pointer.
+
+CreateExpiryModule() is a factory function.  Either the routine in this source file, or the same named function in leveldb/leveldb_os/expiry_os_stub.cc, exists upon leveldb's compile ... but only one or the other.  Riak's EE build will compile and use this one in expiry_ee.cc.  CreateExpiryModule() has Router as a function parameter.  Router is the address of eleveldb's callback router that gives the expiry functions access to Riak KV/EE bucket property information.  Router is passed from CreateExpiryModule() to InitPropertyCache().  InitPropertyCache() saves the Router address for property cache lookup operations.  Only the very first call to CreateExpiryModule() actually uses the Router parameter.
+
+Each call to CreateExpiryModule() uses gUserExpirySample to initialize the new expiry object with the same settings as the most recently stored user object.  In case the newly created object is destined for the PropertyCache, it is given a five minute time limit setting.  ExpiryModule objects used as part of leveldb's database Options structure ignore this time limit.
+
