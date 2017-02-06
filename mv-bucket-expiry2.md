@@ -171,3 +171,16 @@ property_cache() receives calls from the port driver process (gCallbackRouterPid
 parse_expiry_properties() selects only the bucket properties relating expiry and converts them to C++ equivalents within the passed expiry object.
 
 set_metadata_pid() is used by Erlang process creators and rebuilder routines to keep eleveldb's port driver process id up to date.
+
+eleveldb:  private/eleveldb.schema
+
+Removed the code that translated the atom "unlimited" to zero.  Now the unlimited atom and zero have independent meanings and all dependent code is updated (unit tests too).
+
+eleveldb:  src/eleveldb.app.src & src/eleveldb_app.erl
+
+Module eleveldb_app is now tagged as needed to be loaded when eleveldb loads.  This module contains the new port driver's supervisor code.
+
+eleveldb:  src/eleveldb_metadata.erl
+
+This module contains the port driver code, callback_router.
+
