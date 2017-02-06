@@ -11,5 +11,8 @@ This branch is implements expiry by bucket types (Riak KV) and by table (Riak TS
 Bucket expiry is an extension of Basho's global expiry.  Global expiry has three control variables available within Riak's master configuration file riak.conf:
 
 <table>
-<tr><th>Variable</th><th>Usage</th></tr>
+  <tr><th>Variable</th><th>Default</th><th>Usage</th></tr>
+  <tr><td>leveldb.expiration</td><td>off</td><td>"on" to enable expiry subsystem, <br>"off" to disable</td></tr>
+  <tr><td>leveldb.expiration.retention_time</td><td>0 (zero)</td><td>0 to disable expiry based upon how long since last written, <br>or duration from write time to expiration</td></tr>
+  <tr><td>leveldb.expiration.mode</td><td>whole_file</td><td>"whole_file" to enable leveldb to removed entire files of expired records without compaction, <br>"normal" to require compaction processing to remove expired records</td></tr>
 </table>
