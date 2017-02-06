@@ -162,3 +162,12 @@ CreateExpiryModule() calls now include the address of eleveldb's Router function
 
 on_unload() contains new lines that inform the port driver process that it too should terminate.
 
+### eleveldb:  c_src/router.cc & router.h
+
+leveldb_callback() receives calls from leveldb.  In this branch, its only duty is to process requests to retrieve bucket properties.  However, there are known extensions to this function on the horizon for other types of requests.  The parameters for retrieve bucket properties calls get converted to Erlang terms, then a message containing those terms is sent to the port driver (process gCallbackRouterPid).  There is no direct response to this function from the port driver.  The port driver sends its response, if any, by calling the property_cache() function.
+
+property_cache() receives calls from the port driver process (gCallbackRouterPid).  property_cache() converts the Erlang terms in to C++ data, then stores that data within the leveldb PropertyCache via the Insert() call.  PropertyCache::Insert() includes code to signal a condition variable that informs waiting PropertyCache::Lookup() operations that new data is in the cache.
+
+parse_expiry_properties() selects only the bucket properties relating expiry and converts them to C++ equivalents within the passed expiry object.
+
+set_metadata_pid() is used by Erlang process creators and rebuilder routines to keep eleveldb's port driver process id up to date.
