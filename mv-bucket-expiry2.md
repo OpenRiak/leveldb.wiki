@@ -147,3 +147,18 @@ Logic for testing file level expiry moved out of ExpiryModuleOS::CompactionFinal
 ### leveldb:  util/prop_cache.cc & prop_cache.h
 
 The function with the PropertyCache class are wrappers for the equivalent functions within leveldb's original Cache class.  Part of the wrapping logic is to make callouts to the eleveldb Router to retrieve bucket property information from Riak.
+
+### eleveldb:  c_src/atoms.h
+
+This file appears to parallel the Erlang atom definitions within c_src/eleveldb.cc.  However, it has not been maintained.  Updated it to the current state and added new atoms used for bucket expiry.  Likely the list of atoms at the beginning and end of eleveldb.cc should become a single list of macros here that compile as declaration or definitions depending upon flags preceding the atom.h #include directive ... just sayin'
+
+### eleveldb:  c_src/eleveldb.cc
+
+Add eleveldb::property_cache and eleveldb::set_metadata_pid functions to the nif_funcs[] array.  This array allows routing of execution from same named functions within Erlang code to the replacement function here in C/C++ code.
+
+Added gCallbackRouterPid.  This global holds process identifier for the Erlang process that acts as a port driver between leveldb and Riak.  The port driver receives C++ initiated messages requesting the retrieval of bucket properties.  The port driver calls into Riak, then posts the returned bucket properties directly into leveldb's PropertyCache.
+
+CreateExpiryModule() calls now include the address of eleveldb's Router function.  The Router function takes requests from leveldb and translates them to Erlang messages.  The Router passes the messages to the eleveldb port driver via the gCallbackRouterPid.
+
+on_unload() contains new lines that inform the port driver process that it too should terminate.
+
