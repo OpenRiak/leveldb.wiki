@@ -83,3 +83,67 @@ The function calls eleveldb's Router then waits up to one second to receive noti
 All changes in this file, except the new functions BuildRiakKey() and WriteSextString(), relate to a single issue.  The previous release of this code always parsed a Riak key to return both a Bucket Type string and a Bucket string.  Now the code can return either the two strings, or simply return the sext() encoded version of both.  The sext() encoded version is a faster format for storing and finding entries within the PropertyCache.  The two string format, Bucket Type and Bucket, is needed to request bucket properties from Riak.  
 
 BuildRiakKey() is currently used only within the unit tests.  It is a sext() encoder for Riak keys.  Using the existing Erlang or Erlang NIF code that does the same would create a very convoluted unit test within leveldb.  WriteSextString() is a support function for BuildRiakKey().  It creates sext() encoded binaries and strings.
+
+### leveldb:  db/db_impl.cc
+
+ULONG_MAX and ULLONG_MAX are equivalent on 64 bit platforms, but not on 32 bit platforms.  ULLONG_MAX is yields the same 64 bit number on both 32 bit and 64 bit platforms.
+
+SanitizeOptions() is part of leveldb's Open database process.  It now includes a call to NoteUserExpirySettings() if the user's Option structure includes an expiry object (and if the database being opened is not an internal database).  The NoteUserExpirySettings() does nothing in an open source build.  The call will cause the enterprise edition to copy the pointer to the ExpiryModuleEE object.  That pointer allows the ExpiryModuleEE object to be the property template for future ExpiryModuleEE objects created by the bucket processing code.
+
+### leveldb:  db/table_cache.cc
+
+Removed debug counters left over from some previous branch / investigation.
+
+### leveldb:  db/version_edit.h
+
+Clean up ULONG_MAX versus ULLONG_MAX as discussed previously.
+
+### leveldb:  db/version_set.h
+
+Added "virtual" prefix to the ~Version() destructor to clear up a warning on some platforms (warning appears in build of unit test code).
+
+### leveldb:  include/leveldb/expiry.h
+
+Create type definitions for the eleveldb Router callback function and its router actions.
+
+Create an explicit value for expiry unlimited.  Was previously implied as zero, but zero also implied write time expiry was not active.  Now the two definitions have unique, individual values.
+
+### leveldb:  include/leveldb/perf_count.h & util/perf_count.cc
+
+Add definitions for three property cache statistics:  Hit, Miss, and Error.
+
+### leveldb:  leveldb_os/expiry_os_stub.cc
+
+This source file only compiles during the open source build.  It is used to provide simple alternatives to more complex implementations of the same function within the enterprise edition build.
+
+### leveldb:  leveldb_os/prop_cache_stub.cc
+
+This source file only compiles during the open source build.  It provides a simple, do nothing equivalent of the more complex Riak specific equivalent with the enterprise edition build.
+
+### leveldb:  port/port_posix.cc
+
+This Log() message will post pthread errors to the syslog.  (NULL as the first parameter tells the logging code to use syslog.)  This is to counter the error where thread creation was silently failing due to lack of memory in a customer's machine.
+
+### leveldb:  tools/sst_scan.cc
+
+Moved a line of inactive code to prevent a compile time warning.  Code not removed since it has a planned, future usage.
+
+### leveldb:  util/cache.cc
+
+Removed comments that one time were true, but no longer valid.
+
+### leveldb:  util/env_posix.cc
+
+eleveldb calls Env::Shutdown() during Riak's stop operation.  Env::Shutdown() terminates threads and frees various memory resources.  This shutdown code is essential so that the Valgrind tool can properly find new memory leaks.  This branch adds a call within Env::Shutdown() to also shutdown the ExpiryModule() so that expiry code releases its pointer to a user's ExpiryModuleEE object.
+
+### leveldb:  util/expiry_os.cc
+
+Many clarifying comments added.
+
+ExpiryModuleOS::KeyRetirementCallback() updated to explicitly use the new kExpiryUnlimited value to disable evaluation of expiry retention period.
+
+Logic for testing file level expiry moved out of ExpiryModuleOS::CompactionFinalizeCallback to new function IsFileExpired().  This change allows the ExpiryModuleEE version of this routine to first retrieve bucket specific properties and call IsFileExpired() with properties specific to the bucket.
+
+### leveldb:  util/prop_cache.cc & prop_cache.h
+
+The function with the PropertyCache class are wrappers for the equivalent functions within leveldb's original Cache class.  Part of the wrapping logic is to make callouts to the eleveldb Router to retrieve bucket property information from Riak.
