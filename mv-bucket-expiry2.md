@@ -56,3 +56,7 @@ CreateExpiryModule() is a factory function.  Either the routine in this source f
 
 Each call to CreateExpiryModule() uses gUserExpirySample to initialize the new expiry object with the same settings as the most recently stored user object.  In case the newly created object is destined for the PropertyCache, it is given a five minute time limit setting.  ExpiryModule objects used as part of leveldb's database Options structure ignore this time limit.
 
+ExpiryModuleEE::operator=() is a common C++ assignment operator.  It copies member variable settings from the "rhs" object into variable members of "this" object.  Note that the time limit setting, m_ExpiryModuleExpiry, does not copy.
+
+NoteUserExpirySetting() is a function that leveldb explicitly calls when opening a user database, not an internal database.  It gives the expiry system a way of learning the user's global expiry configuration in riak.conf.  The settings then become the default settings for bucket ExpiryModule objects.
+
