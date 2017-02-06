@@ -60,3 +60,8 @@ ExpiryModuleEE::operator=() is a common C++ assignment operator.  It copies memb
 
 NoteUserExpirySetting() is a function that leveldb explicitly calls when opening a user database, not an internal database.  It gives the expiry system a way of learning the user's global expiry configuration in riak.conf.  The settings then become the default settings for bucket ExpiryModule objects.
 
+ExpiryModuleEE::MemTableInserterCallback() is called by leveldb just before a new write operation stores the user's key/value pair in the write buffer.  The role of ExpiryModuleEE is to lookup the bucket's expiry properties and use those when calling the existing ExpiryModuleOS::MemTableInserterCallback().  It is important to note that this function never "expires" a key.  It simply determines if the key should be augmented with a time stamp in the key.  It is ok to add a time stamp to a key that is not intended for expiry.  So the process proceeds even if there is a failure to retrieve bucket specific properties via the Lookup() call.
+
+ExpiryModuleEE::KeyRetirementCallback() does expire keys, removing them from the system during compaction.  Therefore, this function will "disable" itself if Lookup() fails when retrieving bucket specific expiry settings.  The global expiry settings could be completely different from the bucket specific settings.  The safest action is to leave the key alone if Lookup() fails.
+
+ExpiryModuleEE::TableBuilderCallback() does not expire keys.  It feeds leveldb's metadata generation for individual .sst table files.  This routine will call the generic ExpiryModuleOS version even if Lookup() fails while attempting retrieval of the bucket specific expiry settings.
