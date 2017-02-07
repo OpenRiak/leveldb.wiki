@@ -17,9 +17,11 @@ Bucket expiry is an extension of Basho's global expiry.  Global expiry has three
   <tr><td>leveldb.expiration.mode</td><td>whole_file</td><td>"whole_file" to enable leveldb to removed entire files of expired records without compaction, <br>"normal" to require compaction processing to remove expired records</td></tr>
 </table>
 
-**Note:**  The leveldb.expiration property within riak.conf is a "master switch".  It must be "on" to enable any bucket specific properties.  leveldb ignores all bucket specific expiry settings if leveldb.expiration is set to "off" within riak.conf.
+**Note:**  The leveldb.expiration property within riak.conf is a "master switch".  It must be "on" to enable any bucket specific properties.  leveldb ignores all bucket specific expiry properties if leveldb.expiration is set to "off" within riak.conf.
 
-This branch allows each bucket to also have one or more of the above properties, customized for that bucket.  Any properties omitted at the bucket level assume the property value within riak.conf, or the default if not set directly within riak.conf.
+This branch allows each bucket to also have one or more of the above properties, customized for that bucket.  Any properties omitted at the bucket level assume the property value within riak.conf, or the default if not set directly within riak.conf.  
+
+leveldb requests the bucket specific properties from Riak.  leveldb holds the bucket specific properties within a cache for 5 minutes.  After 5 minutes, leveldb erases its current copy of a buckets properties and requests a fresh copy from Riak.  This means that any user changes to bucket specific expiry properties may take up to 5 minutes to activate within leveldb.
 
 ## Branch description
 
