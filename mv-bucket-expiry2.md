@@ -8,6 +8,7 @@
 
 This branch is implements expiry by bucket types (Riak KV) and by table (Riak TS).  The feature is part of Basho's enterprise edition products, not open source.  Enterprise edition products required paid support.  Therefore a substantial portion of this feature is isolated within the private leveldb_ee repository.  Portions of the feature are also within Basho's eleveldb open source repository.  A successful build requires the mv-bucket-expiry2 branch from all three repositories:  basho/eleveldb, basho/leveldb, and basho/leveldb_ee.  The term "this branch" refers to the collective set of code changes within all three repositories.  The term "bucket expiry" refers to this feature as applied to Riak KV's bucket types, simple buckets, and Riak TS's tables.
 
+### Three properties, Three names each
 Bucket expiry is an extension of Basho's global expiry.  Global expiry has three control properties available within Riak's master configuration file riak.conf:
 
 <table>
@@ -22,6 +23,18 @@ Bucket expiry is an extension of Basho's global expiry.  Global expiry has three
 This branch allows each bucket to also have one or more of the above properties, customized for that bucket.  Any properties omitted at the bucket level assume the property value within riak.conf, or the default if not set directly within riak.conf.  
 
 leveldb requests the bucket specific properties from Riak.  leveldb holds the bucket specific properties within a cache for 5 minutes.  After 5 minutes, leveldb erases its current copy of a buckets properties and requests a fresh copy from Riak.  This means that any user changes to bucket specific expiry properties may take up to 5 minutes to activate within leveldb.
+
+### Three properties, Three names each
+
+The table above gives the names of the properties as used within riak.conf file.  The property names are slightly different within leveldb/eleveldb and again slightly different when used with bucket type properties.  Here is a cross reference:
+
+<table>
+  <tr><th>riak.conf</th><th>leveldb::ExpiryModuleOS</th><th>Riak Buckets</th></tr>
+  <tr><td>leveldb.expiration</td><td>expiry_enabled</td><td>expiration</td></tr>
+  <tr><td>leveldb.expiration.retention_time</td><td>expiry_minutes</td><td>default_time_to_live</td></tr>
+  <tr><td>leveldb.expiration.mode</td><td>whole_file_expiry</td><td>expiration_mode</td></tr>
+</table>
+
 
 ## Branch description
 
@@ -185,4 +198,3 @@ Module eleveldb_app is now tagged as needed to be loaded when eleveldb loads.  T
 eleveldb:  src/eleveldb_metadata.erl
 
 This module contains the port driver code, callback_router.
-
