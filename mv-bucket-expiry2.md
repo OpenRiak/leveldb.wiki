@@ -34,6 +34,23 @@ The table above gives the names of the properties as used within riak.conf file.
   <tr><td>leveldb.expiration.mode</td><td>whole_file_expiry</td><td>expiration_mode</td></tr>
 </table>
 
+The first table above gave the general meaning of each property.  The general meaning does not change in the other to locations.  But some of the property values change slightly:
+
+<table>
+  <tr><th>leveldb::ExpiryModuleOS</th><th>Values</th></tr>
+  <tr><td>expiry_enabled</td><td>true / false</td></tr>
+  <tr><td>expiry_minutes</td><td>number of minutes</td></tr>
+  <tr><td>whole_file_expiry</td><td>true / false</td></tr>
+</table>
+
+<table>
+  <tr><th>Riak Buckets</th><th>Values</th></tr>
+  <tr><td>expiration</td><td>enable / disable</td></tr>
+  <tr><td>default_time_to_live</td><td>"unlimited" or a duration string</td></tr>
+  <tr><td>expiration_mode</td><td>"use_global_config" / "per_item" / "whole_file"</td></tr>
+</table>
+
+A duration string consists of series of one or more number/suffix combinations.  Example: "2d7h32m" is two days, 7 hours, and 32 minutes.  The code converts that example string to 3,332 minutes.  The number must be a whole number, no decimal fractions.  The valid suffixes are "f" (fortnight), "w" (week), "d" (day), "h" (hour), and "m" minute.
 
 ## Branch description
 
