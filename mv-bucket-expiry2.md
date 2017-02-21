@@ -34,7 +34,7 @@ The table above gives the names of the properties as used within riak.conf file.
   <tr><td>leveldb.expiration.mode</td><td>whole_file_expiry</td><td>expiration_mode</td></tr>
 </table>
 
-The first table above gave the general meaning of each property.  The general meaning does not change in the other to locations.  But some of the property values change slightly:
+The first table above gave the general meaning of each property.  The general meaning does not change in the other two locations.  But some of the property values change slightly:
 
 <table>
   <tr><th>leveldb::ExpiryModuleOS</th><th>Values</th></tr>
