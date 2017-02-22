@@ -6,7 +6,9 @@
 
 ## History / Context
 
-This branch is implements expiry by bucket types (Riak KV) and by table (Riak TS).  The feature is part of Basho's enterprise edition products, not open source.  Enterprise edition products required paid support.  Therefore a substantial portion of this feature is isolated within the private leveldb_ee repository.  Portions of the feature are also within Basho's eleveldb open source repository.  A successful build requires the mv-bucket-expiry2 branch from all three repositories:  basho/eleveldb, basho/leveldb, and basho/leveldb_ee.  The term "this branch" refers to the collective set of code changes within all three repositories.  The term "bucket expiry" refers to this feature as applied to Riak KV's bucket types, simple buckets, and Riak TS's tables.
+This branch implements expiry by bucket types (Riak KV) and by table (Riak TS).  The feature is part of Basho's enterprise edition products, not open source.  Enterprise edition products required paid support.  Therefore a substantial portion of this feature is isolated within the private leveldb_ee repository.  Portions of the feature are also within Basho's eleveldb open source repository.  A successful build requires the mv-bucket-expiry2 branch from all three repositories:  basho/eleveldb, basho/leveldb, and basho/leveldb_ee.  The term "this branch" refers to the collective set of code changes within all three repositories.  The term "bucket expiry" refers to this feature as applied to Riak KV's bucket types, simple buckets, and Riak TS's tables.
+
+This feature depends upon callback / service capabilities within Basho's Riak product.  The callback support code is within the riak_core module, branch dr-th/service-poc.
 
 Bucket expiry is an extension of Basho's global expiry.  Global expiry has three control properties available within Riak's master configuration file riak.conf:
 
@@ -74,10 +76,15 @@ then:
     make clean
     make
 
+Also, the dr-th/service-poc branch within the basho/riak_core is needed to activate the bucket expiry feature.
 
 ### leveldb_ee: cache_warm.cc
 
 Cleared a signed versus unsigned comparison warning.
+
+### leveldb_ee: cuttlefish.cc
+
+
 
 ### leveldb_ee: expiry_ee.cc / expiry_ee.h
 
