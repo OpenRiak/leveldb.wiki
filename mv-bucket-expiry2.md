@@ -190,7 +190,7 @@ Logic for testing file level expiry moved out of ExpiryModuleOS::CompactionFinal
 
 The functions within the PropertyCache class are wrappers for the equivalent functions within leveldb's original Cache class.  Part of the wrapping logic is to make callouts to the eleveldb Router to retrieve bucket property information from Riak.
 
-A segfault would occur sporadically upon Riak shutdown during development of this branch.  The crash was never caught via debugger.  The bug is likely that Riak is still processing an eleveldb property request when eleveldb shuts down.  That message begins to post to the property cache as the cache is destroyed.  The lPropCacheLock and use of the reference counted lPropCache pointer are to counter the segfault race condition.
+A segfault would occur sporadically upon Riak shutdown during development of this branch.  The crash was never caught via debugger.  The bug is likely that Riak is still processing an eleveldb property request when eleveldb shuts down.  That message begins to post to the property cache as the cache is destroyed.  The lPropCacheLock and use of the reference counted lPropCache pointer counter the segfault race condition.  
 
 ### eleveldb:  c_src/atoms.h
 
@@ -200,11 +200,11 @@ This file appears to parallel the Erlang atom definitions within c_src/eleveldb.
 
 Add eleveldb::property_cache and eleveldb::set_metadata_pid functions to the nif_funcs[] array.  This array allows routing of execution from same named functions within Erlang code to the replacement function here in C/C++ code.
 
-Added gCallbackRouterPid.  This global holds process identifier for the Erlang process that acts as a port driver between leveldb and Riak.  The port driver receives C++ initiated messages requesting the retrieval of bucket properties.  The port driver calls into Riak, then posts the returned bucket properties directly into leveldb's PropertyCache.
+Added gBucketPropCallback.  This global structure holds process identifier for the Erlang process that "services" leveldb's property requests.  The structure includes a bool to indicate whether or not it was properly initialized by Riak.  When the flag is not set, service request messages do not occur.  This allows the eleveldb code to function safely with older Riak versions that do not contain the "service" feature. 
 
-CreateExpiryModule() calls now include the address of eleveldb's Router function.  The Router function takes requests from leveldb and translates them to Erlang messages.  The Router passes the messages to the eleveldb port driver via the gCallbackRouterPid.
+CreateExpiryModule() calls now include the address of eleveldb's Router function.  The Router function takes requests from leveldb and translates them to Erlang messages.  The Router passes the messages to the Riak service via the pid within gBucketPropCallback.
 
-on_unload() contains new lines that inform the port driver process that it too should terminate.
+on_unload() contains new lines to disable the service callback.
 
 ### eleveldb:  c_src/router.cc & router.h
 
