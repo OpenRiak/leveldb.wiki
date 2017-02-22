@@ -220,10 +220,6 @@ eleveldb:  private/eleveldb.schema
 
 Removed the code that translated the atom "unlimited" to zero.  Now the unlimited atom and zero have independent meanings and all dependent code is updated (unit tests too).
 
-eleveldb:  src/eleveldb.app.src & src/eleveldb_app.erl
-
-Module eleveldb_app is now tagged as needed to be loaded when eleveldb loads.  This module contains the new port driver's supervisor code.
-
 eleveldb:  src/eleveldb_metadata.erl
 
-This module contains the port driver code, callback_router.
+This module routes the bucket property information from Riak to the callback_router in router.cc.
