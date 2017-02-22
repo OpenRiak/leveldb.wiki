@@ -110,11 +110,11 @@ ExpiryModuleEE::TableBuilderCallback() does not expire keys.  It feeds leveldb's
 
 ExpiryModuleEE::IsFileExpired() indicates when leveldb may directly delete an entire file of expired keys without executing a compaction.  Since it deletes data, it aborts if the bucket specific Lookup() fails.  Abort in this case means that the target file is not acceptable for deletion.
 
-### leveldb_ee:  prop_cache_ee.cc
+### leveldb_ee:  prop_cache_ee.cc / prop_cache_test.cc
 
 The property cache provides leveldb local storage of bucket specific expiry properties.  Each entry in the cache is one bucket.  PropertyCache is derived from leveldb's Cache object that also manages the file cache and block cache.  Its role is to reduce the number of calls from leveldb to eleveldb's Router (and Router's calls into Riak).
 
-Majority of the PropertyCache code is within leveldb/util directory.  This is to simplify compiling of eleveldb's Open Source version.  Only PropertyCache::LookupWait() uses Riak enterprise edition routines.  The KeyParseBucket() call is decode a Riak version 1 object and therefore hidden from open source.
+Majority of the PropertyCache code is within leveldb/util directory.  This is to simplify compiling of eleveldb's Open Source version.  Only PropertyCache::LookupWait() uses Riak enterprise edition routines.  The KeyParseBucket() call decodes a Riak version 1 object and therefore hidden from open source.
 
 PropertyCache::LookupWait() creates two formats of the Riak bucket string.  The first format has independent Bucket Type and Bucket strings that get passed to Riak's Erlang code.  The second format is sext() encoded version of the same two fields which becomes the lookup key for the PropertyCache.  
 
