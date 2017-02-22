@@ -82,9 +82,13 @@ Also, the dr-th/service-poc branch within the basho/riak_core is needed to activ
 
 Cleared a signed versus unsigned comparison warning.
 
-### leveldb_ee: cuttlefish.cc
+### leveldb_ee: cuttlefish.cc / cuttlefish_test.cc
 
+This source file contains the CuttlefishDurationMinutes() function.  This function duplicates most of the capabilities found within:
 
+    https://github.com/basho/cuttlefish/blob/develop/src/cuttlefish_duration.erl
+
+The notable exception is that this function does not support decimal values.  Example:  "1.5d" is the equivalent of "36h" in cuttlefish_duration.erl, but will parse as "5d" or "120h" in cuttlefish.cc.
 
 ### leveldb_ee: expiry_ee.cc / expiry_ee.h
 
