@@ -120,7 +120,7 @@ PropertyCache::LookupWait() creates two formats of the Riak bucket string.  The 
 
 The function calls eleveldb's Router then waits up to one second to receive notification that the requested properties are now within the PropertyCache.  It is possible that Riak is too busy to reply within that time frame.  In which case, the routine returns a NULL handle.
 
-### leveldb_ee:  riak_object.cc / riak_object.h
+### leveldb_ee:  riak_object.cc / riak_object.h / riak_object_test.cc
 
 All changes in this file, except the new functions BuildRiakKey() and WriteSextString(), relate to a single issue.  The previous release of this code always parsed a Riak key to return both a Bucket Type string and a Bucket string.  Now the code can return either the two strings, or simply return the sext() encoded version of both.  The sext() encoded version is a faster format for storing and finding entries within the PropertyCache.  The two string format, Bucket Type and Bucket, is needed to request bucket properties from Riak.  
 
@@ -188,7 +188,9 @@ Logic for testing file level expiry moved out of ExpiryModuleOS::CompactionFinal
 
 ### leveldb:  util/prop_cache.cc & prop_cache.h
 
-The function with the PropertyCache class are wrappers for the equivalent functions within leveldb's original Cache class.  Part of the wrapping logic is to make callouts to the eleveldb Router to retrieve bucket property information from Riak.
+The functions within the PropertyCache class are wrappers for the equivalent functions within leveldb's original Cache class.  Part of the wrapping logic is to make callouts to the eleveldb Router to retrieve bucket property information from Riak.
+
+A segfault would occur sporadically upon Riak shutdown during development of this branch.  The crash was never caught via debugger.  The bug is likely that Riak is still processing an eleveldb property request when eleveldb shuts down.  That message begins to post to the property cache as the cache is destroyed.  The lPropCacheLock and use of the reference counted lPropCache pointer are to counter the segfault race condition.
 
 ### eleveldb:  c_src/atoms.h
 
