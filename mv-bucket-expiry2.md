@@ -47,7 +47,7 @@ The first table above gave the general meaning of each property.  The general me
 
 <table>
   <tr><th>Riak Buckets</th><th>Values</th></tr>
-  <tr><td>expiration</td><td>enable / disable</td></tr>
+  <tr><td>expiration</td><td>enabled / disable</td></tr>
   <tr><td>default_time_to_live</td><td>"unlimited" or a duration string</td></tr>
   <tr><td>expiration_mode</td><td>"use_global_config" / "per_item" / "whole_file"</td></tr>
 </table>
