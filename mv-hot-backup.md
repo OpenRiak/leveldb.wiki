@@ -1,5 +1,3 @@
-*  [hot backup](wiki/mv-hot-backup) - July 7, 2016
-
 ## Status
 
 * merged to master - September 6, 2016
