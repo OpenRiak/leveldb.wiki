@@ -13,7 +13,7 @@
 
 *  [disable recovery log option (**dangerous**)](wiki/mv-disable-recovery-log) - February 28, 2017
 *  [bucket level expiry for Riak - part 2](wiki/mv-bucket-expiry2) - February 6, 2017
-*  [more tuning for single databases](wiki/mv-tuning9) - December 16, 2016
+*  [more tuning for single databases](wiki/mv-tuning9b) - December 16, 2016
 *  [bucket level expiry for Riak - part 1](wiki/mv-bucket-expiry) - November 18, 2016
 *  [exclude Riak metadata keys from expiry](wiki/mv-no-md-expiry) - October 26, 2016
 *  [adjust rules for non-penalty backlog compactions](wiki/mv-tuning8) - October 22, 2016
