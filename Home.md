@@ -10,7 +10,7 @@
 
 # Branches  
 
-
+*  [automated split of keys from data for performance](wiki/mv-shadow-tables) - March 11
 *  [disable recovery log option (**dangerous**)](wiki/mv-disable-recovery-log) - February 28, 2017
 *  [bucket level expiry for Riak - part 2](wiki/mv-bucket-expiry2) - February 6, 2017
 *  [more tuning for single databases](wiki/mv-tuning9b) - December 16, 2016
