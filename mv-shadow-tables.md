@@ -14,6 +14,10 @@ A baseline test of unsorted keys with 800 bytes data values took 20 hours with B
 
 This investigation was inspired by Martin Sumner's work creating a new database engine called ["leveled"](https://github.com/martinsumner/leveled).  The notable difference is that Martin created an independent storage component for the data.  This branch keeps everything within the existing code structure.  The keys and the data just live within two independent key spaces of the same database.  All other Basho extensions of leveldb continue to work just fine without special consideration for shadow tables, i.e expiry, hot backup, cache object warming, etc.
 
+### Future performance improvements
+
+This branch does **not** change the existing compaction logic.  There is a another, significant performance improvement in making the compaction logic aware of shadow tables.  The current logic will continue to read and rewrite shadow tables at level 1 and level 2.  Only at level 3 do the shadow tables become truly independent of compaction.
+
 
 ## Branch description
 
