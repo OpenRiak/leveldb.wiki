@@ -18,7 +18,7 @@ This investigation was inspired by Martin Sumner's work creating a new database 
 
 This branch does **not** change the existing compaction logic.  There is a another, significant performance improvement in making the compaction logic aware of shadow tables.  The current logic will continue to read and rewrite shadow tables at level 1 and level 2.  Only at level 3 do the shadow tables become truly independent of compaction.
 
-
+Shadow tables will not benefit from having a bloom filter.  The bloom filter takes up space both on disk and in memory.  Further, the bloom filter takes additional time to read from disk if the target data is within a shadow table's .sst table file that is not already open.  leveldb should dynamically disable the bloom filter on new .sst table files that contain only shadow table keys.
 ## Branch description
 
 ### include/leveldb/options.h & util/options.cc
